@@ -1,6 +1,8 @@
 # Crit tree draft + machinery requirements ledger (Code handoff)
 
-**Author:** Design Claude, 2026-07-15. **Status:** first specialty catalog, drafted as a *machinery probe* (ADR-002 proto-first method applied to content). Numbers are placeholders by explicit owner decision — "balance later"; the **laws are architecture, not tuning**, and are canonical (GDD §8.5). Written for a cold Code-session read.
+**Author:** Design Claude, 2026-07-15 (rev 2, same day — bonus-dice amendment). **Status:** first specialty catalog, drafted as a *machinery probe* (ADR-002 proto-first method applied to content). Numbers are placeholders by explicit owner decision — "balance later"; the **laws are architecture, not tuning**, and are canonical (GDD §8.5). Written for a cold Code-session read.
+
+**Rev 2 headline — the die-primitive law:** *if it generates value, it's a die.* Mark bonuses are now **bonus dice** (e.g. a +1d4 mark), making marks citizens of the dice economy — every die-manipulator (the future Max/dice-shape tree, catalog #2) is a potential mark-buff. Synergy through a shared primitive: linear authoring, multiplicative build-space, exclusion graph polices the toxic intersections. Two pins guard it (§5).
 
 ---
 
@@ -21,7 +23,7 @@ Crit is **not** a damage multiplier roll at resolution. A **mark** lands on a di
 - Marks grant **+1** base.
 
 **Magic**
-- **Mark power** — marks grant +1/+2/+3 (raises the mark bonus; the "+1 quantum" law was repealed here, magnitude is tier-gated instead).
+- **Mark power** — marks grant a **bonus die on a step ladder**: +1 flat → +1d2 → +1d4 by charge (sizes first-pass; the "+1 quantum" law was repealed here, magnitude is tier-gated instead). **The bonus die rolls at mark creation and its value is visible all planning phase** (see pin, §5) — a "+3 this round" mark, not a resolution-time roll. Charge upgrades are *visible as a bigger die* — magnitude scaling in the game's own vocabulary.
 - **+Die chance** — +5/10/15% to die-mark chance.
 - **+Slot chance** — +5/10/15% to slot-mark chance. *(Running both pools is the intended smart-player line: overlap rounds = alignment play.)*
 
@@ -34,6 +36,7 @@ Crit is **not** a damage multiplier roll at resolution. A **mark** lands on a di
 **Keystone**
 - **Constellation** (~charge 5) — every die and every slot rolls mark chance independently (up to 6 marks/round). Amplifier-class: worthless solo, ~6× on invested chance. Endgame convergence ≈ reliable +N everywhere ≈ the §5.3 "+all" shape — sanctioned as the short-lived summit build by owner ruling. *(Open: keep slot-marks single-roll as residual scarcity?)*
 - **Retention** (~charge 5) — marks have 20/40/60% chance to not be consumed on use.
+- **Bridge** (candidate, unnamed) — *your dice effects also apply to bonus dice.* The cross-catalog keystone: opens the Max-tree × crit marriage (Max your 1d4 mark = +4 guaranteed) as an explicit purchase. Exists because cross-scope reach is **sold, never ambient** (§5).
 
 ## 3. Mark lifecycle (machinery)
 
@@ -47,7 +50,7 @@ Engine needs mark-phase hooks (created/applied/consumed) as dispatchable moments
 
 1. **Boost layer** (the big one): aggregated derived stats (`mark_power`, `die_mark_chance`, `slot_mark_chance`) that multiple effects contribute to, queried at proc/creation time. This is ADR-003's predicted "pull-aggregated Boosts" escape hatch — first content demanding it. Events for actions, **boosts for stats**.
 2. **Mark state**: per-round transient state on dice and slots; value-carrying (`{target, value}`); rendered; cleared per persistence scope (ruling pending).
-3. **Die identity**: die-marks must travel through swaps/rotations, but the controller holds `_values[]`/`_elements[]` by position — needs **per-die metadata transported by every verb** (parallel arrays shuffled in lockstep, or identity-bearing dice).
+3. **Die as a first-class object** *(rev 2 — decision made, parallel-arrays option retired)*: dice now exist **outside the hand** (a mark's bonus die has a value, a range/max, a rolled-at moment, a **scope tag** — `hand` / `bonus` — and is manipulable by ops). One `Die` type serves hand dice, bonus dice, and whatever comes later; hand arrangement transports identity because the array entries *are* die objects. This supersedes the metadata-transport framing: content pressure (bonus dice) closed the open engine choice.
 4. **Marks survive rerolls** (identity ≠ value; makes "reroll the marked die" a deliberate play).
 5. **Projection awareness**: PROJECT_ROLL reads marks so +N lands identically in preview and publish (rides existing seam).
 6. **Verb-reactions at commit only**, with **ghost-preview** of pending mark mutations (Contagion is the first customer).
@@ -59,6 +62,9 @@ Engine needs mark-phase hooks (created/applied/consumed) as dispatchable moments
 
 ## 5. Laws pinned this sprint (canonical in GDD §8.5; listed here for the implementer)
 
+- **Die primitive** — if it generates value, it's a die. Bonus dice are first-class `Die` objects, scope-tagged.
+- **Creation-roll pin (non-negotiable)** — bonus dice roll **at mark creation** and display their value all planning phase. A resolution-time roll would be hidden-outcome crit: §7.6 violated, preview lies, the "mark is rolled, exploitation is planned" identity destroyed. Ghost-pips render the rolled value.
+- **Scope law** — effects target `hand` scope by default; reaching `bonus` dice is **sold via bridge keystones, never ambient** (otherwise every dice-tree node silently buffs every crit build and "lowest die" stops meaning what the player thinks).
 - Marks never stack on one target — they **spread** (redundant mark redirects to an unmarked target; fizzle if none).
 - Stacking law: copies = frequency/coverage, never magnitude; author every node **at the stack** (sim 1/3/6 copies) and sim each charge curve.
 - Clock auto-stagger; ripe clocks auto-fire (no ready-state warehousing).

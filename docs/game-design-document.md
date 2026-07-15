@@ -565,6 +565,7 @@ Baseline run stays ~6 rooms (§1.4); structural rooms bend it (first-pass bounds
 - **Closed verb set** — no new inputs, ever; all effect agency routes through existing gestures (e.g. mark contagion is "aiming" spelled in swap). Verb-reactions fire on **commit, never staging** (the rotate_heal law), with staged consequences ghost-previewed.
 - **Exclusion graph** — mod-level mutual exclusions enforced on the item, un-bypassable by any sequencing.
 - **Legendary cap** — catalogs run common/magic/rare/keystone; **legendary/relational effects never enter the tree** (offer-and-route-only chase).
+- **Die primitive** — *if it generates value, it's a die.* Bonus dice (e.g. a crit mark's +1d4) are first-class, scope-tagged (`hand`/`bonus`), roll **at creation** (visible all planning phase — never at resolution), and cross-scope reach is **sold via bridge keystones, never ambient**. Synergy through the shared primitive: linear authoring, multiplicative build-space, exclusion graph polices intersections.
 
 **Progression = plan-space.** Ceilings bound charges, so the viable-schedule space grows with the stash — better gear buys *bolder compositions*, not bigger numbers (§4.4 horizontal-lean). The binding constraint migrates from poverty (few beads, short strings) to schedule (rooms bind; you can never awaken everything). Planning never trivializes, structurally. The endgame chase is assembly ("six `Keystone≤5` beads"), not inflation — duplicates are the chase, never dead loot.
 
