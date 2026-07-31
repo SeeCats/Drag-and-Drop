@@ -1,10 +1,8 @@
 extends GameEvent
 class_name RollEvent
 
-# The planning-entry roll seam's envelope, reused across its three dispatches
-# (PRE_ROLL mask → base roll → POST_ROLL ops → REROLLED reactions). Carries the live hand
-# BY REFERENCE — transform effects mutate the actual controller arrays through it.
-# The base roll is the ROLL, not a "reroll": only ops performed here enter the record.
+# The planning-entry roll seam's envelope, reused across its three dispatches (PRE_ROLL mask → base roll → POST_ROLL ops → REROLLED reactions).
+# Carries the live hand BY REFERENCE — transform effects mutate the actual controller arrays through it.
 
 var values : Array[int]
 var elements : Array          # Rollables.Element per slot
@@ -13,14 +11,15 @@ var rerolled : Array = []     # instance record: {slot, element, old, new, sourc
 var monster_damage : int = 0  # REROLLED accumulator; the seam applies + logs the actual delta
 
 
+## REROLLED element condition: at least one matching reroll must exist.
 func _conditions_pass(e: Effect) -> bool:
 	if trigger == Effect.Trigger.REROLLED and e.condition_element >= 0:
 		return matching_rerolls(e.condition_element, e.condition_include_base).size() > 0
 	return true
 
 
-# The record entries a reaction cares about (element -1 = any element; base-roll
-# instances count only when the effect declares condition_include_base).
+# element -1 = any element; base-roll instances count only when include_base.
+## The reroll-record entries matching an element.
 func matching_rerolls(element: int, include_base: bool = false) -> Array:
 	var out : Array = []
 	for r in rerolled:
@@ -31,8 +30,8 @@ func matching_rerolls(element: int, include_base: bool = false) -> Array:
 	return out
 
 
-# Rolls one slot now and records the instance (the seam uses source "base" for the
-# fresh-hand roll, effects' ops default to "op").
+# The seam uses source "base" for the fresh-hand roll; effects' ops default to "op".
+## Rolls one slot now and records the instance.
 func reroll_slot(slot: int, source: String = "op") -> void:
 	var old : int = values[slot]
 	values[slot] = randi_range(1, 6)

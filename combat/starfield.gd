@@ -1,10 +1,10 @@
 extends Node2D
 class_name Starfield
 
-# Decorative starfield drifting downward behind the combat UI (ui-spec §7). Purely
-# aesthetic — never inside an info container (it's on a back CanvasLayer). Drift speed is
-# the tempo channel: a slow crawl during planning, a fast downward streak while the turn
-# resolves, eased between. Spawned by the controller; reads CombatState for its speed.
+# Decorative starfield drifting downward behind the combat UI.
+# Purely aesthetic — never inside an info container (it's on a back CanvasLayer).
+# Drift speed is the tempo channel: a slow crawl during planning, a fast downward streak while the turn resolves, eased between.
+# Spawned by the controller; reads CombatState for its speed.
 
 @export var star_count : int = 90
 @export var crawl_speed : float = 18.0     # px/sec down during planning
@@ -16,6 +16,7 @@ var _bounds : Vector2
 var _speed : float = 18.0        # current drift, eased toward the state's target
 
 
+## Scatters the stars across the screen.
 func _ready() -> void:
 	_bounds = get_viewport_rect().size
 	_speed = crawl_speed
@@ -24,7 +25,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(func(): _bounds = get_viewport_rect().size)
 
 
-# One star: random x, given y, small random size + a parallax speed multiplier (depth).
+## One star: random x, given y, random size + a parallax speed multiplier.
 func _new_star(y: float) -> Dictionary:
 	return {
 		"pos": Vector2(randf() * _bounds.x, y),
@@ -33,6 +34,7 @@ func _new_star(y: float) -> Dictionary:
 	}
 
 
+## Drifts the stars down at the eased tempo speed, wrapping fallen ones to the top.
 func _process(delta: float) -> void:
 	_speed = lerp(_speed, _target_speed(), clampf(delta * 4.0, 0.0, 1.0))   # ease toward the tempo
 	for s in _stars:
@@ -44,7 +46,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-# Slow crawl by default; fast streak only while the turn is resolving.
+## Slow crawl by default; fast streak while the turn resolves.
 func _target_speed() -> float:
 	match CombatState.current_state:
 		CombatState.State.TURN_RESOLVING, CombatState.State.PLAYER_ATTACK, CombatState.State.MONSTER_ATTACK:
@@ -53,6 +55,7 @@ func _target_speed() -> float:
 			return crawl_speed
 
 
+## Dots while crawling, trails while streaking.
 func _draw() -> void:
 	var streaking : bool = _speed > crawl_speed * 3.0
 	for s in _stars:

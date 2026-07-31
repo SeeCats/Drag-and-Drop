@@ -21,6 +21,11 @@ CHECKS PER ROUND
   - HP chain: round hp_before == previous round hp_after; fight hp_in == first
     hp_before; hp_out == last player hp_after; cleared/died final_hp consistent.
 
+SKIPPED ROUNDS
+  The final round of an abandoned run is skipped when it still carries its
+  begin_round defaults (deal 0, take 0, hp unchanged): the player quit before the
+  round resolved, so there is nothing to verify. Skips are counted and reported.
+
 Exit code 0 = all clean (CI-friendly); 1 = any violation.
 """
 
@@ -65,13 +70,23 @@ def check_round(rd, problems, where):
     # monster damage (blasts) likewise inflates the apparent deal beyond the resolver's.
     healed = rd.get("healed", 0)
     deal_bonus = 0
+    commit_php = 0
     for ev in rd.get("events", []):
         if ev.get("trigger") == "COMMIT":
-            healed += ev.get("delta_player_hp", 0)
+            commit_php += ev.get("delta_player_hp", 0)
             deal_bonus += -ev.get("delta_monster_hp", 0)
+    healed += commit_php
     raw_deal += deal_bonus
 
-    if m_died:
+    # Commit-kill: a commit-time detonation dropped the player to 0 before the attack
+    # phases ran (the FSM catches the death at the next boundary). No attack exchange
+    # happened, so deal is commit blasts only and take is the detonation clamped to HP.
+    if p_died and commit_php < 0 and rd["hp_before"]["player"] + commit_php <= 0:
+        if rd["deal"] != deal_bonus:
+            problems.append(f"{where}: commit-kill deal {rd['deal']} != commit blasts {deal_bonus}")
+        if rd["take"] != rd["hp_before"]["player"]:
+            problems.append(f"{where}: commit-kill take {rd['take']} != hp_before {rd['hp_before']['player']}")
+    elif m_died:
         if raw_deal < rd["deal"]:
             problems.append(f"{where}: kill deal {rd['deal']} exceeds resolver {raw_deal}")
         if rd["take"] != max(-healed, 0):
@@ -96,9 +111,15 @@ def check_round(rd, problems, where):
             problems.append(f"{where}: rotate {action} doesn't match start->after shift")
 
 
+def unresolved(rd):
+    """True when a round still carries its begin_round defaults — committed-or-not, it never resolved."""
+    return rd["deal"] == 0 and rd["take"] == 0 and rd["hp_after"] == rd["hp_before"]
+
+
 def check_run(idx, run, problems):
     php = run["start_hp"]
-    for f in run["fights"]:
+    skipped = 0
+    for fi, f in enumerate(run["fights"]):
         where_f = f"run{idx} {f['monster']}"
         if f["rounds"] and f["rounds"][0]["hp_before"]["player"] != f["hp_in"]:
             problems.append(f"{where_f}: hp_in {f['hp_in']} != first hp_before")
@@ -116,7 +137,13 @@ def check_run(idx, run, problems):
                                              for e in rd.get("events", []) if e.get("trigger") == "ROLL")
                 if rd["hp_before"] != {"player": exp_p, "monster": exp_m}:
                     problems.append(f"{where}: hp_before != previous hp_after (+ round-start event deltas)")
-            check_round(rd, problems, where)
+            # An abandoned run's final round may be a quit-before-resolve: defaults only, nothing to verify.
+            tail = (run["outcome"] == "abandoned" and fi == len(run["fights"]) - 1
+                    and j == len(f["rounds"]) - 1)
+            if tail and unresolved(rd):
+                skipped += 1
+            else:
+                check_round(rd, problems, where)
             prev = rd["hp_after"]
         if f["rounds"]:
             last = f["rounds"][-1]["hp_after"]["player"]
@@ -125,6 +152,7 @@ def check_run(idx, run, problems):
             php = last
     if run["outcome"] == "died" and run["final_hp"] != 0:
         problems.append(f"run{idx}: died but final_hp={run['final_hp']}")
+    return skipped
 
 
 def default_path():
@@ -139,12 +167,14 @@ def main():
         return 1
     runs = [json.loads(line) for line in open(path, encoding="utf-8")]
     problems = []
+    skipped = 0
     for idx, run in enumerate(runs):
-        check_run(idx, run, problems)
+        skipped += check_run(idx, run, problems)
         rounds = sum(len(f["rounds"]) for f in run["fights"])
         print(f"run{idx:3d} {run['ts']}  {run['outcome']:9s} died_to={str(run['died_to']):9s} "
               f"final_hp={run['final_hp']:3d} rounds={rounds}")
-    print(f"\n{len(runs)} runs, {sum(sum(len(f['rounds']) for f in r['fights']) for r in runs)} rounds checked")
+    total = sum(sum(len(f["rounds"]) for f in r["fights"]) for r in runs)
+    print(f"\n{len(runs)} runs, {total} rounds checked, {skipped} unresolved abandoned tails skipped")
     if problems:
         print(f"PROBLEMS ({len(problems)}):")
         for p in problems:

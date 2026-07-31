@@ -37,17 +37,18 @@ var current_state : State = State.INITIAL:
 
 # --- Public API ---
 
+## Moves the FSM to new_state.
 func transition_to(new_state: State) -> void:
 	current_state = new_state
 
-# Called by the controller when the player commits their turn.
+## Ends planning (called by the controller's commit).
 func end_player_turn() -> void:
 	if current_state == State.PLAYER_PLANNING:
 		transition_to(State.TURN_RESOLVING)
 
-# AD HOC: called by combat_rework.gd on combat load AND per gauntlet fight. Resets
-# the persisted autoload FSM (e.g. stuck in LOSE after a defeat) and starts a fresh
-# round. TODO: replace with a thorough scene-start / run-reset flow.
+# AD HOC: called by combat_rework.gd on combat load AND per gauntlet fight (the autoload FSM persists, e.g. stuck in LOSE after a defeat).
+# TODO: replace with a thorough scene-start / run-reset flow.
+## Resets the FSM and starts a fresh round.
 func start() -> void:
 	current_state = State.INITIAL   # force-exit whatever we were stuck in
 	transition_to(State.ROUND_START)
@@ -55,6 +56,7 @@ func start() -> void:
 
 # --- State enter handlers ---
 
+## Routes each state to its enter handler.
 func _enter_state(state: State) -> void:
 	match state:
 		State.ROUND_START:
@@ -75,16 +77,16 @@ func _enter_state(state: State) -> void:
 			_on_lose()
 
 
+## Per-state cleanup hook (empty for now).
 func _exit_state(_state: State) -> void:
-	# Optional cleanup per state. Empty for now.
 	pass
 
 
 # --- State logic (replaces the old operators) ---
 
+# Lower round_start_priority runs first.
+## Calls round_start() on every participant, in priority order.
 func _on_round_start() -> void:
-	# Iterate every node in the "round_participants" group in priority order
-	# and call round_start() on each. Lower priority runs first.
 	await get_tree().create_timer(beat).timeout
 	var participants = get_tree().get_nodes_in_group("round_participants")
 	participants.sort_custom(func(a, b): return a.round_start_priority < b.round_start_priority)
@@ -94,25 +96,26 @@ func _on_round_start() -> void:
 	_advance(State.PLAYER_PLANNING)   # a round-start damage source (future DoT) can end it here
 
 
+# Player roll = controller's committed current_roll_list; monster roll = its current pattern, written into current_monster_roll_list at round start.
+## Resolves the whole turn once via the pure resolver.
 func _on_turn_resolving() -> void:
-	# Resolve the whole turn once, pure: anti is folded into compute_outcome (no more
-	# mutating anti_operator). Player roll = controller's committed current_roll_list;
-	# monster roll = its current pattern, written into current_monster_roll_list at round start.
 	await get_tree().create_timer(beat).timeout
 	_outcome = CurrentRoll.compute_outcome(CurrentRoll.current_roll_list, CurrentRoll.current_monster_roll_list)
 	_advance(State.PLAYER_ATTACK)
 
 
+## Replays the player's damage ledger onto the monster.
 func _on_player_attack() -> void:
 	await get_tree().create_timer(beat).timeout
-	# Published once per attack for the damage-number zone — valid while ledger entries
-	# are uniform; when effects vary them, publishing moves into the replay loop.
+	# Published once per attack for the damage-number zone — valid while ledger entries are uniform.
+	# When effects vary them, publishing moves into the replay loop.
 	CurrentRoll.player_damage = _outcome.player.per_hit
 	CurrentRoll.player_blocked = _outcome.player.blocked
 	await _apply_attack(Combatants.monster, _outcome.player, GlobalSignal.player_attacked, GlobalSignal.player_missed)
 	_advance(State.MONSTER_ATTACK)   # death (either side) caught in _advance
 
 
+## Replays the monster's damage ledger onto the player.
 func _on_monster_attack() -> void:
 	await get_tree().create_timer(beat).timeout
 	CurrentRoll.monster_damage = _outcome.monster.per_hit    # published for the damage-number zone
@@ -121,18 +124,17 @@ func _on_monster_attack() -> void:
 	_advance(State.ROUND_START)   # death (either side) caught in _advance
 
 
-# Re-runs the death gate for the CURRENT state — for damage applied outside the normal
-# state flow (round-start chip procs killing during the transition into planning). Both
-# alive → transition_to(current) is a no-op (same-state guard). Call DEFERRED from seams,
-# never mid-transition (same re-entrancy rule as the controller's _on_victory).
+# For damage applied outside the normal state flow (round-start chip procs killing during the transition into planning).
+# Both alive → transition_to(current) is a no-op (same-state guard).
+# Call DEFERRED from seams, never mid-transition (same re-entrancy rule as the controller's _on_victory).
+## Re-runs the death gate for the current state.
 func check_boundary() -> void:
 	_advance(current_state)
 
 
-# Single transition gate. Reads HP from the live combatants so death is detected from
-# ANY state (round-start DoT, mid-attack kill, or a plain attack) and routed the same way.
-# Player is checked first, so a mutual kill (both at 0) resolves to LOSE — the tie
-# "both win" / retreat model is deferred until effects exist (see HISTORY 2026-06-25).
+# Reads HP from the live combatants so death is detected from ANY state (round-start DoT, mid-attack kill, or a plain attack) and routed the same way.
+# Player is checked first, so a mutual kill (both at 0) resolves to LOSE — a designed tie/retreat model is deferred until effects exist.
+## The single transition gate: routes to LOSE/WIN on a death, else to next_state.
 func _advance(next_state: State) -> void:
 	if _is_dead(Combatants.player):
 		transition_to(State.LOSE)
@@ -142,15 +144,15 @@ func _advance(next_state: State) -> void:
 		transition_to(next_state)
 
 
-# True when a combatant exists and its HP has hit 0.
+## True when a combatant exists and its HP has hit 0.
 func _is_dead(combatant: Character) -> bool:
 	return is_instance_valid(combatant) and combatant.hp and combatant.hp.current_hp <= 0
 
 
-# Replays one resolved side's damage LEDGER on the target, staggered (ADR-002:
-# application is a verbatim replayer — effects only ever touch ledger construction in
-# the resolver). Misses first, then one hit per ledger entry; the per-hit signals are
-# juice only. Bails the instant the target is dead (truncated replay = clamp semantics).
+# Application is a verbatim replayer; effects only ever touch ledger construction in the resolver.
+# Misses first, then one hit per ledger entry; the per-hit signals are juice only.
+# Bails the instant the target is dead (truncated replay = clamp semantics).
+## Replays one side's damage ledger on the target, staggered.
 func _apply_attack(target: Character, side: Dictionary, hit_signal: Signal, miss_signal: Signal) -> void:
 	if not is_instance_valid(target) or not target.hp:
 		return
@@ -165,11 +167,12 @@ func _apply_attack(target: Character, side: Dictionary, hit_signal: Signal, miss
 		await get_tree().create_timer(CurrentRoll.attack_stagger).timeout
 
 
-# Minimal beat only — the gauntlet respawn is controller-owned (combat_rework._on_victory,
-# fired deferred off state_changed), so the FSM does no scene work here.
+# The gauntlet respawn is controller-owned (combat_rework._on_victory, fired deferred off state_changed), so the FSM does no scene work here.
+## Minimal beat on WIN.
 func _on_win() -> void:
 	await get_tree().create_timer(beat).timeout
 
-# Terminal: lands here and stops (phase shows "defeat"). Retreat / run-reset is a later step.
+# Retreat / run-reset is a later step.
+## Terminal: lands here and stops (phase shows "defeat").
 func _on_lose() -> void:
 	await get_tree().create_timer(beat).timeout

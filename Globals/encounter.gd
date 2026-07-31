@@ -1,7 +1,7 @@
 extends Node
 
-# "Next monster" selector (autoload "Encounter"). Run logic sets current_monster_order;
-# the spawner reads next_monster (a MonsterResource) and feeds it to a Monster node.
+# "Next monster" selector (autoload "Encounter").
+# Run logic sets current_monster_order; the spawner reads next_monster (a MonsterResource) and feeds it to a Monster node.
 
 var slime : MonsterResource = preload("res://character/monster/slime/slime.tres")
 var ghost : MonsterResource = preload("res://character/monster/ghost/ghost.tres")

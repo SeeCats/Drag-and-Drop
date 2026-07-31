@@ -14,14 +14,14 @@ var sub: String:
 
 var _pending: bool = false
 
-# Schedules one deferred render per frame, so value + sub coalesce into a single rebuild.
+## Schedules one deferred render per frame, so value + sub coalesce into a single rebuild.
 func _queue_refresh() -> void:
 	if _pending:
 		return
 	_pending = true
 	set_deal.call_deferred()
 
-# Renders the three stacked lines from the current value and sub.
+## Renders the three stacked lines from the current value and sub.
 func set_deal() -> void:
 	_pending = false
 	text = "[center][font_size=13]DEAL[/font_size][/center]\n[center][font_size=30]%s[/font_size][/center]\n[center][font_size=13]%s[/font_size][/center]" % [value, sub]

@@ -4,17 +4,14 @@ class_name Cube
 
 # 2D wireframe shape with simulated 3D rotation.
 #
-# The shape itself (corners, edges, faces) lives in a WireShape resource so this
-# one script can render any convex-ish 3D outline — cubes, tetrahedra, monsters,
-# items — just by swapping the .tres in the inspector.
+# The shape itself (corners, edges, faces) lives in a WireShape resource, so this one script can render any convex-ish 3D outline — cubes, tetrahedra, monsters, items — just by swapping the .tres in the inspector.
 #
 # Rendering layers, bottom to top:
 #   1. face fills (one Polygon2D per face)
 #   2. halo lines (wide, soft outer glow per edge)
 #   3. core lines (thin bright filament per edge)
 #
-# All three layers project from the SAME rotated 3D corners every frame, so they
-# stay locked together no matter the rotation.
+# All three layers project from the SAME rotated 3D corners every frame, so they stay locked together no matter the rotation.
 
 @export var rotation_period : float = 500.0          # seconds per full rotation
 @export var rotation_axis : Vector3 = Vector3(0.5, 1.5, 0.707)
@@ -25,16 +22,16 @@ var rotation_true : bool = true
 # A shared-camera variant via the View autoload was tried but reverted — see _project().
 
 # ---- Shape ---------------------------------------------------------------------------------------
-# Swap this .tres to render a different wireframe. Setter rebuilds the Line2Ds /
-# Polygon2Ds because the new shape may have a different edge or face count.
+# Swap this .tres to render a different wireframe.
+# Setter rebuilds the Line2Ds / Polygon2Ds because the new shape may have a different edge or face count.
 @export var shape : WireShape :
 	set(value):
 		shape = value
 		_rebuild_layers()
 
 # ---- Face fill -----------------------------------------------------------------------------------
-# Shared tint applied to every face. Keep alpha low (~0.1–0.3) so overlapping
-# faces stack into a translucent volumetric look instead of a flat blob.
+# Shared tint applied to every face.
+# Keep alpha low (~0.1–0.3) so overlapping faces stack into a translucent volumetric look instead of a flat blob.
 @export var fill_color : Color = Color(0, 1, 1, 0.5) :
 	set(value):
 		fill_color = value
@@ -42,8 +39,8 @@ var rotation_true : bool = true
 			poly.color = fill_color
 
 # ---- Halo + core line layers ---------------------------------------------------------------------
-# Drag two PNGs onto the texture slots. Halo is the wider, softer outer glow;
-# core is the bright thin filament drawn on top. Either may be left empty.
+# Drag two PNGs onto the texture slots.
+# Halo is the wider, softer outer glow; core is the bright thin filament drawn on top; either may be left empty.
 # Color is multiplied with the texture pixels.
 
 @export var halo_texture : Texture2D :
@@ -86,14 +83,14 @@ var _angle : float = 0.0
 @export var camera_distance : float = 4
 @export var focal_length : float = 450
 
+## Builds the render layers on entry.
 func _ready() -> void:
 	_rebuild_layers()
 
 
-# Free any existing children and respawn one Polygon2D per face, one Line2D per
-# edge (twice — halo then core). Spawn order matters: children render in list
-# order, so fills go first (bottom), then ALL halos, then ALL cores. Spawning
-# all halos before any core also prevents joint "pinching" at edge corners.
+# Spawn order matters: children render in list order, so fills go first (bottom), then ALL halos, then ALL cores.
+# Spawning all halos before any core also prevents joint "pinching" at edge corners.
+## Frees and respawns the fill/halo/core children for the current shape.
 func _rebuild_layers() -> void:
 	for poly in _face_polys: poly.queue_free()
 	for line in _halo_lines: line.queue_free()
@@ -113,7 +110,7 @@ func _rebuild_layers() -> void:
 	_apply_layer(_core_lines, core_texture, core_width, core_color)
 
 
-# Polygon2D factory.
+## Polygon2D factory.
 func _make_polygon() -> Polygon2D:
 	var poly := Polygon2D.new()
 	poly.color = fill_color
@@ -121,7 +118,7 @@ func _make_polygon() -> Polygon2D:
 	return poly
 
 
-# Line2D factory — keeps the Line2D defaults in one place.
+## Line2D factory — keeps the Line2D defaults in one place.
 func _make_line() -> Line2D:
 	var line := Line2D.new()
 	line.joint_mode = Line2D.LINE_JOINT_ROUND
@@ -132,8 +129,8 @@ func _make_line() -> Line2D:
 	return line
 
 
-# Push texture + width + color onto every line in one of the layers. Called from
-# _rebuild_layers and from each @export setter so inspector edits update live.
+# Called from _rebuild_layers and from each @export setter so inspector edits update live.
+## Pushes texture + width + color onto every line in one layer.
 func _apply_layer(lines: Array[Line2D], texture: Texture2D, width: float, color: Color) -> void:
 	for line in lines:
 		line.texture = texture
@@ -141,26 +138,25 @@ func _apply_layer(lines: Array[Line2D], texture: Texture2D, width: float, color:
 		line.default_color = color
 
 
+## Rotates, projects, and feeds every corner into the three layers each frame.
 func _process(delta: float) -> void:
 	if shape == null:
 		return
 
 	_angle += TAU / rotation_period * delta * (rotation_true as float)
 
-	# Guard: Basis(axis, angle) errors if axis is a zero vector. Skip the frame
-	# instead of spamming the output (happens when an instance has a legacy
-	# zero rotation_axis serialized from before the const→@export migration).
+	# Guard: Basis(axis, angle) errors if axis is a zero vector.
+	# Skip the frame instead of spamming the output (happens when an instance has a legacy zero rotation_axis serialized from before the const→@export migration).
 	if rotation_axis.is_zero_approx():
 		return
 
-	# Build the rotation as a Basis (3x3 matrix) once per frame, then apply it
-	# to each corner. Basis(axis, angle) is Godot's built-in axis-angle constructor.
+	# Build the rotation as a Basis (3x3 matrix) once per frame, then apply it to each corner.
+	# Basis(axis, angle) is Godot's built-in axis-angle constructor.
 	var euler_basis := Basis.from_euler(euler_offset * PI / 180.0)
 	var rotation_basis := Basis(rotation_axis.normalized(), _angle)
 
 	# Step 1: rotate + project every corner once.
-	# euler_basis pre-rotates the raw corners into the desired resting orientation,
-	# then rotation_basis spins that pre-rotated shape around rotation_axis.
+	# euler_basis pre-rotates the raw corners into the desired resting orientation, then rotation_basis spins that pre-rotated shape around rotation_axis.
 	var projected : Array[Vector2] = []
 	for corner in shape.corners:
 		projected.append(_project(rotation_basis * (euler_basis * corner)))
@@ -173,8 +169,7 @@ func _process(delta: float) -> void:
 			face_points.append(projected[idx])
 		_face_polys[i].polygon = face_points
 
-	# Step 3: feed the same two endpoints into both the halo and core line for
-	# each edge — they share geometry, only width/texture differs.
+	# Step 3: feed the same two endpoints into both the halo and core line for each edge — they share geometry, only width/texture differs.
 	for i in shape.edges.size():
 		var edge := shape.edges[i]
 		var points := PackedVector2Array([projected[edge.x], projected[edge.y]])
@@ -183,15 +178,13 @@ func _process(delta: float) -> void:
 
 
 # Perspective projection: 3D corner offset → 2D pixel offset from this Node2D's origin.
-# Per-cube pinhole — each cube projects around its own center, so a cube placed
-# anywhere on screen renders cleanly there. (The shared-camera variant — using
-# View.camera_position as a common vanishing point — pushed off-anchor cubes off
-# the screen, so it was reverted. View.camera_position is still defined for a
-# future second attempt at a shared-camera effect.)
+# Per-cube pinhole — each cube projects around its own center, so a cube placed anywhere on screen renders cleanly there.
+# (The shared-camera variant — using View.camera_position as a common vanishing point — pushed off-anchor cubes off the screen, so it was reverted; View.camera_position is still defined for a future second attempt.)
 #
 # Math:
 #   depth  = camera_distance - corner.z         # distance in front of pinhole
 #   return = (corner.x, -corner.y) * focal_length / depth   # flip Y: world-up → screen-down
+## Perspective projection: 3D corner offset → 2D pixel offset from this node's origin.
 func _project(corner: Vector3) -> Vector2:
 	var depth : float = camera_distance - corner.z
 	if depth < 0.1:
@@ -199,10 +192,9 @@ func _project(corner: Vector3) -> Vector2:
 	return Vector2(corner.x, -corner.y) * focal_length / depth
 
 
-# Scale the cube so its rest silhouette fits a box of `diameter` px. natural is
-# the largest projected corner at rest; scaling by wanted/natural keeps the line
-# widths proportional too (Node2D scale multiplies geometry AND width). Lets the
-# die be sized by its container instead of by fixed focal_length/camera_distance.
+# Lets the die be sized by its container instead of by fixed focal_length/camera_distance.
+# natural is the largest projected corner at rest; scaling by wanted/natural keeps the line widths proportional too (Node2D scale multiplies geometry AND width).
+## Scales the cube so its rest silhouette fits a box of `diameter` px.
 func fit_to(diameter: float) -> void:
 	if shape == null or shape.corners.is_empty():
 		return
@@ -213,6 +205,7 @@ func fit_to(diameter: float) -> void:
 	scale = Vector2(k, k)
 
 
+## The largest projected corner distance at rest orientation.
 func _natural_radius() -> float:
 	var euler_basis := Basis.from_euler(euler_offset * PI / 180.0)
 	var r := 0.0

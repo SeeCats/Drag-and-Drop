@@ -1,0 +1,91 @@
+extends RefCounted
+class_name EffectHost
+
+# Deliberately NOT a Node — no tree lifecycle needed; 
+# The controller owns one instance and feeds it events. 
+# The host never touches game state: effects mutate the EVENT, and the calling seam applies results (unchanged law).
+
+var effects : Array[Effect] = []   # acquisition order = application order
+
+
+# Runtime state is an @export by project convention: the .tres value is the authored start.
+## Registers an effect, duplicated so each instance owns its runtime state.
+func add(e: Effect) -> void:
+	effects.append(e.duplicate())
+
+
+# Acquisition order; the EVENT judges; effects mutate the event; the calling seam applies results.
+# `acted` records only effects that genuinely DID something (effect() returned true).
+## Runs one event through every effect; trace = print each verdict.
+func dispatch(event: GameEvent, trace: bool = false) -> GameEvent:
+	for e in effects:
+		var verdict : String
+		if event.matches(e):
+			# Debug-build tripwire: effects must not touch their OWN state during a dry (preview) event.
+			# Fingerprinting before/after turns a forgotten guard into a loud named error instead of silent corruption.
+			var guard : String = _state_fingerprint(e) if event.dry and OS.is_debug_build() else ""
+			if e.effect(event):
+				event.acted.append({"relic": e.id, "trigger": Effect.Trigger.keys()[event.trigger]})
+				verdict = "ACTED"
+			else:
+				verdict = "matched, idle"
+			if guard != "" and _state_fingerprint(e) != guard:
+				push_error("[FX] DRY-DISPATCH VIOLATION: '%s' mutated its state during a %s preview — missing `if event.dry` guard in its effect()" % [e.id, Effect.Trigger.keys()[event.trigger]])
+		else:
+			verdict = _skip_reason(event, e)
+		if trace:
+			print("[FX %s] %s -> %s" % [Effect.Trigger.keys()[event.trigger], e.id, verdict])
+	return event
+
+
+## Ticks status durations down one planning phase; expired statuses self-remove.
+func tick_statuses() -> void:
+	for e in effects.duplicate():
+		if e.duration > 0:
+			e.duration -= 1
+			if e.duration == 0:
+				effects.erase(e)
+
+
+## Active effect ids for the run log (statuses tagged with remaining duration).
+func active_ids() -> Array:
+	var out : Array = []
+	for e in effects:
+		out.append(e.id if e.duration == 0 else "%s_%d" % [e.id, e.duration])
+	return out
+
+
+## " id:state(dur)" strip for the debug phase-label readout.
+func readout() -> String:
+	var s : String = ""
+	for e in effects:
+		var st : String = e.state_readout()
+		s += "  %s%s%s" % [e.id, ":" + st if st != "" else "", "(%d)" % e.duration if e.duration > 0 else ""]
+	return s
+
+
+# So the trace is never silent about non-matches.
+## Names WHY an effect didn't match this event.
+func _skip_reason(event: GameEvent, e: Effect) -> String:
+	if (e.triggers & (1 << event.trigger)) == 0:
+		return "skip (listens to %s)" % _trigger_names(e.triggers)
+	return "skip (condition failed)"
+
+
+## "COMMIT+PROJECT_ROLL"-style readout of a triggers bitmask.
+func _trigger_names(mask: int) -> String:
+	var names : Array = []
+	for i in Effect.Trigger.size():
+		if mask & (1 << i):
+			names.append(Effect.Trigger.keys()[i])
+	return "+".join(names) if names.size() > 0 else "nothing"
+
+
+# Exports + plain vars, all of them, so new relic state is covered with zero wiring; only computed around dry dispatches.
+## Fingerprint of an effect's script state, for the dry tripwire.
+func _state_fingerprint(e: Effect) -> String:
+	var s : String = ""
+	for p in e.get_property_list():
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			s += "%s=%s;" % [p.name, e.get(p.name)]
+	return s

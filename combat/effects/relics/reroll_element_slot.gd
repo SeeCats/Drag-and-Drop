@@ -1,8 +1,9 @@
 extends Effect
 
-# "The slot holding [condition_element] always rerolls" — POST_ROLL op; the element comes
-# from the declared condition field (data-configured: one script, any element via .tres).
+# "The slot holding [condition_element] always rerolls" — POST_ROLL op.
+# The element comes from the declared condition field (data-configured: one script, any element via .tres).
 
+## Rerolls every slot holding the condition element.
 func effect(event: GameEvent) -> bool:
 	var e : RollEvent = event
 	var did : bool = false

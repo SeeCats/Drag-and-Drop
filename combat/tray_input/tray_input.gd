@@ -1,8 +1,7 @@
 extends Node
 class_name TrayInput
 
-# Turns tray gestures into controller intents. Two verbs, two gestures (input rework
-# 2026-07-06; supersedes the knob flick — knob is display-only now):
+# Turns tray gestures into controller intents — two verbs, two gestures:
 #   swap   = tap one die, then tap another (first-tapped lands on the second + rerolls)
 #   rotate = drag a die onto another slot (the row cycles so the dragged die lands there)
 
@@ -17,17 +16,16 @@ var _dragging : bool = false
 var _selected : int = -1       # first tap of a staged swap; -1 = none
 
 
-# Wires the cancel button (selection clear) and the per-planning-phase reset.
-# The one-move-per-turn rule migrated to the controller (`move_done`) — input only asks.
+# The one-move-per-turn rule lives on the controller (`move_done`) — input only asks.
+## Wires the cancel button and the per-planning-phase reset.
 func _ready() -> void:
 	var cancel_button : Button = %CancelButton
 	cancel_button.pressed.connect(_clear_selection)
 	CombatState.state_changed.connect(_on_state_changed)
 
 
-# Each new planning phase clears any stale selection; leaving planning aborts any gesture
-# still in flight (today only commit can do that, but a future effect-driven turn end
-# would otherwise leak a grabbed die).
+# (Today only commit can end planning, but a future effect-driven turn end would otherwise leak a grabbed die.)
+## New planning phase → clear stale selection; leaving planning → abort any gesture in flight.
 func _on_state_changed(_from, to) -> void:
 	if to == CombatState.State.PLAYER_PLANNING:
 		_clear_selection()
@@ -35,7 +33,7 @@ func _on_state_changed(_from, to) -> void:
 		_abort_gesture()
 
 
-# Drops an in-flight gesture: un-grabs the die, clears marks, forgets the press.
+## Drops an in-flight gesture: un-grabs the die, clears marks, forgets the press.
 func _abort_gesture() -> void:
 	if _dragging and _pressed != -1:
 		slots[_pressed].dice.swapping = false
@@ -44,8 +42,8 @@ func _abort_gesture() -> void:
 	_clear_selection()
 
 
-# Routes presses/releases to the gesture handlers; motion past drag_threshold
-# promotes a held press into a drag.
+# Motion past drag_threshold promotes a held press into a drag.
+## Routes presses, releases, and motion to the gesture handlers.
 func _input(event: InputEvent) -> void:
 	if CombatState.current_state != CombatState.State.PLAYER_PLANNING:
 		return
@@ -59,7 +57,8 @@ func _input(event: InputEvent) -> void:
 			_begin_drag()
 
 
-# Press: remember the slot whose zone contains the press; empty space clears a staged tap.
+# Empty space clears a staged tap.
+## Remembers the slot under the press.
 func _press() -> void:
 	if controller.move_done:
 		return
@@ -69,7 +68,8 @@ func _press() -> void:
 		_clear_selection()
 
 
-# Held press moved far enough: it's a drag (rotate gesture). Supersedes a staged tap.
+# Supersedes a staged tap.
+## Promotes the held press into a drag (rotate gesture).
 func _begin_drag() -> void:
 	_dragging = true
 	_clear_selection()
@@ -78,7 +78,7 @@ func _begin_drag() -> void:
 		slots[i].set_highlight(i != _pressed)   # shine the drop targets
 
 
-# Release: finish a drag (rotate onto the hovered slot) or count it as a tap.
+## Finishes a drag (rotate onto the hovered slot) or counts the press as a tap.
 func _release() -> void:
 	if _pressed == -1:
 		return
@@ -95,8 +95,8 @@ func _release() -> void:
 	_pressed = -1
 
 
-# Tap flow: first tap selects (steady border) and shines the valid partners; tapping the
-# selected die deselects; tapping a different die commits the swap intent.
+# First tap selects (steady border) and shines the valid partners; tapping the selected die deselects.
+## Tap flow: select on the first tap, swap on the second.
 func _tap(slot: int) -> void:
 	if _selected == -1:
 		if not controller.can_swap():   # gate dispatch; the owner narrates + logs denials
@@ -114,6 +114,7 @@ func _tap(slot: int) -> void:
 		controller.request_swap(first, slot)
 
 
+## Clears the staged tap and all slot marks.
 func _clear_selection() -> void:
 	_selected = -1
 	for slot in slots:
@@ -121,9 +122,8 @@ func _clear_selection() -> void:
 		slot.set_highlight(false)
 
 
-# Index of the slot whose framed zone (the wrapping Outliner) contains the point, or -1.
-# Rect hit-test on raw coordinates — hover signals proved unreliable (an overlay control
-# can eat mouse_entered, and TrayInput reads raw _input anyway).
+# Rect hit-test on raw coordinates — hover signals proved unreliable (an overlay control can eat mouse_entered, and TrayInput reads raw _input anyway).
+## Index of the slot whose framed zone contains the point, or -1.
 func _slot_at(point: Vector2) -> int:
 	for i in slots.size():
 		var zone : Control = slots[i].get_parent() as Control
@@ -134,6 +134,6 @@ func _slot_at(point: Vector2) -> int:
 	return -1
 
 
-# Global mouse position (borrowed from a CanvasItem — plain Nodes don't have one).
+## Global mouse position (borrowed from a CanvasItem — plain Nodes don't have one).
 func _mouse() -> Vector2:
 	return slots[0].get_global_mouse_position()

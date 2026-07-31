@@ -1,8 +1,9 @@
 extends Label
 
-# Title label — sets the menu title text.
+# Title label.
 
 const TITLE := "Proj Drag Drop"
 
+## Sets the menu title text.
 func _ready() -> void:
 	text = TITLE

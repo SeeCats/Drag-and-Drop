@@ -11,7 +11,7 @@ var current_round : int:
 var current_pattern : Pattern
 
 
-# Registers with Combatants, loads the resource data, and publishes round 1's roll.
+## Registers with Combatants, loads the resource data, and publishes round 1's roll.
 func _ready() -> void:
 	super()
 	Combatants.monster = self
@@ -21,15 +21,15 @@ func _ready() -> void:
 	update_roll()
 
 
-# Clears the registry ref on free, guarded so a respawn's new monster isn't clobbered.
+## Clears the registry ref on free, guarded so a respawn's new monster isn't clobbered.
 func _exit_tree() -> void:
 	super()
 	if Combatants.monster == self:
 		Combatants.monster = null
 
 
-# Pulls static fields from the MonsterResource when one is assigned; null keeps the
-# @export defaults (e.g. a Monster.tscn instanced raw in the editor).
+# null keeps the @export defaults (e.g. a Monster.tscn instanced raw in the editor).
+## Pulls static fields from the assigned MonsterResource.
 func _load_data() -> void:
 	if not data:
 		return
@@ -40,13 +40,14 @@ func _load_data() -> void:
 		hp.current_hp = data.max_hp
 
 
+## Publishes this round's roll, then advances the pattern cycle.
 func round_start():
 	super()
 	update_roll()          # round uses the current pattern...
 	current_round += 1     # ...then advance for next round
 
 
-# Publishes this round's roll + the lookahead pattern, then pings the UI.
+## Publishes this round's roll + the lookahead pattern, then pings the UI.
 func update_roll():
 	CurrentRoll.current_monster_roll_list[RollIndex.BASE] = current_pattern.base
 	CurrentRoll.current_monster_roll_list[RollIndex.MULT] = current_pattern.mult
