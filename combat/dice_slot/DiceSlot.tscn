@@ -19,7 +19,7 @@ layout_mode = 2
 [node name="Dice" parent="Slot/DiceHolder" unique_id=1860795333 instance=ExtResource("1_tkkj1")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
-current_roll = 2
+face_value = 2
 
 [node name="SlotLabel" type="RichTextLabel" parent="." unique_id=1296721402]
 layout_mode = 2

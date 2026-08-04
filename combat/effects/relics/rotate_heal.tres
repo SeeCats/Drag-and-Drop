@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_fx")
 id = "rotate_heal"
-triggers = 16
+trigger_list = 16
 condition_action = "rotate"

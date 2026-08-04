@@ -15,19 +15,22 @@ var _anti_type : int = -1   # the anti's element (which player factor it cuts); 
 
 @onready var value_label : RichTextLabel = $ChipBox/ValueLabel
 
+## Shows a stat value, formatted by this chip's role.
 func set_value(v: int) -> void:
 	_value = v
 	_refresh()
 
 
-# For the ANTI chip: the anti's element, so the label shows its type (armor/evade/strip).
+## For the ANTI chip: sets the anti's element so the label shows its type (armor/evade/strip).
 func set_anti_type(element: int) -> void:
 	_anti_type = element
 	_refresh()
 
+## First paint.
 func _ready() -> void:
 	_refresh()
 
+## Repaints the value + label lines.
 func _refresh() -> void:
 	if not value_label:
 		return
@@ -36,10 +39,11 @@ func _refresh() -> void:
 		label = _anti_word(_anti_type)   # show the anti's type (armor/evade/strip), not just "anti"
 	value_label.text = "[center]%s[/center]\n[center]%s[/center]" % [_format_value(_value), label]
 
-# returns 3 if base or anti, x3 if mult
+## "3" for base/anti, "x3" for mult.
 func _format_value(v: int) -> String:
 	return ("x%d" % v) if role == Rollables.RollIndex.MULT else str(v)
 
+## Role enum → its display name.
 func _role_name(r: int) -> String:
 	match r:
 		Rollables.RollIndex.BASE: return "base"
@@ -48,7 +52,8 @@ func _role_name(r: int) -> String:
 		_: return ""
 
 
-# The anti's element → the factor it cuts. Mirrors combat_rework._defense_word.
+# Mirrors combat_rework._defense_word.
+## The anti's element → the factor it cuts.
 func _anti_word(element: int) -> String:
 	match element:
 		Rollables.Element.RED: return "armor"

@@ -4,10 +4,7 @@ class_name DamageNumber
 var vertical_speed :int = 80
 var duration : float = 0.4
 
-func _ready() -> void:
-	pass
-
-
+## Player pop: bounce up, settle, fade, free.
 func pop_show():
 	self.show()
 	_punch()
@@ -27,6 +24,7 @@ func pop_show():
 	await t.finished
 	queue_free()
 
+## Monster pop: same as pop_show but bounces downward.
 func pop_show_monster():
 	self.show()
 	_punch()
@@ -46,32 +44,39 @@ func pop_show_monster():
 	await t.finished
 	queue_free()
 
-func _punch() -> void:  # scale-up-then-settle on spawn
+## Scale-up-then-settle on spawn.
+func _punch() -> void:
 	pivot_offset = size / 2
 	scale = Vector2(1.6, 1.6)
 	create_tween().tween_property(self, "scale", Vector2.ONE, 0.15)\
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
+## Plain damage number.
 func pop_show_number(number: int):
 	text = "[center]%s[/center]" % str(number)
 	pop_show()
 
+## Plain damage number, monster variant.
 func pop_show_number_monster(number: int):
 	text = "[center]%s[/center]" % str(number)
 	pop_show_monster()
 
+## MISS pop (a hit lost to anti).
 func pop_show_miss():
 	text = "[center]MISS[/center]"
 	pop_show()
 	
+## MISS pop, monster variant.
 func pop_show_miss_monster():
 	text = "[center]MISS[/center]"
 	pop_show_monster()
 
-func pop_show_block(original: int, blocked: int):  # blocked = amount reduced
+## Blocked pop: shows the original per-hit and the amount reduced.
+func pop_show_block(original: int, blocked: int):
 	text = "[center]Blocked[/center]\n[center]%d -%d[/center]" % [original, blocked]
 	pop_show()
 
-func pop_show_block_monster(original: int, blocked: int):  # blocked = amount reduced
+## Blocked pop, monster variant.
+func pop_show_block_monster(original: int, blocked: int):
 	text = "[center]Blocked[/center]\n[center]%d - %d[/center]" % [original, blocked]
 	pop_show_monster()

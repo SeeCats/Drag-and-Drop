@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_fx")
 id = "resonance"
-triggers = 48
+trigger_list = 48
 cap = 3

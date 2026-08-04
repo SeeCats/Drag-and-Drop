@@ -8,8 +8,8 @@ const WHITE = Color(Color.GHOST_WHITE)
 const ELECTRIC_LIME : Color = Color("B0FF00")
 
 const ELEMENT_COLOR = [RED, GREEN, BLUE, WHITE]
-# Indexed by Element {RED,GREEN,BLUE,WHITE}. WHITE (3) is reserved-dormant
-# (ui-spec §6.2): a ghost-white placeholder so element-indexed lookups never go OOB.
+# Indexed by Element {RED,GREEN,BLUE,WHITE}.
+# WHITE (3) is a reserved-dormant element: a ghost-white placeholder so element-indexed lookups never go OOB.
 const NEON_COLOR = [
 	Color.MAGENTA,
 	ELECTRIC_LIME,

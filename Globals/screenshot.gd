@@ -1,24 +1,24 @@
 extends Node
-# Debug screenshot tool (ui-spec §8 verification protocol).
-# F12 captures the current viewport to screenshots/<timestamp>.png.
-# Editor / debug builds only — res:// is read-only in exported builds, so this
-# is a dev aid for the 6-state screenshot checklist, not shipped UI.
+# Debug screenshot tool: F12 captures the current viewport to screenshots/<timestamp>.png.
+# Editor runs only — res:// is read-only in exported builds, so this is a dev aid for UI verification, not shipped UI.
 
 const DIR := "res://screenshots"
 
-# Editor-run games only: exported builds can't write res://, so there the tool
-# removes itself instead of eating F12 and failing the save.
+# Exported builds can't write res://, so there the tool removes itself instead of eating F12 and failing the save.
+## Editor runs only; makes the screenshots folder.
 func _ready() -> void:
 	if not OS.has_feature("editor"):
 		queue_free()
 		return
 	DirAccess.make_dir_recursive_absolute(DIR)
 
+## F12 → capture.
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F12:
 		_capture()
 		get_viewport().set_input_as_handled()
 
+## Saves the viewport as a timestamped png.
 func _capture() -> void:
 	await RenderingServer.frame_post_draw          # ensure the frame is drawn first
 	var img := get_viewport().get_texture().get_image()

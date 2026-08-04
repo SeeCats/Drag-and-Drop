@@ -1,19 +1,19 @@
 extends Effect
 
-# Cooldown template: "when effect-rerolls happen, strike the monster — then recharge for
-# N clock ticks." Proc on REROLLED; clock on COMMIT (exactly one commit ends every round,
-# pass included, so COMMIT = the round clock). condition_action can narrow the clock to a
-# verb ("swap" → cools only when you swap). Cooldown state is per-instance, dry-guarded.
+# Cooldown template: "when effect-rerolls happen, strike the monster — then recharge for N clock ticks."
+# Proc on REROLLED; clock on COMMIT (exactly one commit ends every round, pass included, so COMMIT = the round clock).
+# condition_action can narrow the clock to a verb ("swap" → cools only when you swap).
+# Cooldown state is per-instance, dry-guarded.
 
 @export var damage : int = 12
 @export var cooldown : int = 5   # clock ticks until ready again
 
-# Runtime state as an export = the CONVENTION for authored starting state: the .tres
-# value is the start, duplicate() gives each instance its own copy. Literal default on
-# purpose — `= cooldown` only worked while declared below it (order-fragile).
+# Runtime state as an export = the convention for authored starting state: the .tres value is the start, duplicate() gives each instance its own copy.
+# Literal default on purpose — `= cooldown` only worked while declared below it (order-fragile).
 @export var current_cooldown : int = 0   # 0 = ready; author the start in the .tres
 
 
+## Strikes on effect-rerolls, then recharges on the clock.
 func effect(event: GameEvent) -> bool:
 	match event.trigger:
 		Effect.Trigger.REROLLED:             # the proc moment

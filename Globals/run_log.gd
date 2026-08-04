@@ -1,18 +1,19 @@
+##The record of the current run
 extends Node
 
-# Run history logger (autoload "RunLog"). The rework controller reports run / fight / round
-# events; end_run() appends one JSON line per completed run to user://run_log.jsonl for later
-# analysis (real play vs balance_sim). Local-only, no upload. Abandoned runs are flushed
-# with outcome "abandoned" when the window closes (see _notification).
+# Run history logger (autoload "RunLog").
+# The rework controller reports run / fight / round events; end_run() appends one JSON line per completed run to user://run_log.jsonl for later analysis (real play vs balance_sim).
+# Local-only, no upload.
+# Abandoned runs are flushed with outcome "abandoned" when the window closes (see _notification).
 
 const PATH = "user://run_log.jsonl"
 
 var _run : Dictionary = {}
 
 
-# Quit mid-run: flush the in-progress run as-is (outcome is still "abandoned") — where
-# players quit IS balance data. Desktop only; a mobile export should also flush on
-# NOTIFICATION_APPLICATION_PAUSED (revisit at export time).
+# Where players quit IS balance data; outcome stays "abandoned".
+# Desktop only; a mobile export should also flush on NOTIFICATION_APPLICATION_PAUSED (revisit at export time).
+## Flushes the in-progress run when the window closes.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and not _run.is_empty():
 		_run["final_hp"] = _final_hp()
@@ -20,13 +21,13 @@ func _notification(what: int) -> void:
 		_run = {}
 
 
-# Starts a fresh run record (discards any unfinished one). relics = active relic names,
-# so analysis can segment runs by grant (empty = vanilla).
-func begin_run(start_hp: int, relics: Array = []) -> void:
+# relics = active relic names, so analysis can segment runs by grant (empty = vanilla).
+## Starts a fresh run record (discards any unfinished one).
+func begin_run(start_hp: int, relic_list: Array = []) -> void:
 	_run = {
 		"ts": Time.get_datetime_string_from_system(),
 		"start_hp": start_hp,
-		"relics": relics,
+		"relics": relic_list,
 		"outcome": "abandoned",   # overwritten by end_run
 		"died_to": null,
 		"final_hp": start_hp,
@@ -34,7 +35,7 @@ func begin_run(start_hp: int, relics: Array = []) -> void:
 	}
 
 
-# Opens a fight record (player HP carries in from the previous fight).
+## Opens a fight record (player HP carries in from the previous fight).
 func begin_fight(monster: String, max_hp: int, hp_in: int) -> void:
 	if _run.is_empty():
 		return
@@ -44,15 +45,15 @@ func begin_fight(monster: String, max_hp: int, hp_in: int) -> void:
 	})
 
 
-# Opens a round with its start-of-round state: dice arrangement, the monster's roll this
-# turn, and HP before (both sides). Defaults let a round stand even if it never resolves.
-func begin_round(start_dice: Array, monster_roll: Array, hp_player: int, hp_monster: int) -> void:
+# Defaults let a round stand even if it never resolves.
+## Opens a round with its start-of-round state (dice, monster roll, HP both sides).
+func begin_round(start_dice: Array, monster_pattern: Array, hp_player: int, hp_monster: int) -> void:
 	var f = _current_fight()
 	if f == null:
 		return
 	f["rounds"].append({
 		"start": start_dice,
-		"monster_roll": monster_roll,
+		"monster_roll": monster_pattern,
 		"hp_before": {"player": hp_player, "monster": hp_monster},
 		"action": {"type": "pass"},
 		"after": start_dice.duplicate(true),
@@ -61,9 +62,8 @@ func begin_round(start_dice: Array, monster_roll: Array, hp_player: int, hp_mons
 	})
 
 
-# Appends one effect-system event entry to the open round (dispatcher-owned logging,
-# ADR-003 — supersedes the hand-wired sparse keys of the proto era). Entry shape:
-# {trigger, acted:[{relic,trigger}], optional delta_*_hp / rerolled / denied}.
+# Entry shape: {trigger, acted:[{relic,trigger}], optional delta_*_hp / rerolled / denied}.
+## Appends one effect-system event entry to the open round.
 func record_event(entry: Dictionary) -> void:
 	var r = _current_round()
 	if r == null:
@@ -73,7 +73,7 @@ func record_event(entry: Dictionary) -> void:
 	r["events"].append(entry)
 
 
-# Records the player's move + post-move dice for the open round.
+## Records the player's move + post-move dice for the open round.
 func record_action(action: Dictionary, after_dice: Array) -> void:
 	var r = _current_round()
 	if r == null:
@@ -82,8 +82,8 @@ func record_action(action: Dictionary, after_dice: Array) -> void:
 	r["after"] = after_dice
 
 
-# Finalizes the open round from post-resolve HP. deal/take are the actual HP deltas, so a
-# kill-skip reads take 0 and over-kill is clamped.
+# deal/take are the actual HP deltas, so a kill-skip reads take 0 and over-kill is clamped.
+## Finalizes the open round from post-resolve HP.
 func record_result(hp_player: int, hp_monster: int) -> void:
 	var r = _current_round()
 	if r == null:
@@ -95,7 +95,7 @@ func record_result(hp_player: int, hp_monster: int) -> void:
 	r["take"] = max(r["hp_before"]["player"] - pa, 0)
 
 
-# Closes the open fight.
+## Closes the open fight.
 func end_fight(hp_out: int) -> void:
 	var f = _current_fight()
 	if f == null:
@@ -103,7 +103,7 @@ func end_fight(hp_out: int) -> void:
 	f["hp_out"] = hp_out
 
 
-# Finalizes the run and appends it as one JSON line.
+## Finalizes the run and appends it as one JSON line.
 func end_run(outcome: String, died_to = null) -> void:
 	if _run.is_empty():
 		return
@@ -114,12 +114,14 @@ func end_run(outcome: String, died_to = null) -> void:
 	_run = {}
 
 
+## The open fight record, or null.
 func _current_fight():
 	if _run.is_empty() or _run["fights"].is_empty():
 		return null
 	return _run["fights"].back()
 
 
+## The open round record, or null.
 func _current_round():
 	var f = _current_fight()
 	if f == null or f["rounds"].is_empty():
@@ -127,6 +129,7 @@ func _current_round():
 	return f["rounds"].back()
 
 
+## The player's latest logged HP.
 func _final_hp() -> int:
 	var f = _current_fight()
 	if f != null and not f["rounds"].is_empty():
@@ -134,7 +137,7 @@ func _final_hp() -> int:
 	return _run.get("start_hp", 0)
 
 
-# Appends one line, seeking to end so runs accumulate across sessions.
+## Appends one line to the log file, seeking to end so runs accumulate.
 func _append(line: String) -> void:
 	var f : FileAccess
 	if FileAccess.file_exists(PATH):

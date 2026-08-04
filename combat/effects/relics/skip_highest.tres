@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1_fx")
 id = "skip_highest"
-triggers = 1
+trigger_list = 1

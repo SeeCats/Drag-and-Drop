@@ -2,8 +2,8 @@
 extends Control
 class_name RadialBar
 
-# Circular/radial progress bar (ui-spec — monster scouter ring + knob HP halo).
-# A full track ring, a bright `value` arc, and an optional dim `secondary` arc drawn right after it
+# Circular/radial progress bar (monster scouter ring + knob HP halo).
+# A full track ring, a bright `value` arc, and an optional dim `secondary` arc drawn right after it.
 
 @export var max_value: float = 100.0:
 	set(v): max_value = maxf(v, 0.001); queue_redraw()
@@ -26,6 +26,7 @@ class_name RadialBar
 @export var track_color: Color = Color("1c2c22"):     # empty ring
 	set(v): track_color = v; queue_redraw()
 
+## Draws the track ring and the three arc bands.
 func _draw() -> void:
 	var center := size / 2.0
 	var radius := minf(size.x, size.y) / 2.0 - thickness / 2.0
@@ -50,13 +51,13 @@ func _draw() -> void:
 	if frac_v > 0.0:
 		draw_arc(center, radius, start, start + dir * frac_v * TAU, 96, value_color, thickness, true)
 
-# Sets the two arcs from a single HP projection (the exact, no-gamble case).
+## Sets the arcs from a single HP projection (the exact, no-gamble case).
 func set_hp(current: float, projected: float, maximum: float) -> void:
 	var dmg := current - projected
 	set_hp_range(current, dmg, dmg, maximum)
 
-# Sets three bands from a damage RANGE: bright = survivors at worst, middle =
-# uncertain (the gamble), dim = sure loss. Equal min/max collapses the middle.
+# Bright = survivors at worst, middle = uncertain (the gamble), dim = sure loss; equal min/max collapses the middle.
+## Sets the three bands from a damage range.
 func set_hp_range(current: float, dmg_min: float, dmg_max: float, maximum: float) -> void:
 	# Cap damage at current HP, else the bands sum past current and overflow the ring (pops to full).
 	dmg_max = clampf(dmg_max, 0.0, current)
@@ -69,9 +70,9 @@ func set_hp_range(current: float, dmg_min: float, dmg_max: float, maximum: float
 
 var _tween: Tween
 
-## Animate the bright arc down to `target` (damage feedback). Because `value`'s
-## setter calls queue_redraw(), tweening it redraws the arc each frame. Clears the
-## at-risk `secondary` (the preview is now being realized) and flashes the ring.
+# Because `value`'s setter calls queue_redraw(), tweening it redraws the arc each frame.
+# Clears the at-risk `secondary` (the preview is now being realized) and flashes the ring.
+## Animates the bright arc down to `target` (damage feedback).
 func tween_to(target: float, dur: float = 0.25, flash: bool = true) -> void:
 	secondary = 0.0
 	range_amount = 0.0   # the gamble preview is now being realized live

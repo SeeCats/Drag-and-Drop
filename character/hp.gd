@@ -1,8 +1,8 @@
 extends ProgressBar
 class_name Hp
 
-## Fired whenever current or max HP changes. The rework UI hides the ProgressBar
-## visual and listens to this to drive a RadialBar (scouter ring / knob halo).
+## Fired whenever current or max HP changes.
+## The rework UI hides the ProgressBar visual and listens to this to drive a RadialBar (scouter ring / knob halo).
 signal hp_changed(current: int, maximum: int)
 
 @export var max_hp :int = 20:
@@ -28,6 +28,7 @@ var hp_regen = 0
 @onready var label: Label = $Label
 
 
+## Syncs bar + label to the authored HP and announces it.
 func _ready():
 	add_to_group("round_participants")
 	max_value = max_hp
@@ -37,15 +38,18 @@ func _ready():
 	hp_changed.emit(current_hp, max_hp)   # initial sync for listeners connected before now
 
 
+## Applies regen at round start.
 func round_start():
 	current_hp += hp_regen
 
 
+## Subtracts damage (the setter clamps at 0).
 func take_damage(damage: int):
 	current_hp -= damage
 
 var _hp_tween: Tween
 
+## Damage juice: tweens the bar down and flashes it white.
 func _hit_feedback(target: float) -> void:
 	if _hp_tween and _hp_tween.is_valid():
 		_hp_tween.kill()

@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_fx")
 id = "swap_lock"
-triggers = 8
+trigger_list = 8
 duration = 2
 condition_verb = "swap"
