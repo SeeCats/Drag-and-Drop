@@ -1,5 +1,7 @@
 # Crit tree draft + machinery requirements ledger (Code handoff)
 
+> **Rev 3 note (2026-08-05, acquisition context changed):** mods are now acquired via the **vessel** (GDD §8.1/§8.3 revised): found mods run **live** all raid (field-tested), then extraction drafts **one prefix + one suffix** from randomly-married pairs. Nodes in this catalog classify by the operational test — *arithmetic-priceable → prefix* (Glint/Hotspot chances, mark power, +chance nodes), *policy-sensitive → suffix* (Contagion, Retention, clocks, Constellation, Bridge). Nothing below changes mechanically; the engine ledger is unaffected.
+
 **Author:** Design Claude, 2026-07-15 (rev 2, same day — bonus-dice amendment). **Status:** first specialty catalog, drafted as a *machinery probe* (ADR-002 proto-first method applied to content). Numbers are placeholders by explicit owner decision — "balance later"; the **laws are architecture, not tuning**, and are canonical (GDD §8.5). Written for a cold Code-session read.
 
 **Rev 2 headline — the die-primitive law:** *if it generates value, it's a die.* Mark bonuses are now **bonus dice** (e.g. a +1d4 mark), making marks citizens of the dice economy — every die-manipulator (the future Max/dice-shape tree, catalog #2) is a potential mark-buff. Synergy through a shared primitive: linear authoring, multiplicative build-space, exclusion graph polices the toxic intersections. Two pins guard it (§5).
