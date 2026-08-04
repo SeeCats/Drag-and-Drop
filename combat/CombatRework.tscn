@@ -197,7 +197,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ylo7x")
-debug_effects = Array[ExtResource("2_ascgm")]([ExtResource("3_qxi7d")])
+debug_effect_list = Array[ExtResource("2_ascgm")]([ExtResource("3_qxi7d")])
 effect_trace = true
 debug_state_readout = true
 

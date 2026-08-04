@@ -2,15 +2,15 @@
 extends Control
 class_name Dice
 
-# A single die: holds a current_roll value (1..max_roll), shows it as a Label, and displays a spinning wireframe Cube2d behind the number tinted to the die's element color.
+# A single die: holds a face_value value (1..max_roll), shows it as a Label, and displays a spinning wireframe Cube2d behind the number tinted to the die's element color.
 
 @export var max_roll : int = 6
 @export var min_roll : int =1
-@export var current_roll : int :
+@export var face_value : int :
 	set(new_value):
-		current_roll = clamp(new_value, min_roll, max_roll)
+		face_value = clamp(new_value, min_roll, max_roll)
 		if label:
-			label.text = str(current_roll)
+			label.text = str(face_value)
 @export var element : Rollables.Element :
 	set(value):
 		element = value
@@ -33,7 +33,7 @@ var swapping : bool:
 		else:
 			top_level = false
 			global_position = _drag_home
-			label.text = str(current_roll)
+			label.text = str(face_value)
 			cube.halo_width = initial_halo_width
 			get_parent().queue_sort()
 var swap_time : float = 0

@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1_fx")
 id = "reroll_lowest"
-triggers = 2
+trigger_list = 2

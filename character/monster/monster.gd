@@ -18,7 +18,7 @@ func _ready() -> void:
 	_load_data()
 	hp.label.set("monster_name", monster_name)   # name shows on this monster's HP bar only
 	current_pattern = pattern_list[current_round]
-	update_roll()
+	update_pattern()
 
 
 ## Clears the registry ref on free, guarded so a respawn's new monster isn't clobbered.
@@ -43,15 +43,15 @@ func _load_data() -> void:
 ## Publishes this round's roll, then advances the pattern cycle.
 func round_start():
 	super()
-	update_roll()          # round uses the current pattern...
+	update_pattern()          # round uses the current pattern...
 	current_round += 1     # ...then advance for next round
 
 
 ## Publishes this round's roll + the lookahead pattern, then pings the UI.
-func update_roll():
-	CurrentRoll.current_monster_roll_list[RollIndex.BASE] = current_pattern.base
-	CurrentRoll.current_monster_roll_list[RollIndex.MULT] = current_pattern.mult
-	CurrentRoll.current_monster_roll_list[RollIndex.ANTI] = current_pattern.anti
-	CurrentRoll.current_monster_roll_list[RollIndex.ANTI_TYPE] = current_pattern.anti_type
+func update_pattern():
+	CurrentRoll.current_monster_pattern[RollIndex.BASE] = current_pattern.base
+	CurrentRoll.current_monster_pattern[RollIndex.MULT] = current_pattern.mult
+	CurrentRoll.current_monster_pattern[RollIndex.ANTI] = current_pattern.anti
+	CurrentRoll.current_monster_pattern[RollIndex.ANTI_TYPE] = current_pattern.anti_type
 	CurrentRoll.next_pattern = pattern_list[(current_round + 1) % pattern_list.size()]
 	GlobalSignal.updated_roll.emit()

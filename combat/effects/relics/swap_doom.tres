@@ -9,4 +9,4 @@ cooldown = 6
 current_cooldown = 6
 clock_action = "swap"
 id = "swap_doom"
-triggers = 16
+trigger_list = 16

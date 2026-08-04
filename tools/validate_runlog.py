@@ -59,7 +59,7 @@ def check_round(rd, problems, where):
     # PROJECT_ROLL effects can modify the published roll beyond what the dice imply
     # (e.g. resonance's mult boost) — the seam logs the final roll; prefer it.
     pr = next((e["roll"] for e in rd.get("events", [])
-               if e.get("trigger") == "PROJECT_ROLL" and "roll" in e), None)
+               if e.get("trigger") in ("PROJECT_ROLL", "PROJECT_PATTERN") and "roll" in e), None)
     if pr is None:
         pr = [vals[0], vals[1], vals[2], els[2]]
     raw_deal, raw_take = resolve(pr, rd["monster_roll"])

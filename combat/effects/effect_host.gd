@@ -5,20 +5,20 @@ class_name EffectHost
 # The controller owns one instance and feeds it events. 
 # The host never touches game state: effects mutate the EVENT, and the calling seam applies results (unchanged law).
 
-var effects : Array[Effect] = []   # acquisition order = application order
+var effect_list : Array[Effect] = []   # acquisition order = application order
 
 
 # Runtime state is an @export by project convention: the .tres value is the authored start.
 ## Registers an effect, duplicated so each instance owns its runtime state.
 func add(e: Effect) -> void:
-	effects.append(e.duplicate())
+	effect_list.append(e.duplicate())
 
 
 # Acquisition order; the EVENT judges; effects mutate the event; the calling seam applies results.
 # `acted` records only effects that genuinely DID something (effect() returned true).
 ## Runs one event through every effect; trace = print each verdict.
 func dispatch(event: GameEvent, trace: bool = false) -> GameEvent:
-	for e in effects:
+	for e in effect_list:
 		var verdict : String
 		if event.matches(e):
 			# Debug-build tripwire: effects must not touch their OWN state during a dry (preview) event.
@@ -40,17 +40,17 @@ func dispatch(event: GameEvent, trace: bool = false) -> GameEvent:
 
 ## Ticks status durations down one planning phase; expired statuses self-remove.
 func tick_statuses() -> void:
-	for e in effects.duplicate():
+	for e in effect_list.duplicate():
 		if e.duration > 0:
 			e.duration -= 1
 			if e.duration == 0:
-				effects.erase(e)
+				effect_list.erase(e)
 
 
 ## Active effect ids for the run log (statuses tagged with remaining duration).
 func active_ids() -> Array:
 	var out : Array = []
-	for e in effects:
+	for e in effect_list:
 		out.append(e.id if e.duration == 0 else "%s_%d" % [e.id, e.duration])
 	return out
 
@@ -58,7 +58,7 @@ func active_ids() -> Array:
 ## " id:state(dur)" strip for the debug phase-label readout.
 func readout() -> String:
 	var s : String = ""
-	for e in effects:
+	for e in effect_list:
 		var st : String = e.state_readout()
 		s += "  %s%s%s" % [e.id, ":" + st if st != "" else "", "(%d)" % e.duration if e.duration > 0 else ""]
 	return s
@@ -67,12 +67,12 @@ func readout() -> String:
 # So the trace is never silent about non-matches.
 ## Names WHY an effect didn't match this event.
 func _skip_reason(event: GameEvent, e: Effect) -> String:
-	if (e.triggers & (1 << event.trigger)) == 0:
-		return "skip (listens to %s)" % _trigger_names(e.triggers)
+	if (e.trigger_list & (1 << event.trigger)) == 0:
+		return "skip (listens to %s)" % _trigger_names(e.trigger_list)
 	return "skip (condition failed)"
 
 
-## "COMMIT+PROJECT_ROLL"-style readout of a triggers bitmask.
+## "COMMIT+PROJECT_PATTERN"-style readout of a trigger_list bitmask.
 func _trigger_names(mask: int) -> String:
 	var names : Array = []
 	for i in Effect.Trigger.size():

@@ -1,4 +1,6 @@
+##Fsm of the combat.
 extends Rollables
+
 # combat_state.gd
 # Autoload as "CombatState"
 
@@ -96,11 +98,11 @@ func _on_round_start() -> void:
 	_advance(State.PLAYER_PLANNING)   # a round-start damage source (future DoT) can end it here
 
 
-# Player roll = controller's committed current_roll_list; monster roll = its current pattern, written into current_monster_roll_list at round start.
+# Player roll = controller's committed current_player_pattern; monster roll = its current pattern, written into current_monster_pattern at round start.
 ## Resolves the whole turn once via the pure resolver.
 func _on_turn_resolving() -> void:
 	await get_tree().create_timer(beat).timeout
-	_outcome = CurrentRoll.compute_outcome(CurrentRoll.current_roll_list, CurrentRoll.current_monster_roll_list)
+	_outcome = CurrentRoll.compute_outcome(CurrentRoll.current_player_pattern, CurrentRoll.current_monster_pattern)
 	_advance(State.PLAYER_ATTACK)
 
 

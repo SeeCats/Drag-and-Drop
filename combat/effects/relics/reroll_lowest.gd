@@ -8,8 +8,8 @@ extends Effect
 func effect(event: GameEvent) -> bool:
 	var e : RollEvent = event
 	var worst : int = 0
-	for i in range(1, e.values.size()):
-		if e.values[i] < e.values[worst]:
+	for i in range(1, e.face_value_list.size()):
+		if e.face_value_list[i] < e.face_value_list[worst]:
 			worst = i
 	e.reroll_slot(worst)
 	return true

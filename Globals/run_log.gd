@@ -1,3 +1,4 @@
+##The record of the current run
 extends Node
 
 # Run history logger (autoload "RunLog").
@@ -22,11 +23,11 @@ func _notification(what: int) -> void:
 
 # relics = active relic names, so analysis can segment runs by grant (empty = vanilla).
 ## Starts a fresh run record (discards any unfinished one).
-func begin_run(start_hp: int, relics: Array = []) -> void:
+func begin_run(start_hp: int, relic_list: Array = []) -> void:
 	_run = {
 		"ts": Time.get_datetime_string_from_system(),
 		"start_hp": start_hp,
-		"relics": relics,
+		"relics": relic_list,
 		"outcome": "abandoned",   # overwritten by end_run
 		"died_to": null,
 		"final_hp": start_hp,
@@ -46,13 +47,13 @@ func begin_fight(monster: String, max_hp: int, hp_in: int) -> void:
 
 # Defaults let a round stand even if it never resolves.
 ## Opens a round with its start-of-round state (dice, monster roll, HP both sides).
-func begin_round(start_dice: Array, monster_roll: Array, hp_player: int, hp_monster: int) -> void:
+func begin_round(start_dice: Array, monster_pattern: Array, hp_player: int, hp_monster: int) -> void:
 	var f = _current_fight()
 	if f == null:
 		return
 	f["rounds"].append({
 		"start": start_dice,
-		"monster_roll": monster_roll,
+		"monster_roll": monster_pattern,
 		"hp_before": {"player": hp_player, "monster": hp_monster},
 		"action": {"type": "pass"},
 		"after": start_dice.duplicate(true),

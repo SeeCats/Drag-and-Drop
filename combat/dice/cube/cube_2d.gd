@@ -35,7 +35,7 @@ var rotation_true : bool = true
 @export var fill_color : Color = Color(0, 1, 1, 0.5) :
 	set(value):
 		fill_color = value
-		for poly in _face_polys:
+		for poly in _face_poly_list:
 			poly.color = fill_color
 
 # ---- Halo + core line layers ---------------------------------------------------------------------
@@ -46,37 +46,37 @@ var rotation_true : bool = true
 @export var halo_texture : Texture2D :
 	set(value):
 		halo_texture = value
-		_apply_layer(_halo_lines, halo_texture, halo_width, halo_color)
+		_apply_layer(_halo_line_list, halo_texture, halo_width, halo_color)
 
 @export var halo_width : float = 40.0 :
 	set(value):
 		halo_width = value
-		_apply_layer(_halo_lines, halo_texture, halo_width, halo_color)
+		_apply_layer(_halo_line_list, halo_texture, halo_width, halo_color)
 
 @export var halo_color : Color = Color.WHITE :
 	set(value):
 		halo_color = value
-		_apply_layer(_halo_lines, halo_texture, halo_width, halo_color)
+		_apply_layer(_halo_line_list, halo_texture, halo_width, halo_color)
 
 @export var core_texture : Texture2D :
 	set(value):
 		core_texture = value
-		_apply_layer(_core_lines, core_texture, core_width, core_color)
+		_apply_layer(_core_line_list, core_texture, core_width, core_color)
 
 @export var core_width : float = 12.0 :
 	set(value):
 		core_width = value
-		_apply_layer(_core_lines, core_texture, core_width, core_color)
+		_apply_layer(_core_line_list, core_texture, core_width, core_color)
 
 @export var core_color : Color = Color.WHITE :
 	set(value):
 		core_color = value
-		_apply_layer(_core_lines, core_texture, core_width, core_color)
+		_apply_layer(_core_line_list, core_texture, core_width, core_color)
 
 # ---- Internal child arrays ----------------------------------------------------------------------
-var _face_polys : Array[Polygon2D] = []
-var _halo_lines : Array[Line2D] = []
-var _core_lines : Array[Line2D] = []
+var _face_poly_list : Array[Polygon2D] = []
+var _halo_line_list : Array[Line2D] = []
+var _core_line_list : Array[Line2D] = []
 var _angle : float = 0.0
 
 # ---camera-----------------------------------
@@ -92,22 +92,22 @@ func _ready() -> void:
 # Spawning all halos before any core also prevents joint "pinching" at edge corners.
 ## Frees and respawns the fill/halo/core children for the current shape.
 func _rebuild_layers() -> void:
-	for poly in _face_polys: poly.queue_free()
-	for line in _halo_lines: line.queue_free()
-	for line in _core_lines: line.queue_free()
-	_face_polys.clear()
-	_halo_lines.clear()
-	_core_lines.clear()
+	for poly in _face_poly_list: poly.queue_free()
+	for line in _halo_line_list: line.queue_free()
+	for line in _core_line_list: line.queue_free()
+	_face_poly_list.clear()
+	_halo_line_list.clear()
+	_core_line_list.clear()
 	if shape == null:
 		return
-	for _face in shape.faces:
-		_face_polys.append(_make_polygon())
-	for _edge in shape.edges:
-		_halo_lines.append(_make_line())
-	for _edge in shape.edges:
-		_core_lines.append(_make_line())
-	_apply_layer(_halo_lines, halo_texture, halo_width, halo_color)
-	_apply_layer(_core_lines, core_texture, core_width, core_color)
+	for _face in shape.face_list:
+		_face_poly_list.append(_make_polygon())
+	for _edge in shape.edge_list:
+		_halo_line_list.append(_make_line())
+	for _edge in shape.edge_list:
+		_core_line_list.append(_make_line())
+	_apply_layer(_halo_line_list, halo_texture, halo_width, halo_color)
+	_apply_layer(_core_line_list, core_texture, core_width, core_color)
 
 
 ## Polygon2D factory.
@@ -158,23 +158,23 @@ func _process(delta: float) -> void:
 	# Step 1: rotate + project every corner once.
 	# euler_basis pre-rotates the raw corners into the desired resting orientation, then rotation_basis spins that pre-rotated shape around rotation_axis.
 	var projected : Array[Vector2] = []
-	for corner in shape.corners:
+	for corner in shape.corner_list:
 		projected.append(_project(rotation_basis * (euler_basis * corner)))
 
 	# Step 2: feed projected points into the fill polygons (one per face).
-	for i in shape.faces.size():
-		var face_indices := shape.faces[i]
+	for i in shape.face_list.size():
+		var face_indices := shape.face_list[i]
 		var face_points := PackedVector2Array()
 		for idx in face_indices:
 			face_points.append(projected[idx])
-		_face_polys[i].polygon = face_points
+		_face_poly_list[i].polygon = face_points
 
 	# Step 3: feed the same two endpoints into both the halo and core line for each edge — they share geometry, only width/texture differs.
-	for i in shape.edges.size():
-		var edge := shape.edges[i]
+	for i in shape.edge_list.size():
+		var edge := shape.edge_list[i]
 		var points := PackedVector2Array([projected[edge.x], projected[edge.y]])
-		_halo_lines[i].points = points
-		_core_lines[i].points = points
+		_halo_line_list[i].points = points
+		_core_line_list[i].points = points
 
 
 # Perspective projection: 3D corner offset → 2D pixel offset from this Node2D's origin.
@@ -196,7 +196,7 @@ func _project(corner: Vector3) -> Vector2:
 # natural is the largest projected corner at rest; scaling by wanted/natural keeps the line widths proportional too (Node2D scale multiplies geometry AND width).
 ## Scales the cube so its rest silhouette fits a box of `diameter` px.
 func fit_to(diameter: float) -> void:
-	if shape == null or shape.corners.is_empty():
+	if shape == null or shape.corner_list.is_empty():
 		return
 	var natural := _natural_radius()
 	if natural <= 0.0:
@@ -209,6 +209,6 @@ func fit_to(diameter: float) -> void:
 func _natural_radius() -> float:
 	var euler_basis := Basis.from_euler(euler_offset * PI / 180.0)
 	var r := 0.0
-	for corner in shape.corners:
+	for corner in shape.corner_list:
 		r = max(r, _project(euler_basis * corner).length())
 	return r

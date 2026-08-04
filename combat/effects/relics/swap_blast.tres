@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_fx")
 id = "swap_blast"
-triggers = 16
+trigger_list = 16
 damage = 10
 cooldown = 10
 current_cooldown = 10

@@ -11,7 +11,7 @@ offset_right = 0.040000916
 offset_bottom = -0.020000458
 mouse_filter = 2
 script = ExtResource("1_ypqjo")
-current_roll = 4
+face_value = 4
 
 [node name="Cube2d" parent="." unique_id=1690143672 instance=ExtResource("3_11kgc")]
 position = Vector2(20, 24.5)

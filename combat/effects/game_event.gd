@@ -6,16 +6,20 @@ class_name GameEvent
 # Two laws: events are consumed during dispatch and never stored (log copies, not references); effects never hold references to events (RefCounted has no cycle collector).
 
 var trigger : Effect.Trigger
-var dry : bool = false   # preview dispatch: effects must not touch their OWN state when set
-var acted : Array = []   # dispatcher-filled: one {relic, trigger} per effect that fired
+
+## preview dispatch: effects must not touch their OWN state when set
+var dry : bool = false  
+
+## dispatcher-filled: one {relic, trigger} per effect that fired
+var acted : Array = []   
 
 
-# The event judges: a bit-test against the effect's triggers mask + whatever declared conditions this event type understands.
+# The event judges: a bit-test against the effect's trigger_list + whatever declared conditions this event type understands.
 ## Does this effect apply to this event?
-func matches(e: Effect) -> bool:
-	return (e.triggers & (1 << trigger)) != 0 and _conditions_pass(e)
+func matches(effect: Effect) -> bool:
+	return (effect.trigger_list & (1 << trigger)) != 0 and _conditions_pass(effect)
 
 
 ## Condition check hook; event subclasses override with their own fields.
-func _conditions_pass(_e: Effect) -> bool:
+func _conditions_pass(_effect: Effect) -> bool:
 	return true

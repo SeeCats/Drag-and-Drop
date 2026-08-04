@@ -6,7 +6,7 @@ class_name TrayInput
 #   rotate = drag a die onto another slot (the row cycles so the dragged die lands there)
 
 @onready var controller : CombatRework = owner as CombatRework
-@onready var slots : Array[DiceSlot] = [%BaseSlot, %MultSlot, %AntiSlot]
+@onready var slot_list : Array[DiceSlot] = [%BaseSlot, %MultSlot, %AntiSlot]
 
 @export var drag_threshold : float = 12.0   # px of travel before a press becomes a drag
 
@@ -36,7 +36,7 @@ func _on_state_changed(_from, to) -> void:
 ## Drops an in-flight gesture: un-grabs the die, clears marks, forgets the press.
 func _abort_gesture() -> void:
 	if _dragging and _pressed != -1:
-		slots[_pressed].dice.swapping = false
+		slot_list[_pressed].dice.swapping = false
 	_dragging = false
 	_pressed = -1
 	_clear_selection()
@@ -73,9 +73,9 @@ func _press() -> void:
 func _begin_drag() -> void:
 	_dragging = true
 	_clear_selection()
-	slots[_pressed].dice.swapping = true
-	for i in slots.size():
-		slots[i].set_highlight(i != _pressed)   # shine the drop targets
+	slot_list[_pressed].dice.swapping = true
+	for i in slot_list.size():
+		slot_list[i].set_highlight(i != _pressed)   # shine the drop targets
 
 
 ## Finishes a drag (rotate onto the hovered slot) or counts the press as a tap.
@@ -83,9 +83,9 @@ func _release() -> void:
 	if _pressed == -1:
 		return
 	if _dragging:
-		for slot in slots:
+		for slot in slot_list:
 			slot.set_highlight(false)
-		slots[_pressed].dice.swapping = false
+		slot_list[_pressed].dice.swapping = false
 		var tgt : int = _slot_at(_mouse())
 		if tgt != -1 and tgt != _pressed:
 			controller.request_rotate_to(_pressed, tgt, _mouse())
@@ -102,10 +102,10 @@ func _tap(slot: int) -> void:
 		if not controller.can_swap():   # gate dispatch; the owner narrates + logs denials
 			return
 		_selected = slot
-		slots[slot].set_selected(true)
-		for i in slots.size():
+		slot_list[slot].set_selected(true)
+		for i in slot_list.size():
 			if i != slot:
-				slots[i].set_highlight(true)
+				slot_list[i].set_highlight(true)
 	elif _selected == slot:
 		_clear_selection()
 	else:
@@ -117,7 +117,7 @@ func _tap(slot: int) -> void:
 ## Clears the staged tap and all slot marks.
 func _clear_selection() -> void:
 	_selected = -1
-	for slot in slots:
+	for slot in slot_list:
 		slot.set_selected(false)
 		slot.set_highlight(false)
 
@@ -125,10 +125,10 @@ func _clear_selection() -> void:
 # Rect hit-test on raw coordinates — hover signals proved unreliable (an overlay control can eat mouse_entered, and TrayInput reads raw _input anyway).
 ## Index of the slot whose framed zone contains the point, or -1.
 func _slot_at(point: Vector2) -> int:
-	for i in slots.size():
-		var zone : Control = slots[i].get_parent() as Control
+	for i in slot_list.size():
+		var zone : Control = slot_list[i].get_parent() as Control
 		if zone == null:
-			zone = slots[i]
+			zone = slot_list[i]
 		if zone.get_global_rect().has_point(point):
 			return i
 	return -1
@@ -136,4 +136,4 @@ func _slot_at(point: Vector2) -> int:
 
 ## Global mouse position (borrowed from a CanvasItem — plain Nodes don't have one).
 func _mouse() -> Vector2:
-	return slots[0].get_global_mouse_position()
+	return slot_list[0].get_global_mouse_position()

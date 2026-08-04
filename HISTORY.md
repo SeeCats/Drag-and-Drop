@@ -4,6 +4,23 @@ A running log of work and decisions. Newest entries on top. Keep each session en
 
 ---
 
+## 2026-07-29 (Code Claude — the great "roll" disambiguation: pattern / face_value / roll-the-verb)
+
+- **Owner ruling: "roll" was four concepts.** Now: the verb (rolling dice) KEEPS "roll" (`roll_dice`, `reroll_slot`, PRE_ROLL/POST_ROLL/REROLLED); the 4-tuple [base,mult,anti,anti_type] is a **pattern** (unified with the monster's existing Pattern concept); a die's 1..6 face is **face_value**; arrays of faces are **face_value_list** (owner's coinage), elements **element_list**.
+- **Renames:** `current_roll_list`→`current_player_pattern`, `current_monster_roll_list`→`current_monster_pattern`, `get_roll_from_dice`→`get_pattern_from_dice`, `monster.update_roll`→`update_pattern`, `ProjectRollEvent`→`ProjectPatternEvent` (file renamed too), trigger `PROJECT_ROLL`→`PROJECT_PATTERN`, `Dice.current_roll`→`face_value` (+ the two .tscn keys that serialized it), controller `_values`/`_elements`→`_face_value_list`/`_element_list`, event fields likewise, run_log/compute_outcome params.
+- **Frozen:** all run-log JSON keys (`monster_roll`, `"roll"`) — logs are archives; validator accepts both PROJECT_ROLL (historical) and PROJECT_PATTERN (new) trigger strings.
+- **Deferred to a later pass (owner's ballot):** the `CurrentRoll` autoload name, `RollIndex`, the `updated_roll` signal, `Rollables`.
+- **FLAG for Design Claude:** "pattern" is now the unified player+monster term for the 4-tuple — GDD vocabulary should adopt/canonize it.
+- **Bare-plural sweep (container-suffix convention):** `EffectHost.effects`→`effect_list`, `debug_effects`→`debug_effect_list` (+ CombatRework.tscn key), `slots`/`_slots`→`slot_list`/`_slot_list`, `_stars`→`_star_list`, cube layers →`_face_poly_list`/`_halo_line_list`/`_core_line_list`, `WireShape.corners/edges/faces`→`corner_list/edge_list/face_list` (+ cube.tres keys), `run_log` relics param→`relic_list` ("relics" JSON key frozen). Locals/loop vars exempt per the gate.
+- **sub → subtext sweep (owner-directed):** `_push_subs`→`_push_subtext`, `DiceSlot.set_sub/_sub`→`set_subtext/_subtext`, `DamagePreview.sub`→`subtext`, comments + CLAUDE.md mentions updated.
+- Editor restart required before next run (renamed file + renamed exports + .tscn keys).
+
+## 2026-07-29 (Code Claude — understanding gate added to workflow)
+
+- **Naming gate added (owner-directed):** Claude proposes names, owner approves before code is written; plain words over terse abbreviations. Container-suffix convention: collections named `*_list`/`*_dictionary`, never bare plurals (English plurals are irregular — dice/die).
+- **`Effect.triggers` → `Effect.trigger_list`** (first convention application): script field + matches()/skip-reason readers + ALL 10 relic `.tres` keys renamed atomically (a missed .tres key would be silently ignored and the relic would go deaf). Owner is also hand-renaming other names while studying — Code sessions should re-read files before editing and adopt the owner's vocabulary.
+- **CLAUDE.md workflow rule (owner-directed):** owner sketches before Claude builds; owner explains back before a feature is called done. Motivated by the study pass revealing that co-designing a system doesn't produce code fluency in it — the gate keeps the gap from re-opening ahead of the die-identity refactor and crit tree.
+
 ## 2026-07-29 (Code Claude — ## doc-comment sweep, all functions)
 
 - **Every function in every .gd now has a `##` one-liner** (short, plain) directly above it, so hover/autocomplete/F1 show docs; longer detail sentences stay as `#` lines above the `##` (a `#` between `##` and `func` would break the doc pickup). Comment content unchanged otherwise. Deleted `damage_number_label.gd`'s empty `_ready()` stub rather than document dead code.

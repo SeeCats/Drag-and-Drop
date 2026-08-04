@@ -4,7 +4,7 @@ class_name ActionClock
 # Clock GATE base: commits tick current_cooldown down, and the commit that reaches 0 calls _fire() and re-arms — tick→0→fire→reset, forever.
 # clock_action "" = every commit ticks; a verb ("swap"/"rotate"/"pass") = only that verb ticks.
 # Subclasses implement _fire() only — the payload; tick timing, the dry law, and the readout live here once.
-# _fire() also runs during dry previews (so the DEAL sub can show it); writing onto the event is safe, but a payload touching its OWN state must guard with event.dry.
+# _fire() also runs during dry previews (so the DEAL subtext can show it); writing onto the event is safe, but a payload touching its OWN state must guard with event.dry.
 
 @export var cooldown : int = 10          # qualifying commits per fire
 @export var clock_action : String = ""   # "" = any commit ticks; a verb = only that verb

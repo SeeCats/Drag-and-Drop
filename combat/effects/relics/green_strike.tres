@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_fx")
 id = "green_strike"
-triggers = 4
+trigger_list = 4
 condition_element = 1
 condition_include_base = true

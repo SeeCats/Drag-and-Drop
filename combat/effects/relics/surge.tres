@@ -8,4 +8,4 @@ damage = 12
 cooldown = 5
 current_cooldown = 5
 id = "surge"
-triggers = 16
+trigger_list = 16

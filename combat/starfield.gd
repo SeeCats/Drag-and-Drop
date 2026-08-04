@@ -11,7 +11,7 @@ class_name Starfield
 @export var streak_speed : float = 420.0   # px/sec down during the resolve beat
 @export var star_color : Color = Color(0.8, 0.9, 1.0, 0.5)
 
-var _stars : Array = []          # each: {pos: Vector2, size: float, mult: float}
+var _star_list : Array = []          # each: {pos: Vector2, size: float, mult: float}
 var _bounds : Vector2
 var _speed : float = 18.0        # current drift, eased toward the state's target
 
@@ -21,7 +21,7 @@ func _ready() -> void:
 	_bounds = get_viewport_rect().size
 	_speed = crawl_speed
 	for i in star_count:
-		_stars.append(_new_star(randf() * _bounds.y))   # scatter across the screen at start
+		_star_list.append(_new_star(randf() * _bounds.y))   # scatter across the screen at start
 	get_viewport().size_changed.connect(func(): _bounds = get_viewport_rect().size)
 
 
@@ -37,7 +37,7 @@ func _new_star(y: float) -> Dictionary:
 ## Drifts the stars down at the eased tempo speed, wrapping fallen ones to the top.
 func _process(delta: float) -> void:
 	_speed = lerp(_speed, _target_speed(), clampf(delta * 4.0, 0.0, 1.0))   # ease toward the tempo
-	for s in _stars:
+	for s in _star_list:
 		s.pos += Vector2(0.0, _speed * s.mult * delta)   # += reassigns the dict key (member-mutate wouldn't persist)
 		if s.pos.y > _bounds.y:                            # fell off the bottom → respawn at the top
 			s.pos = Vector2(randf() * _bounds.x, 0.0)
@@ -58,7 +58,7 @@ func _target_speed() -> float:
 ## Dots while crawling, trails while streaking.
 func _draw() -> void:
 	var streaking : bool = _speed > crawl_speed * 3.0
-	for s in _stars:
+	for s in _star_list:
 		if streaking:
 			draw_line(s.pos, s.pos - Vector2(0.0, s.size * 6.0), star_color, s.size)   # trail behind the fall
 		else:
