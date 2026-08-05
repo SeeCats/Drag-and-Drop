@@ -9,6 +9,15 @@ offset_right = 64.0
 offset_bottom = 91.0
 script = ExtResource("1_t4kgc")
 
+[node name="SlotLabel" type="RichTextLabel" parent="." unique_id=1296721402]
+layout_mode = 2
+mouse_filter = 2
+bbcode_enabled = true
+text = "[center]Base[/center]"
+fit_content = true
+autowrap_mode = 0
+script = ExtResource("2_t4kgc")
+
 [node name="Slot" type="PanelContainer" parent="." unique_id=1149354065]
 self_modulate = Color(1, 1, 1, 0)
 layout_mode = 2
@@ -21,12 +30,11 @@ custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 face_value = 2
 
-[node name="SlotLabel" type="RichTextLabel" parent="." unique_id=1296721402]
+[node name="SubtextLabel" type="RichTextLabel" parent="." unique_id=941469857]
 layout_mode = 2
 mouse_filter = 2
 bbcode_enabled = true
-text = "[center]Base[/center]
-[center][/center]"
+text = "[center]Base[/center]"
 fit_content = true
 autowrap_mode = 0
 script = ExtResource("2_t4kgc")

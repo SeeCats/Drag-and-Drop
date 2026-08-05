@@ -20,6 +20,7 @@ class_name DiceSlot
 @onready var slot : PanelContainer = $Slot
 @onready var dice : Dice = $Slot/DiceHolder/Dice
 @onready var slot_label : RichLabel = $SlotLabel
+@onready var subtext_label : RichLabel = $SubtextLabel
 
 var _subtext : String = ""         # detail line under the role name ("3/hit", "x3 hits"...)
 
@@ -64,11 +65,12 @@ func set_selected(on: bool) -> void:
 		frame.set_selected(on)
 
 # --- internal ---
-## Repaints the role + subtext label.
+## Repaints the role label (above the die) and the subtext label (below it).
 func _refresh_label() -> void:
-	if not slot_label:
-		return
-	slot_label.text = "[center]%s[/center]\n[center]%s[/center]" % [_role_name(role), _subtext]
+	if slot_label:
+		slot_label.text = "[center]%s[/center]" % _role_name(role)
+	if subtext_label:
+		subtext_label.text = "[center]%s[/center]" % _subtext
 
 ## Role enum → its display name.
 func _role_name(r: int) -> String:
