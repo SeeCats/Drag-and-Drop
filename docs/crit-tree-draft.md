@@ -1,5 +1,7 @@
 # Crit tree draft + machinery requirements ledger (Code handoff)
 
+> **Rev 4 note (2026-08-05, evening — THE TOKEN LAW; supersedes §3 and parts of §5/§6 below where they conflict):** marks and statuses are now ONE type — **token = glyph + pips (value) + ×N (duration)**, one per position (corner grammar per ui-spec §5.1). Lifecycle: created → **applies every round while alive** → dies by *expired* (×N hits 0; consumes 1/round), *overwritten*, or *consumed* — each death fires a **cause-tagged death trigger**. **Consumption-on-use is retired**: a mark is a duration-1 token; §3's "applied → consumed-or-retained" phases are superseded. **Overwrite = strict newest-wins, universal** (same-type included — a fresh ×1 replaces a ×3; overwrite doubles as dispel and fires the death event). **Persistence scope resolved**: duration IS the scope; tokens are round-counted across fight boundaries (Design ruling — owner veto open). **Retention re-specs as duration-tech** (chance to skip the tick, or +×N on proc) — no longer a consumption exception. New content this enables: token-state conditions ("while 2+ positions marked"), death-trigger effects (the **sacrifice** archetype — churn becomes an engine), and the **gardener keystone** ("your procs avoid occupied positions" — the chance-fills exception, sold never ambient). **P/S classification is now spatial** (owner ruling): *prefix applies to dice, suffix applies to slots* — Glint / mark power / +die-chance / Contagion / Max-tree = prefix-class; Hotspot / +slot-chance / slot-clock / terrain effects = suffix-class; non-spatial effects classify by adjacency, per node. Catalog seeds now: #1 crit (this doc), #2 dice-shape (Max), #3 **token-economy** (sacrifice/garden/dispel warfare). **This unblocks Code's 08-05 mark-corner flag in full** — one-token-per-position canonized, random-proc-overwrite answered (yes, universal), glyph alphabet = symbol + pips + ×N within the 3-channel ceiling. Engine notes: token type replaces separate mark state (rides the existing status ticker), death triggers join the trigger vocabulary with a cause condition, token death-rate is an income stat for the ecology sim (engine-loop watch: death-triggered payloads are priced knowing procs generate deaths passively).
+
 > **Rev 3 note (2026-08-05, acquisition context changed):** mods are now acquired via the **vessel** (GDD §8.1/§8.3 revised): found mods run **live** all raid (field-tested), then extraction drafts **one prefix + one suffix** from randomly-married pairs. Nodes in this catalog classify by the operational test — *arithmetic-priceable → prefix* (Glint/Hotspot chances, mark power, +chance nodes), *policy-sensitive → suffix* (Contagion, Retention, clocks, Constellation, Bridge). Nothing below changes mechanically; the engine ledger is unaffected.
 
 **Author:** Design Claude, 2026-07-15 (rev 2, same day — bonus-dice amendment). **Status:** first specialty catalog, drafted as a *machinery probe* (ADR-002 proto-first method applied to content). Numbers are placeholders by explicit owner decision — "balance later"; the **laws are architecture, not tuning**, and are canonical (GDD §8.5). Written for a cold Code-session read.
@@ -74,12 +76,13 @@ Engine needs mark-phase hooks (created/applied/consumed) as dispatchable moments
 - Commit-not-staging for all verb reactions.
 - Exclusion graph enforced on the item; legendary/relational effects never enter tree catalogs.
 
-## 6. Rulings pending (owner)
+## 6. Rulings pending (owner) — updated rev 4
 
-1. **Mark persistence scope** — round-scoped kills Retention; fight-scoped (Design lean: keeps the ecology arc per-fight, avoids pre-lit boss openings) vs run-scoped (resonance carryover precedent argues for it).
-2. **Apply-twice semantics** — pin as "bonus counts double" (vs "applies to two targets" = a different node).
-3. **Constellation residual scarcity** — slot-marks stay single-roll?
-4. **Rooms↔rounds exchange rate** (GDD §8.6.1) — gates *all* numbers here; the 5/10/15% chances imply fights of ~7–13 rounds if charge-3 should feel like a mark-or-two per fight.
+1. ~~Mark persistence scope~~ **RESOLVED (rev 4):** duration is the scope; round-counted, fight-boundary-indifferent (owner veto open).
+2. **Apply-twice semantics** — pin as "bonus counts double" (vs "applies to two targets" = a different node). Still pending.
+3. **Constellation residual scarcity** — slot-marks stay single-roll? Still pending.
+4. **Rooms↔rounds exchange rate** (GDD §8.6.1) — gates *all* numbers here. Still pending, still the biggest one.
+5. **New (rev 4):** the adjacency rider — non-spatial effects (capacities, HP, meta) get their P/S label per node at authoring; expect a short list of judgment calls when catalog #2/#3 draft.
 
 ## 7. Sim modes required (Code lane; per rule 4 commit outputs to docs/sim-results/)
 
