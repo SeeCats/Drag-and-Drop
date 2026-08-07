@@ -22,8 +22,8 @@ Crit is **not** a damage multiplier roll at resolution. A **mark** lands on a di
 ## 2. The tree (tiers = catalog bands; charges in parentheses; all numbers first-pass epoch-2)
 
 **Common**
-- **Glint** — 5/10/15% chance per round (by charge 1/2/3) to mark a random **die**.
-- **Hotspot** — 5/10/15% chance per round to mark a random **slot**. *(Anti-slot Hotspot = defensive crit — keep; nobody does defensive crit.)*
+- **Glint** — **25/50/75%** chance per round (by charge 1/2/3) to mark a random **die** *(retuned 2026-08-07 from 5/10/15 — epoch-2 proc-rate regime, owner; see max-tree-draft.md)*.
+- **Hotspot** — **25/50/75%** chance per round to mark a random **slot** *(same retune)*. *(Anti-slot Hotspot = defensive crit — keep; nobody does defensive crit.)*
 - Marks grant **+1** base.
 
 **Magic**
