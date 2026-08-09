@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c42nnq2nc2kuf" path="res://combat/dice_slot/dice_slot.gd" id="1_t4kgc"]
 [ext_resource type="PackedScene" uid="uid://ch4nevd614kw4" path="res://combat/dice/dice.tscn" id="1_tkkj1"]
 [ext_resource type="Script" uid="uid://5tarbequlibu" path="res://combat/widgets/rich_label.gd" id="2_t4kgc"]
+[ext_resource type="PackedScene" uid="uid://c2riafo8odupg" path="res://combat/token/TokenIcon.tscn" id="4_cngau"]
 
 [node name="DiceSlot" type="VBoxContainer" unique_id=1986076020]
 offset_right = 64.0
@@ -13,7 +14,7 @@ script = ExtResource("1_t4kgc")
 layout_mode = 2
 mouse_filter = 2
 bbcode_enabled = true
-text = "[center]Base[/center]"
+text = "[center][color=f8ecffff]Base[/color][/center]"
 fit_content = true
 autowrap_mode = 0
 script = ExtResource("2_t4kgc")
@@ -25,16 +26,50 @@ layout_mode = 2
 [node name="DiceHolder" type="CenterContainer" parent="Slot" unique_id=856275834]
 layout_mode = 2
 
+[node name="Holder" type="Control" parent="Slot/DiceHolder" unique_id=356297431]
+layout_mode = 2
+
+[node name="SlotIcon" parent="Slot/DiceHolder/Holder" unique_id=156001714 instance=ExtResource("4_cngau")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = 13.0
+offset_right = 64.0
+offset_bottom = 52.0
+grow_horizontal = 0
+grow_vertical = 0
+scale = Vector2(0.5701001, 0.5171237)
+glow_color = Color(1, 0, 1, 1)
+
 [node name="Dice" parent="Slot/DiceHolder" unique_id=1860795333 instance=ExtResource("1_tkkj1")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 face_value = 2
 
+[node name="DiceIcon" parent="Slot/DiceHolder/Dice" unique_id=2126601439 instance=ExtResource("4_cngau")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_right = 32.0
+offset_bottom = 39.0
+grow_horizontal = 0
+scale = Vector2(0.5701001, 0.5171237)
+glow_color = Color(1, 0, 1, 1)
+
 [node name="SubtextLabel" type="RichTextLabel" parent="." unique_id=941469857]
+clip_contents = false
+custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 mouse_filter = 2
 bbcode_enabled = true
-text = "[center]Base[/center]"
+text = "[center][/center]"
 fit_content = true
 autowrap_mode = 0
 script = ExtResource("2_t4kgc")

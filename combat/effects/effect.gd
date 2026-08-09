@@ -1,5 +1,5 @@
-## One relic/status: a declared trigger_list + typed conditions + a payload.
 extends Resource
+## One relic/status as a resource: a declared trigger_list + typed conditions + a payload.
 class_name Effect
 
 # 

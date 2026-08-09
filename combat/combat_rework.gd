@@ -16,12 +16,20 @@ var _element_list : Array[Rollables.Element] = [
 	Rollables.Element.GREEN,
 	Rollables.Element.BLUE,
 ]
+## list of monster's token (base, mult, anti)
+var _monster_token_list : Array[Token] = [Token.new(), Token.new(), Token.new()]
+## list of player's token on dice (base, mult, anti)
+var _player_dice_token_list : Array[Token] = [Token.new(), Token.new(), Token.new()]
+## list of player's token on slot (base, mult, anti)
+var _player_slot_token_list : Array[Token] = [Token.new(), Token.new(), Token.new()]
+
 ## List of dice's gamble true or not.
 var _pending : Array[bool] = [false, false, false]
 
 ## List of round-start snapshot of the dice, for Cancel (full reset to the rolled hand).
 var _snapshot_face_value_list : Array[int] = []
 var _snapshot_element_list : Array[Rollables.Element] = []
+var _snapshot_player_dice_token_list : Array[Token]
 
 ## The move the player made this turn, for the run log; reset to "pass" each planning phase.
 var _turn_action : Dictionary = {"type": "pass"}
@@ -40,6 +48,11 @@ var _player : PlayerCharacter     # lean entity; the rework reads its hp (mirror
 	%BaseSlot,
 	%MultSlot,
 	%AntiSlot,
+]
+@onready var _monster_icon_list = [
+	%MonsterBaseIcon,
+	%MonsterMultIcon,
+	%MonsterAntiIcon,
 ]
 
 @onready var _chip_row : ChipRow = %ChipRow
@@ -80,12 +93,14 @@ func _ready() -> void:
 ## Repaints every widget from current state.
 func render() -> void:
 	_push_dice()
+	_push_token()
 	_chip_row.set_roll(_monster_pattern())
 	var r : Dictionary = _resolve()
 	_push_deal(r)
 	_push_subtext(r)
 	_push_rings(r)
 	_push_phase()
+	
 
 
 ## Pushes each die's value and element into its slot.
@@ -97,8 +112,15 @@ func _push_dice() -> void:
 			_slot_list[i].set_value(_face_value_list[i])
 		_slot_list[i].set_element(_element_list[i])
 
+## push the token on player
+func _push_token() -> void:
+	for i in _player_dice_token_list.size():
+		_slot_list[i].dice_token = _player_dice_token_list[i]
+		_slot_list[i].slot_token = _player_slot_token_list[i]
+		_monster_icon_list[i].apply_token(_monster_token_list[i]) 
 
-# A single number when exact, "lo~hi" when a swap gamble is staged.
+
+# A single number when exact, "low~high" when a swap gamble is staged.
 # Deterministic commit-reactions (a staged rotate's heal, a ready commit-blast) preview on the subtext line.
 ## Updates the DEAL readout.
 func _push_deal(r: Dictionary) -> void:
@@ -246,6 +268,7 @@ func _phase_word(state: int) -> String:
 func request_swap(source_slot: int, target_slot: int) -> void:
 	_swap(_face_value_list, source_slot, target_slot)
 	_swap(_element_list, source_slot, target_slot)
+	_swap(_player_dice_token_list, source_slot, target_slot)
 	_pending[target_slot] = true
 	_turn_action = {"type": "swap", "from": source_slot, "to": target_slot}
 	move_done = true
@@ -263,6 +286,7 @@ func request_rotate_to(src: int, tgt: int, drop_global: Vector2) -> void:
 		rests.append(s.dice.global_position)   # capture before render/flights
 	_shift_right(_face_value_list, shift)
 	_shift_right(_element_list, shift)
+	_shift_right(_player_dice_token_list, shift)
 	_turn_action = {"type": "rotate", "from": src, "to": tgt}
 	move_done = true
 	render()
@@ -290,6 +314,8 @@ func cancel() -> void:
 	_reset_pending()
 	_face_value_list = _snapshot_face_value_list.duplicate()
 	_element_list = _snapshot_element_list.duplicate()
+	_player_dice_token_list = _snapshot_player_dice_token_list.duplicate()
+	
 	_turn_action = {"type": "pass"}   # cancelled → back to no move for the log
 	move_done = false
 	render()
@@ -407,6 +433,7 @@ func roll_dice(plain: bool = false) -> void:
 	ev.trigger = Effect.Trigger.REROLLED
 	_fx.dispatch(ev, effect_trace)
 	_apply_roll_reactions(ev)
+	_apply_token_write_list(ev)
 	_reset_pending()
 
 
@@ -425,6 +452,23 @@ func _apply_roll_reactions(ev: RollEvent) -> void:
 			CombatState.check_boundary.call_deferred()   # chip-kill between boundaries: don't leave a dead round waiting for a commit
 	_pending_round_events.append(entry)
 
+##  Applies an event's token writes to the board.
+func _apply_token_write_list(event: GameEvent)->void:
+	var row_list : Array[Token]
+	for write in event.token_write_list:
+		match write.row:
+			TokenWrite.Row.DICE:
+				row_list = _player_dice_token_list
+			TokenWrite.Row.SLOT:
+				row_list = _player_slot_token_list
+			TokenWrite.Row.MONSTER:
+				row_list = _monster_token_list
+		var cell : Token = row_list[write.index]
+		if not cell.is_empty():
+			pass # a live token is being replaced
+		cell.glyph = write.glyph
+		cell.pips = write.pips
+		cell.duration = write.duration 
 
 ## Spawns the current gauntlet monster (data set before it enters the tree).
 func _spawn_monster() -> void:
@@ -535,7 +579,7 @@ func _range_str(lo: int, hi: int) -> String:
 func _snapshot() -> void:
 	_snapshot_face_value_list = _face_value_list.duplicate()
 	_snapshot_element_list = _element_list.duplicate()
-
+	_snapshot_player_dice_token_list = _player_dice_token_list.duplicate()   # refs only — moves rearrange Tokens, never mutate them mid-planning
 
 ## Opens a run-log fight record for the current monster.
 func _log_begin_fight() -> void:

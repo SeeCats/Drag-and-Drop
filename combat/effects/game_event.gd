@@ -12,6 +12,9 @@ var dry : bool = false
 
 ## dispatcher-filled: one {relic, trigger} per effect that fired
 var acted : Array = []   
+## token placements requested by effects.
+var token_write_list : Array[TokenWrite]= []
+
 
 
 # The event judges: a bit-test against the effect's trigger_list + whatever declared conditions this event type understands.

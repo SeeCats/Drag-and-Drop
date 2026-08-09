@@ -10,12 +10,36 @@ class_name DiceSlot
 	set(value):
 		role = value
 		_refresh_label()
+		_push_badge_glow()
 
 @export var element : Rollables.Element = Rollables.Element.RED :
 	set(value):
 		element = value
 		if dice:
 			dice.element = value
+		_push_badge_glow()
+@onready var slot_icon: TokenIcon = %SlotIcon
+@onready var dice_icon: TokenIcon = %DiceIcon
+
+
+
+var slot_token : Token:
+	set(new_value):
+		slot_token = new_value
+		if slot_token:
+			%SlotIcon.apply_token(new_value)
+		
+		
+var dice_token : Token:
+	set(new_value):
+		dice_token = new_value
+		if dice_icon:
+			%DiceIcon.apply_token(new_value)
+
+
+
+# Preloaded script (not the autoload) so the constants work in @tool editor context.
+const SWATCH := preload("res://Globals/swatch.gd")
 
 @onready var slot : PanelContainer = $Slot
 @onready var dice : Dice = $Slot/DiceHolder/Dice
@@ -24,11 +48,34 @@ class_name DiceSlot
 
 var _subtext : String = ""         # detail line under the role name ("3/hit", "x3 hits"...)
 
-## Pushes the authored element into the die and paints the label.
+## Pushes the authored element into the die, paints the label, and tints the wrapping frame.
 func _ready() -> void:
 	if dice:
 		dice.element = element
 	_refresh_label()
+	_push_frame_color()
+	_push_badge_glow()
+
+
+## Tints the wrapping Outliner's border to this slot's role neon (dimmed for furniture).
+func _push_frame_color() -> void:
+	var frame := get_parent() as Outliner
+	if frame:
+		frame.set_frame_color(SWATCH.frame_tone(SWATCH.NEON_COLOR[role]))
+
+
+# Node-name contract: "DiceIcon" = the traveling badge (element hue), "SlotIcon" = the furniture badge (column hue).
+## Pushes halo hues to hosted token icons (dumb views never read game state).
+func _push_badge_glow() -> void:
+	if dice:
+		@warning_ignore("shadowed_variable")
+		var dice_icon := dice.get_node_or_null("DiceIcon")
+		if dice_icon is TokenIcon:
+			dice_icon.glow_color = SWATCH.NEON_COLOR[element]
+	@warning_ignore("shadowed_variable")
+	var slot_icon := find_child("SlotIcon", true, false)
+	if slot_icon is TokenIcon:
+		slot_icon.glow_color = SWATCH.NEON_COLOR[role]
 
 # --- dumb setters the controller calls ---
 ## Shows the die face value.
@@ -65,10 +112,11 @@ func set_selected(on: bool) -> void:
 		frame.set_selected(on)
 
 # --- internal ---
-## Repaints the role label (above the die) and the subtext label (below it).
+## Repaints the role label (above the die, tinted its home neon) and the subtext label (below it).
 func _refresh_label() -> void:
 	if slot_label:
-		slot_label.text = "[center]%s[/center]" % _role_name(role)
+		var tint : Color = SWATCH.text_neon(role)
+		slot_label.text = "[center][color=%s]%s[/color][/center]" % [tint.to_html(), _role_name(role)]
 	if subtext_label:
 		subtext_label.text = "[center]%s[/center]" % _subtext
 

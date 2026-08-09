@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Glyph" format=3]
+
+[ext_resource type="Script" uid="uid://d14d6b3tsbp1s" path="res://combat/token/glyph.gd" id="1_glyph"]
+
+[resource]
+script = ExtResource("1_glyph")
+id = "none"
+symbol = ""
+container = false

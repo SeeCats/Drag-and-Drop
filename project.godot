@@ -35,6 +35,13 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
 
+[importer_defaults]
+
+texture={
+&"mipmaps/generate": true,
+&"svg/scale": 8.0
+}
+
 [input]
 
 click={

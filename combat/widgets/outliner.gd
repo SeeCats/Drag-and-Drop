@@ -28,6 +28,12 @@ func _ready() -> void:
 	_restyle()
 
 
+## Recolors the frame at runtime: sets both the live border and the rest color highlights snap back to.
+func set_frame_color(color: Color) -> void:
+	_rest_border = color
+	border_color = color
+
+
 # Border held bright, no pulse — reads as "chosen" against the pulsing candidate shine; snaps back on clear.
 ## Steady selected state (first tap of a swap).
 func set_selected(on: bool) -> void:

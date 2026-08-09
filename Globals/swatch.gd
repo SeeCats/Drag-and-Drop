@@ -23,6 +23,37 @@ const HALF = [
 	Color(1,1,1,0.05),
 ]
 
+# Magenta reads hotter than the others at equal saturation (non-spectral hue), so it tames harder.
+## Per-neon taming amount toward white for font use, indexed like NEON_COLOR.
+const TEXT_TONE_AMOUNT = [0.95, 0.85, 0.85, 0.85]
+
+
+## Neon by index, tamed for font use: full neon vibrates as text.
+static func text_neon(index: int) -> Color:
+	return NEON_COLOR[index].lerp(WHITE, TEXT_TONE_AMOUNT[index])
+
+
+## Tamed variant of an arbitrary color for font use.
+static func text_tone(color: Color) -> Color:
+	return color.lerp(WHITE, 0.85)
+
+
+## Dimmed variant for furniture borders (slot frames, chips): keeps the hue, drops the shout.
+static func frame_tone(color: Color) -> Color:
+	return color.darkened(0.5)
+
+
+# Halos light a broad area, so the text amounts overshoot to white there — halos keep more hue.
+# Currently UNUSED: since the white-foreground ruling, token glows run full neon; kept in case colored glyphs return.
+## Per-neon taming toward white for halo/aura tinting, indexed like NEON_COLOR.
+const HALO_TONE_AMOUNT = [0.85, 0.65, 0.65, 0.65]
+
+
+## Neon by index, tamed for halo/aura use.
+static func halo_neon(index: int) -> Color:
+	return NEON_COLOR[index].lerp(WHITE, HALO_TONE_AMOUNT[index])
+
+
 static func from_name(key: String) -> Color:
 	match key:
 		"red":        return RED
