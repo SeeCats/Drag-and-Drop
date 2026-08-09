@@ -24,6 +24,7 @@ Crit is **not** a damage multiplier roll at resolution. A **mark** lands on a di
 **Common**
 - **Glint** — **25/50/75%** chance per round (by charge 1/2/3) to mark a random **die** *(retuned 2026-08-07 from 5/10/15 — epoch-2 proc-rate regime, owner; see max-tree-draft.md)*.
 - **Hotspot** — **25/50/75%** chance per round to mark a random **slot** *(same retune)*. *(Anti-slot Hotspot = defensive crit — keep; nobody does defensive crit.)*
+- **Seedling / Fallow** *(⚑ names; owner's family, 2026-08-07 — two mods per notation convention)* — **15/30/50% chance to mark an EMPTY die / slot.** Lower rate buys trample-immunity (never overwrites your own tokens; fizzles if no empty position — spread law). The garden archetype's native income: fills early, goes dormant on a full board, refills expiries — maintenance-crew procs. On-ramp to the gardener keystone (which converts the whole high-rate engine to empty-safe and stays strictly stronger); "chance-fills, intention-replaces" purchasable-only law working as intended. Pattern extendable to Max/Lucky as empty-variants (owner's option; bloat watch). **Double edge (owner, same day):** empty-only targeting means these can never overwrite a *curse* on an occupied position — trample-immunity cuts both ways (can't hurt the garden, can't clear the weeds). Churn cleanses by accident; garden keeps its afflictions — the archetype triangle's curse-vulnerability made mechanical, and one more customer for paid cleansing (§8.4).
 - Marks grant **+1** base.
 
 **Magic**
@@ -41,6 +42,10 @@ Crit is **not** a damage multiplier roll at resolution. A **mark** lands on a di
 - **Constellation** (~charge 5) — every die and every slot rolls mark chance independently (up to 6 marks/round). Amplifier-class: worthless solo, ~6× on invested chance. Endgame convergence ≈ reliable +N everywhere ≈ the §5.3 "+all" shape — sanctioned as the short-lived summit build by owner ruling. *(Open: keep slot-marks single-roll as residual scarcity?)*
 - **Retention** (~charge 5) — marks have 20/40/60% chance to not be consumed on use.
 - **Bridge** (candidate, unnamed) — *your dice effects also apply to bonus dice.* The cross-catalog keystone: opens the Max-tree × crit marriage (Max your 1d4 mark = +4 guaranteed) as an explicit purchase. Exists because cross-scope reach is **sold, never ambient** (§5).
+
+## 2b. The signed-pips law (owner, 2026-08-07)
+
+**Mark values are signed** — "who says it always has to be positive." Sign × board-side = **four quadrants**, all on one alphabet: **+yours** (marks/buffs) · **−yours** (afflictions, the curse species) · **+theirs** (the boss self-ramp, §6.3) · **−theirs** (**suppression** — persistent −N marks on monster chips: anti-as-a-token; ignite's Searing was the first visitor, bundling damage with it). Clamp generalizes: **enemy stats never reduce below 1** (the Searing 1−1→1 precedent, now family-wide). Opens the defensive-crit wing for real: proc suppression onto enemy corners, contest the ramp with negatives instead of fire. Every future token family has a coordinate in this grid.
 
 ## 3. Mark lifecycle (machinery)
 
