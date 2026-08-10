@@ -226,6 +226,7 @@ func _push_phase() -> void:
 func _on_state_changed(from, to) -> void:
 	if from == CombatState.State.PLAYER_PLANNING:
 		_fx.tick_statuses()   # status durations are FSM-clocked: one planning phase spent
+		_tick_board()
 	if to == CombatState.State.PLAYER_PLANNING:
 		move_done = false
 		roll_dice()          # fresh hand each round (face_value_list reroll; element_list persist), then snapshot it
@@ -384,6 +385,7 @@ var _pending_round_events : Array = []
 func _project(face_value_list: Array, element_list: Array, publish: bool = false) -> Array:
 	var pattern : Array = CurrentRoll.get_pattern_from_dice(face_value_list, element_list)
 	var ev := ProjectPatternEvent.new()
+	_stamp_board(ev)
 	ev.trigger = Effect.Trigger.PROJECT_PATTERN
 	ev.face_value_list.assign(face_value_list)
 	ev.element_list = element_list
@@ -471,6 +473,17 @@ func _apply_token_write_list(event: GameEvent)->void:
 		cell.pips = write.pips
 		cell.duration = write.duration 
 
+## Ages every board token one round; expired tokens become empty.
+func _tick_board() -> void:
+	for row_list in [_player_dice_token_list, _player_slot_token_list, _monster_token_list]:
+		for token in row_list:
+			if token.is_empty():
+				continue
+			if token.duration == TokenIcon.INFINITE:
+				continue
+			token.duration -= 1
+			if token.duration == 0:
+				token.expire()   # the expired-death event fires from here later
 
 ## gives an event all three(dice,slot,monster) token list
 func _stamp_board(event: GameEvent):
