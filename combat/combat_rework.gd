@@ -1,11 +1,11 @@
 extends Control
 class_name CombatRework
-# Controller / adapter for the reworked combat UI (the CombatRework root).
+# Controller for the reworked combat UI
 #
-# The ONE node that knows about game state. It owns the player's dice (source of truth, model A) and talks to the rest through exactly two narrow channels:
-#   OUT  render()        -- state -> dumb widgets (DiceSlot.set_*, chips, DEAL, rings)
+# Owns the player's dice and talks to the rest through OUT and IN
+#   OUT  render()        -- state -> widgets (DiceSlot.set_*, chips, DEAL, rings)
 #   IN   request_*(...)  -- intents from the input layer -> mutate state -> render()
-# Pure helpers live on CurrentRoll (get_pattern_from_dice + compute_outcome).
+# Some helpers live on CurrentRoll (get_pattern_from_dice + compute_outcome).
 
 ## list of dice's value
 var _face_value_list : Array[int] = [3, 4, 5]
@@ -42,7 +42,7 @@ var _player_max_hp : int = 20
 var _monster : Monster            # spawned from a MonsterResource; the rework reads its pattern + hp
 var _player : PlayerCharacter     # lean entity; the rework reads its hp (mirrors _monster)
 
-# --- dumb view refs ---------------------------------------------------------
+# ---view refs ---------------------------------------------------------
 ## list of slots(base, mult, anti)
 @onready var _slot_list : Array[DiceSlot] = [
 	%BaseSlot,
@@ -378,8 +378,8 @@ var move_done : bool = false
 var _pending_round_events : Array = []           
 
 
-# Always dry — this runs inside every preview trial, so effects read state but never change it.
-# publish=true only on the commit publish: a modified roll is recorded so the validator can reconstruct deal/take it could no longer derive from the dice alone.
+# Runs inside every preview trial, so effects onlt read state
+# publish=true only on the commit publish: 
 ## Projects dice into a roll through the PROJECT_PATTERN seam.
 func _project(face_value_list: Array, element_list: Array, publish: bool = false) -> Array:
 	var pattern : Array = CurrentRoll.get_pattern_from_dice(face_value_list, element_list)
@@ -419,6 +419,7 @@ func roll_dice(plain: bool = false) -> void:
 		_reset_pending()
 		return
 	var ev := RollEvent.new()
+	_stamp_board(ev)
 	ev.face_value_list = _face_value_list
 	ev.element_list = _element_list
 	for _i in _face_value_list.size():
@@ -435,7 +436,7 @@ func roll_dice(plain: bool = false) -> void:
 	_apply_roll_reactions(ev)
 	_apply_token_write_list(ev)
 	_reset_pending()
-
+	
 
 # Round-start chip damage goes straight to the monster's Hp; the FSM's death check catches a kill at the next state boundary.
 # Log events are buffered because begin_round hasn't opened the round yet.
@@ -469,6 +470,14 @@ func _apply_token_write_list(event: GameEvent)->void:
 		cell.glyph = write.glyph
 		cell.pips = write.pips
 		cell.duration = write.duration 
+
+
+## gives an event all three(dice,slot,monster) token list
+func _stamp_board(event: GameEvent):
+	event.player_dice_token_list = _player_dice_token_list
+	event.player_slot_token_list = _player_slot_token_list
+	event.monster_token_list = _monster_token_list
+
 
 ## Spawns the current gauntlet monster (data set before it enters the tree).
 func _spawn_monster() -> void:
@@ -522,14 +531,12 @@ func _respawn_monster() -> void:
 	_log_begin_fight()    # open the next fight's log record (player + HP persist)
 
 
-# Reads current_monster_pattern — the value update_pattern() wrote for this round, which is exactly what the FSM resolves with.
-# NOT _monster.current_pattern: round_start advances that to NEXT round's pattern right after writing, so reading it made the chips/preview show one turn ahead of what actually resolved.
-## THIS round's monster roll [base, mult, anti, anti_type].
+## Current round's monster roll [base, mult, anti, anti_type].
 func _monster_pattern() -> Array:
 	return CurrentRoll.current_monster_pattern
 
 
-# Folds the pending die's 1..6 (or a single trial if none) through the resolver.
+
 ## Resolves the staged outcome into a min/max range dictionary.
 func _resolve() -> Dictionary:
 	var slot : int = _pending_slot()

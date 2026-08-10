@@ -6,6 +6,8 @@ class_name TokenWrite
 
 enum Row {DICE, SLOT, MONSTER}
 
+
+##Row {DICE, SLOT, MONSTER}
 var row : Row = Row.DICE
 var index : int = 0
 var glyph : Glyph = Token.NONE

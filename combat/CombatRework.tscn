@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bxgydfafx6o1x" path="res://combat/combat_rework.gd" id="1_ylo7x"]
 [ext_resource type="Script" uid="uid://5tarbequlibu" path="res://combat/widgets/rich_label.gd" id="2_0ytkr"]
 [ext_resource type="Script" uid="uid://cmntfc7j3ubfi" path="res://combat/effects/effect.gd" id="2_ascgm"]
-[ext_resource type="Resource" uid="uid://dl4b4hgv7dbct" path="res://combat/effects/relics/mark_dice.tres" id="3_ascgm"]
+[ext_resource type="Resource" uid="uid://clgx2rpwd1vyh" path="res://combat/effects/relics/mark_empty.tres" id="3_ascgm"]
 [ext_resource type="Script" uid="uid://730xawgm0m6g" path="res://combat/widgets/outliner.gd" id="3_cn02j"]
 [ext_resource type="Script" uid="uid://dwvvqm0pbl8fl" path="res://combat/widgets/circle_button.gd" id="3_f2lms"]
 [ext_resource type="Script" uid="uid://4mhka2atb3xy" path="res://combat/radial_bar/radial_bar.gd" id="4_4wg2g"]
