@@ -1,8 +1,0 @@
-[gd_resource type="Resource" format=3]
-
-[ext_resource type="Script" uid="uid://8guut82whvfi" path="res://combat/effects/modifier/legacy/skip_highest.gd" id="1_fx"]
-
-[resource]
-script = ExtResource("1_fx")
-id = "skip_highest"
-trigger_list = 1

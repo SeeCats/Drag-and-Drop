@@ -7,19 +7,8 @@ class_name CombatRework
 #   IN   request_*(...)  -- intents from the input layer -> mutate state -> render()
 # Some helpers live on CurrentRoll (get_pattern_from_dice + compute_outcome).
 
-## list of dice's value
-var _face_value_list : Array[int] = [3, 4, 5]
-
-## list of dice's element
-var _element_list : Array[Rollables.Element] = [
-	Rollables.Element.RED,
-	Rollables.Element.GREEN,
-	Rollables.Element.BLUE,
-]
 ## list of monster's token (base, mult, anti)
 var _monster_token_list : Array[Token] = [Token.new(), Token.new(), Token.new()]
-## list of player's token on dice (base, mult, anti)
-var _player_dice_token_list : Array[Token] = [Token.new(), Token.new(), Token.new()]
 ## list of player's token on slot (base, mult, anti)
 var _player_slot_token_list : Array[Token] = [Token.new(), Token.new(), Token.new()]
 
@@ -29,10 +18,8 @@ var _run_dice_list : Array[DiceResource] = []
 ## List of dice's gamble true or not.
 var _pending : Array[bool] = [false, false, false]
 
-## List of round-start snapshot of the dice, for Cancel (full reset to the rolled hand).
-var _snapshot_face_value_list : Array[int] = []
-var _snapshot_element_list : Array[Rollables.Element] = []
-var _snapshot_player_dice_token_list : Array[Token]
+## round-start dice arrangement, for Cancel (refs — moves rearrange dice, never mutate them mid-planning)
+var _snapshot_dice_list : Array[DiceResource] = []
 
 ## The move the player made this turn, for the run log; reset to "pass" each planning phase.
 var _turn_action : Dictionary = {"type": "pass"}
@@ -114,13 +101,13 @@ func _push_dice() -> void:
 		if _pending[i]:
 			_slot_list[i].set_unknown()      # the gamble: "?" until commit
 		else:
-			_slot_list[i].set_value(_face_value_list[i])
-		_slot_list[i].set_element(_element_list[i])
+			_slot_list[i].set_value(_run_dice_list[i].current_value)
+		_slot_list[i].set_element(_run_dice_list[i].element)
 
 ## push the token on player
 func _push_token() -> void:
-	for i in _player_dice_token_list.size():
-		_slot_list[i].dice_token = _player_dice_token_list[i]
+	for i in _run_dice_list.size():
+		_slot_list[i].dice_token = _run_dice_list[i].current_token
 		_slot_list[i].slot_token = _player_slot_token_list[i]
 		_monster_icon_list[i].apply_token(_monster_token_list[i]) 
 
@@ -150,8 +137,7 @@ func _preview_commit() -> CommitEvent:
 	var ev := CommitEvent.new()
 	ev.trigger = Effect.Trigger.COMMIT
 	ev.action = _turn_action
-	ev.face_value_list = _face_value_list
-	ev.element_list = _element_list
+	_stamp_board(ev)
 	ev.dry = true   # dry-dispatch law: stateful effects must not gain/spend/tick from a preview
 	_fx.dispatch(ev)   # silent: previews would spam the trace
 	return ev
@@ -161,8 +147,8 @@ func _preview_commit() -> CommitEvent:
 func _push_subtext(r: Dictionary) -> void:
 	_slot_list[0].set_subtext("%s/hit" % _range_str(r.per_hit[0], r.per_hit[1]))
 	_slot_list[1].set_subtext("x%s hits" % _range_str(r.hits[0], r.hits[1]))
-	var anti_str : String = "?" if _pending[2] else str(_face_value_list[2])
-	_slot_list[2].set_subtext("%s -%s" % [_defense_word(_element_list[2]), anti_str])
+	var anti_str : String = "?" if _pending[2] else str(_run_dice_list[2].current_value)
+	_slot_list[2].set_subtext("%s -%s" % [_defense_word(_run_dice_list[2].element), anti_str])
 
 
 ## Maps an element to its defense word (armor / evade / strip).
@@ -269,9 +255,7 @@ func _phase_word(state: int) -> String:
 # The swapped-in die rerolls at commit, so it's marked pending (the gamble).
 ## Stages a swap between two slots.
 func request_swap(source_slot: int, target_slot: int) -> void:
-	_swap(_face_value_list, source_slot, target_slot)
-	_swap(_element_list, source_slot, target_slot)
-	_swap(_player_dice_token_list, source_slot, target_slot)
+	_swap(_run_dice_list, source_slot, target_slot)   # the die moves whole: value, element, token ride
 	_pending[target_slot] = true
 	_turn_action = {"type": "swap", "from": source_slot, "to": target_slot}
 	move_done = true
@@ -282,14 +266,12 @@ func request_swap(source_slot: int, target_slot: int) -> void:
 # drop_global = the release point, so the dragged die's value visibly settles from where the player let go.
 ## Stages a rotate: cycles the row so the dragged die lands on tgt.
 func request_rotate_to(src: int, tgt: int, drop_global: Vector2) -> void:
-	var n : int = _face_value_list.size()
+	var n : int = _run_dice_list.size()
 	var shift : int = ((tgt - src) % n + n) % n
 	var rests : Array[Vector2] = []
 	for s in _slot_list:
 		rests.append(s.dice.global_position)   # capture before render/flights
-	_shift_right(_face_value_list, shift)
-	_shift_right(_element_list, shift)
-	_shift_right(_player_dice_token_list, shift)
+	_shift_right(_run_dice_list, shift)
 	_turn_action = {"type": "rotate", "from": src, "to": tgt}
 	move_done = true
 	render()
@@ -315,10 +297,7 @@ func cancel() -> void:
 	if CombatState.current_state != CombatState.State.PLAYER_PLANNING:
 		return   # buttons act only during planning
 	_reset_pending()
-	_face_value_list = _snapshot_face_value_list.duplicate()
-	_element_list = _snapshot_element_list.duplicate()
-	_player_dice_token_list = _snapshot_player_dice_token_list.duplicate()
-	
+	_run_dice_list = _snapshot_dice_list.duplicate()
 	_turn_action = {"type": "pass"}   # cancelled → back to no move for the log
 	move_done = false
 	render()
@@ -330,14 +309,15 @@ func commit() -> void:
 		return   # buttons act only during planning
 	for i in _pending.size():
 		if _pending[i]:
-			_face_value_list[i] = randi_range(1, 6)
+			var die : DiceResource = _run_dice_list[i]
+			die.current_value = die.roll(die.current_value)   # the gamble reroll uses the die's own pool
 	if _turn_action.get("type") == "swap":
-		_turn_action["rerolled"] = _face_value_list[_turn_action["to"]]   # the gamble reveal
+		_turn_action["rerolled"] = _run_dice_list[_turn_action["to"]].current_value   # the gamble reveal
 	_reset_pending()
+	_fire_commit_event()   # BEFORE the publish: lucky upgrades must land on the dice first; reactions fire on COMMIT, not staging, so Cancel can't farm them
 	render()
-	CurrentRoll.current_player_pattern = _project(_face_value_list, _element_list, true)   # publish through the projection seam
+	CurrentRoll.current_player_pattern = _project(_face_values(), _elements(), true)   # publish through the projection seam
 	RunLog.record_action(_turn_action, _dice_snapshot())
-	_fire_commit_event()   # reactions fire on COMMIT, not staging, so Cancel can't farm them
 	CombatState.end_player_turn()
 
 
@@ -347,12 +327,17 @@ func _fire_commit_event() -> void:
 	var ev := CommitEvent.new()
 	ev.trigger = Effect.Trigger.COMMIT
 	ev.action = _turn_action
-	ev.face_value_list = _face_value_list
-	ev.element_list = _element_list
+	_stamp_board(ev)
 	_fx.dispatch(ev, effect_trace)
+	for upgrade in ev.face_upgrade_list:
+		var die : DiceResource = _run_dice_list[upgrade.slot]
+		die.current_value = upgrade.value
+		die.current_token.expire()   # spent at commit — the consumed death (cause-tagging pending)
 	if ev.acted.is_empty():
 		return
 	var entry : Dictionary = {"trigger": "COMMIT", "acted": ev.acted}
+	if not ev.face_upgrade_list.is_empty():
+		entry["face_upgrades"] = ev.face_upgrade_list.duplicate(true)
 	if ev.hp_delta != 0 and _player and _player.hp:
 		var before : int = _player.hp.current_hp
 		_player.hp.current_hp += ev.hp_delta
@@ -388,6 +373,7 @@ func _project(face_value_list: Array, element_list: Array, publish: bool = false
 	var ev := ProjectPatternEvent.new()
 	_stamp_board(ev)
 	ev.trigger = Effect.Trigger.PROJECT_PATTERN
+	# ev.face_value_list carries the TRIAL faces; ev.dice_list carries the real dice — pattern effects must read faces from the event, never from dice_list.current_value.
 	ev.face_value_list.assign(face_value_list)
 	ev.element_list = element_list
 	ev.pattern = pattern
@@ -417,19 +403,17 @@ func can_swap() -> bool:
 ## Rolls a fresh hand through the roll seam.
 func roll_dice(plain: bool = false) -> void:
 	if plain:
-		for i in _face_value_list.size():
-			_face_value_list[i] = randi_range(1, 6)
+		for die in _run_dice_list:
+			die.current_value = die.roll(die.current_value)
 		_reset_pending()
 		return
 	var ev := RollEvent.new()
 	_stamp_board(ev)
-	ev.face_value_list = _face_value_list
-	ev.element_list = _element_list
-	for _i in _face_value_list.size():
+	for _i in _run_dice_list.size():
 		ev.base_mask.append(true)
 	ev.trigger = Effect.Trigger.PRE_ROLL
 	_fx.dispatch(ev, effect_trace)
-	for i in _face_value_list.size():
+	for i in _run_dice_list.size():
 		if ev.base_mask[i]:
 			ev.reroll_slot(i, "base")
 	ev.trigger = Effect.Trigger.POST_ROLL
@@ -461,16 +445,15 @@ func _apply_roll_reactions(ev: RollEvent) -> void:
 
 ##  Applies an event's token writes to the board.
 func _apply_token_write_list(event: GameEvent)->void:
-	var row_list : Array[Token]
 	for write in event.token_write_list:
+		var cell : Token
 		match write.row:
 			TokenWrite.Row.DICE:
-				row_list = _player_dice_token_list
+				cell = _run_dice_list[write.index].current_token
 			TokenWrite.Row.SLOT:
-				row_list = _player_slot_token_list
+				cell = _player_slot_token_list[write.index]
 			TokenWrite.Row.MONSTER:
-				row_list = _monster_token_list
-		var cell : Token = row_list[write.index]
+				cell = _monster_token_list[write.index]
 		if not cell.is_empty():
 			pass # a live token is being replaced
 		cell.glyph = write.glyph
@@ -482,7 +465,7 @@ func _apply_token_write_list(event: GameEvent)->void:
 
 ## Ages every board token one round; expired tokens become empty.
 func _tick_board() -> void:
-	for row_list in [_player_dice_token_list, _player_slot_token_list, _monster_token_list]:
+	for row_list in [_dice_tokens(), _player_slot_token_list, _monster_token_list]:
 		for token in row_list:
 			if token.is_empty():
 				continue
@@ -495,14 +478,38 @@ func _tick_board() -> void:
 
 ## Empties every board token (called between fights).
 func _wipe_board() -> void:
-	for row_list in [_player_dice_token_list, _player_slot_token_list, _monster_token_list]:
+	for row_list in [_dice_tokens(), _player_slot_token_list, _monster_token_list]:
 		for token in row_list:
 			token.expire()
 
 
-## gives an event all three(dice,slot,monster) token list
+## the dice row's tokens, read off the dice
+func _dice_tokens() -> Array[Token]:
+	var out : Array[Token] = []
+	for die in _run_dice_list:
+		out.append(die.current_token)
+	return out
+
+
+## the dice row's faces, as a copy (for the projection seam and preview trials)
+func _face_values() -> Array:
+	var out : Array = []
+	for die in _run_dice_list:
+		out.append(die.current_value)
+	return out
+
+
+## the dice row's elements, as a copy
+func _elements() -> Array:
+	var out : Array = []
+	for die in _run_dice_list:
+		out.append(die.element)
+	return out
+
+
+## gives an event the live dice plus the slot and monster token lists
 func _stamp_board(event: GameEvent):
-	event.player_dice_token_list = _player_dice_token_list
+	event.dice_list = _run_dice_list
 	event.player_slot_token_list = _player_slot_token_list
 	event.monster_token_list = _monster_token_list
 
@@ -579,17 +586,18 @@ func _monster_pattern() -> Array:
 ## Resolves the staged outcome into a min/max range dictionary.
 func _resolve() -> Dictionary:
 	var slot : int = _pending_slot()
-	var trials : Array = [1, 2, 3, 4, 5, 6] if slot != -1 else [-1]
+	# The gamble fold: the pending die's own possible faces, not an assumed 1..6 (deterministic roll types collapse to exact).
+	var trials : Array = _run_dice_list[slot].possible_face_list(_run_dice_list[slot].current_value) if slot != -1 else [-1]
 	var monster_pattern : Array = _monster_pattern()
 	var deal : Array[int] = []
 	var take : Array[int] = []
 	var per_hit : Array[int] = []
 	var hits : Array[int] = []
 	for v in trials:
-		var vals : Array = _face_value_list.duplicate()
+		var vals : Array = _face_values()
 		if slot != -1:
 			vals[slot] = v
-		var pattern : Array = _project(vals, _element_list)   # projection seam: previews see roll-modifying effects
+		var pattern : Array = _project(vals, _elements())   # projection seam: previews see roll-modifying effects
 		var o : Dictionary = CurrentRoll.compute_outcome(pattern, monster_pattern)
 		deal.append(o.player.total)
 		take.append(o.monster.total)
@@ -621,11 +629,9 @@ func _range_str(lo: int, hi: int) -> String:
 	return str(lo) if lo == hi else "%d~%d" % [lo, hi]
 
 
-## Saves the current dice as the round-start hand for Cancel.
+## Saves the current dice arrangement as the round-start hand for Cancel.
 func _snapshot() -> void:
-	_snapshot_face_value_list = _face_value_list.duplicate()
-	_snapshot_element_list = _element_list.duplicate()
-	_snapshot_player_dice_token_list = _player_dice_token_list.duplicate()   # refs only — moves rearrange Tokens, never mutate them mid-planning
+	_snapshot_dice_list = _run_dice_list.duplicate()   # refs only — moves rearrange dice, never mutate them mid-planning
 
 ## Opens a run-log fight record for the current monster.
 func _log_begin_fight() -> void:
@@ -636,8 +642,8 @@ func _log_begin_fight() -> void:
 ## Current dice as [[value, element_name], ...] for the run log.
 func _dice_snapshot() -> Array:
 	var out : Array = []
-	for i in _face_value_list.size():
-		out.append([_face_value_list[i], _element_name(_element_list[i])])
+	for die in _run_dice_list:
+		out.append([die.current_value, _element_name(die.element)])
 	return out
 
 

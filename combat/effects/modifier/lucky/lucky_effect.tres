@@ -7,4 +7,4 @@
 script = ExtResource("1_xsg4n")
 lucky_glyph = ExtResource("1_h4uiu")
 id = "lucky_effect"
-trigger_list = 2
+trigger_list = 16

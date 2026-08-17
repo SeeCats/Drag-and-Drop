@@ -6,8 +6,8 @@ class_name MarkEffect
 func effect(event: GameEvent):
 	var project = event as ProjectPatternEvent
 	var acted:= false
-	for i in event.player_dice_token_list.size():
-		var token : Token = event.player_dice_token_list[i]
+	for i in event.dice_list.size():
+		var token : Token = event.dice_list[i].current_token
 		if token.glyph == tree:
 			project.pattern[i] += token.pips
 			acted = true

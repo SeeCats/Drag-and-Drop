@@ -17,10 +17,14 @@ func roll(face_list: Array[int], current: int) -> int:
 	return possible.pick_random()
 
 
-# The ONE implementation of the lucky operation; RollTypeLucky and the future token/mod lucky interpreter both call this.
-## one lucky chance: samples the pool once, keeps the higher face
-static func lucky_roll(face_list: Array[int], current: int) -> int:
+# The ONE sampling implementation; every lucky path draws through here.
+## one raw draw from the pool
+static func lucky_sample(face_list: Array[int], current: int) -> int:
 	if face_list.is_empty():
 		return current
-	var candidate : int = face_list.pick_random()
-	return candidate if candidate > current else current
+	return face_list.pick_random()
+
+
+## one lucky chance: samples the pool once, keeps the higher face
+static func lucky_roll(face_list: Array[int], current: int) -> int:
+	return maxi(current, lucky_sample(face_list, current))

@@ -1,0 +1,8 @@
+# quick_sim_lucky v1 | 2026-08-17 | N=20000/arm | pass-only policy | post-epoch pools | blue innate lucky in BOTH arms
+   vanilla: clear   4.0% | avg fights cleared 2.08 | avg final HP (clears) 3.0
+     lucky: clear   9.6% | avg fights cleared 2.52 | avg final HP (clears) 3.4
+
+# Context: post-epoch dice identities (RED 2-4 / GREEN 1-6 / BLUE 1-4 + innate lucky x1 both arms).
+# Lucky arm = lucky_random_dice t4 (one token/round, random die) + commit-time draw-keep-higher (consumed).
+# Pass-only policy: no swaps/rotates — arm DELTA is the signal, absolute clear rates understate real play.
+# Script: tools/quick_sim_lucky.py v1. Gauntlet patterns/HP transcribed from run_log 2026-08-17.

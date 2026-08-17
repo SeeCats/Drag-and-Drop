@@ -15,9 +15,7 @@ var acted : Array = []
 ## token placements requested by effects.
 var token_write_list : Array[TokenWrite]= []
 
-## the player's dice_token_list for effects to read 
-var player_dice_token_list : Array[Token] = []
-## the player's slot_token_list for effects to read 
+## the player's slot_token_list for effects to read
 var player_slot_token_list : Array[Token] = []
 ## the monster's token_list for effects to read
 var monster_token_list : Array[Token] = []
@@ -41,7 +39,9 @@ func find_empty_list(row: TokenWrite.Row) -> Array[int]:
 	var row_list : Array[Token]
 	match row:
 		TokenWrite.Row.DICE:
-			row_list = player_dice_token_list
+			row_list = []
+			for die in dice_list:
+				row_list.append(die.current_token)
 		TokenWrite.Row.SLOT:
 			row_list = player_slot_token_list
 		TokenWrite.Row.MONSTER:

@@ -1,31 +1,32 @@
 extends Effect
 class_name LuckyEffect
 
-# Applies ADDED lucky from board tokens; innate lucky lives inside RollTypeLucky.
-# Both use RollType.lucky_roll(), so a lucky chance means the same thing from every source.
-# No-ops until events carry dice_list (the controller does not stamp dice yet).
+# At commit, each dice wearing a lucky token takes its chances at a bigger face (upward only).
+# Proposes {slot, value} onto the event; combat_rework's commit seam applies the upgrade and consumes the token.
+# Dry previews propose nothing: the DEAL preview shows the guaranteed floor, the upgrade is pure upside.
 
 ## the lucky family's glyph; tokens wearing it grant chances
 @export var lucky_glyph : Glyph
 
 
-## Gives each lucky-marked dice its extra chances, keeping the highest face.
+## Rolls each lucky-marked dice's chances and proposes the winners.
 func effect(event: GameEvent) -> bool:
-	var roll_event := event as RollEvent
-	if roll_event == null or event.dice_list.is_empty():
+	var commit_event := event as CommitEvent
+	if commit_event == null or event.dry:
 		return false
 	var acted := false
-	for i in event.player_dice_token_list.size():
-		var token : Token = event.player_dice_token_list[i]
-		if token.glyph != lucky_glyph:
-			continue
+	for i in event.dice_list.size():
 		var dice : DiceResource = event.dice_list[i]
-		var old : int = roll_event.face_value_list[i]
-		var best : int = old
+		if dice.current_token.glyph != lucky_glyph:
+			continue
+		var best : int = dice.current_value
+		var rolled_list : Array[int] = []
 		# Which token number carries lucky xN (pips vs duration) is an open Design ruling; pips assumed for now.
-		for _chance in maxi(token.pips, 1):
-			best = RollType.lucky_roll(dice.face_list, best)
-		if best != old:
-			roll_event.set_slot(i, best)
-			acted = true
+		for _chance in maxi(dice.current_token.pips, 1):
+			var candidate : int = RollType.lucky_sample(dice.face_list, best)
+			rolled_list.append(candidate)   # the raw draw, logged even when it loses
+			best = maxi(best, candidate)
+		# A failed chance is still SPENT: the proposal carries the (possibly unchanged) value so the seam consumes the token either way.
+		commit_event.face_upgrade_list.append({"slot": i, "value": best, "rolled": rolled_list})
+		acted = true
 	return acted

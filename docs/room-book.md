@@ -54,6 +54,8 @@ Dial bounds per §8.4 (first-pass ±2/floor). **The dial always costs an elite**
 
 ## The two shops (owner's split, 2026-08-06 — supersedes the 07-02 "crafting-operation vs run-boon" pair)
 
+> **Re-based 2026-08-17 (§8.4 pool model + pivot):** the info economy is now a single pool with a previewed escalating leak (no parcels/shelf-lives — parcel-indexed offers become pool-appraised; hot money → sale-noise). Fiction re-skin: the broker and trader are **fellow hunters you meet on the floor** — recurring NPCs of the procedural frame. Details canonical in GDD §8.4; this book's mechanics otherwise stand.
+
 **The broker (info shop)** — deals in secrets. Everything §8.4 specs: ~3 parcel-indexed offers, the HP⇄info exchange counters (guaranteed stock), affliction cleansing, the mod-*buying* counter (§8.1 broker laws), commissions delivery. Staged per the shop law.
 
 **The trader (mod shop)** — deals in goods: **mod-for-mod barter.** Grammar borrowed from the broker: ~3 proposed swaps bound to your specific vessel mods ("our Y for your X") — recognize and pick. Rules: **both sides visible** (deterministic — the run-fixing venue; the trader trades certain, the ceremony gambles). Offers range from sidegrades to **strict upgrades — legal** (owner ruling, same day, overruling the within-tier restriction: the room IS the price — attempts-are-rooms §8.5, shelf-tick + floor-rise + a fight's rewards forgone; the campfire already sells tier-ups at the same price). Offer-quality distribution is a tuning surface, not a ban. Second disposal channel for junk: sell = hot money (broker), trade = mod value (trader). Dupes are tradeable (curation). Offered mods may exceed the stake ceiling — lock glyph shows, window law handles it.
