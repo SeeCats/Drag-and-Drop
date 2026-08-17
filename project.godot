@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Drag_Drop"
+config/name="K CUP HUNTERS"
 run/main_scene="uid://bbyh1ypsqsrir"
 config/features=PackedStringArray("4.6", "Forward Plus")
 

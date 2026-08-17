@@ -23,6 +23,9 @@ var _player_dice_token_list : Array[Token] = [Token.new(), Token.new(), Token.ne
 ## list of player's token on slot (base, mult, anti)
 var _player_slot_token_list : Array[Token] = [Token.new(), Token.new(), Token.new()]
 
+## this run's live dice (copies of player_data's dice; value/element/token ride each dice)
+var _run_dice_list : Array[DiceResource] = []
+
 ## List of dice's gamble true or not.
 var _pending : Array[bool] = [false, false, false]
 
@@ -41,6 +44,7 @@ var _player_hp : int = 20
 var _player_max_hp : int = 20
 var _monster : Monster            # spawned from a MonsterResource; the rework reads its pattern + hp
 var _player : PlayerCharacter     # lean entity; the rework reads its hp (mirrors _monster)
+@export var player_data : PlayerResource
 
 # ---view refs ---------------------------------------------------------
 ## list of slots(base, mult, anti)
@@ -75,6 +79,7 @@ func _ready() -> void:
 	_confirm_button.pressed.connect(commit)
 	for e in debug_effect_list:
 		_fx.add(e)   # debug grants — must precede the first seam roll (planning entry)
+	_build_run_dice()
 	roll_dice(true)  # boot roll: faces for the pre-FSM render only; the seam does not run
 	_snapshot()
 	Encounter.current_monster_order = 0   # fresh run starts at the first monster
@@ -213,13 +218,9 @@ func _on_player_hp_changed(current: int, _maximum: int) -> void:
 	_hp_ring.tween_to(current)
 
 
-# With the debug readout on, appends each effect's live state ("surge:2 swap_doom:7 lock(1)") — a stopgap until a proper relic dock UI exists.
 ## Updates the phase label (state word + fight number).
 func _push_phase() -> void:
-	var text : String = "%s · fight %d" % [_phase_word(CombatState.current_state), Encounter.current_monster_order + 1]
-	if debug_state_readout:
-		text += _fx.readout()
-	_phase_label.text = text
+	_phase_label.text = "%s · fight %d" % [_phase_word(CombatState.current_state), Encounter.current_monster_order + 1]
 
 
 ## Per-transition housekeeping: fresh hand, logging, ring sync, repaint.
@@ -237,6 +238,7 @@ func _on_state_changed(from, to) -> void:
 		for entry in _pending_round_events:
 			RunLog.record_event(entry)   # roll-seam events fired before the round opened
 		_pending_round_events.clear()
+		RunLog.record_state(_fx.state_dictionary())   # replaces the retired on-screen readout
 	elif to == CombatState.State.TURN_RESOLVING:
 		_sync_rings_exact()   # snap rings off the preview to live HP; per-hit tweens drain from here
 	elif to == CombatState.State.ROUND_START:
@@ -367,7 +369,6 @@ func _fire_commit_event() -> void:
 # Seams compose the trace flag: real dispatches pass effect_trace, previews pass nothing (silent).
 @export var debug_effect_list : Array[Effect] = []   # drag relic/status .tres here (debug grants until a reward flow exists)
 @export var effect_trace : bool = false          # console forensics: prints every dispatch's match/skip story
-@export var debug_state_readout : bool = false   # phase label shows each effect's live state (charges/cooldowns) — playtest aid until the relic dock exists
 
 ## registry + dispatch + tripwire + ticking
 var _fx : EffectHost = EffectHost.new()          
@@ -435,6 +436,8 @@ func roll_dice(plain: bool = false) -> void:
 	_fx.dispatch(ev, effect_trace)
 	ev.trigger = Effect.Trigger.REROLLED
 	_fx.dispatch(ev, effect_trace)
+	ev.trigger = Effect.Trigger.STAGED_WRITES
+	_fx.dispatch(ev, effect_trace)
 	_apply_roll_reactions(ev)
 	_apply_token_write_list(ev)
 	_reset_pending()
@@ -455,6 +458,7 @@ func _apply_roll_reactions(ev: RollEvent) -> void:
 			CombatState.check_boundary.call_deferred()   # chip-kill between boundaries: don't leave a dead round waiting for a commit
 	_pending_round_events.append(entry)
 
+
 ##  Applies an event's token writes to the board.
 func _apply_token_write_list(event: GameEvent)->void:
 	var row_list : Array[Token]
@@ -470,8 +474,11 @@ func _apply_token_write_list(event: GameEvent)->void:
 		if not cell.is_empty():
 			pass # a live token is being replaced
 		cell.glyph = write.glyph
+		if write.pips_dice_size > 0:
+			write.pips = randi_range(1,write.pips_dice_size)
 		cell.pips = write.pips
 		cell.duration = write.duration 
+
 
 ## Ages every board token one round; expired tokens become empty.
 func _tick_board() -> void:
@@ -484,6 +491,14 @@ func _tick_board() -> void:
 			token.duration -= 1
 			if token.duration == 0:
 				token.expire()   # the expired-death event fires from here later
+
+
+## Empties every board token (called between fights).
+func _wipe_board() -> void:
+	for row_list in [_player_dice_token_list, _player_slot_token_list, _monster_token_list]:
+		for token in row_list:
+			token.expire()
+
 
 ## gives an event all three(dice,slot,monster) token list
 func _stamp_board(event: GameEvent):
@@ -505,6 +520,16 @@ func _spawn_monster() -> void:
 func _push_monster_texture() -> void:
 	if _monster_texture and _monster and _monster.data:
 		_monster_texture.texture = _monster.data.texture
+
+
+## Duplicates the player's authored dice into this run's live copies.
+func _build_run_dice() -> void:
+	_run_dice_list.clear()
+	if player_data == null:
+		push_error("CombatRework: player_data unassigned — no run dice built")
+		return
+	for dice in player_data.dice_list:
+		_run_dice_list.append(dice.make_run_copy())
 
 
 ## Spawns the lean player entity (HP + state only).
@@ -532,6 +557,7 @@ func _on_victory() -> void:
 		return
 	Encounter.current_monster_order += 1
 	_respawn_monster()
+	_wipe_board()
 	CombatState.start()
 
 

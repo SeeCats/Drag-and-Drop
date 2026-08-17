@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="LuckyEffect" format=3 uid="uid://maffro8rsu1m"]
+
+[ext_resource type="Resource" path="res://combat/effects/modifier/lucky/lucky.tres" id="1_h4uiu"]
+[ext_resource type="Script" uid="uid://mf70nccwdnwn" path="res://combat/effects/modifier/lucky/lucky_effect.gd" id="1_xsg4n"]
+
+[resource]
+script = ExtResource("1_xsg4n")
+lucky_glyph = ExtResource("1_h4uiu")
+id = "lucky_effect"
+trigger_list = 2

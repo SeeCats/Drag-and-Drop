@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TokenApplier" format=3 uid="uid://cd2t5yf5fhqg4"]
+
+[ext_resource type="Script" uid="uid://bw5vfitggcybe" path="res://combat/effects/modifier/token_applier.gd" id="1_1neao"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/lucky/lucky.tres" id="1_vuck0"]
+
+[resource]
+script = ExtResource("1_1neao")
+glyph = ExtResource("1_vuck0")
+tier_type = 2
+id = "lucky_applier"
+metadata/_custom_type_script = "uid://bw5vfitggcybe"

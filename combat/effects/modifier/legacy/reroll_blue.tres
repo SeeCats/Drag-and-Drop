@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" uid="uid://6sol0trgpiaq" path="res://combat/effects/modifier/legacy/reroll_element_slot.gd" id="1_fx"]
+
+[resource]
+script = ExtResource("1_fx")
+id = "reroll_blue"
+trigger_list = 2
+condition_element = 2

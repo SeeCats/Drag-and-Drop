@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TokenApplier" format=3 uid="uid://c8j01jkk8daew"]
+
+[ext_resource type="Resource" uid="uid://cx81l3beqre8m" path="res://combat/effects/modifier/mark/mark_glyph.tres" id="1_kvcrj"]
+[ext_resource type="Script" uid="uid://bw5vfitggcybe" path="res://combat/effects/modifier/token_applier.gd" id="1_shwgo"]
+
+[resource]
+script = ExtResource("1_shwgo")
+glyph = ExtResource("1_kvcrj")
+tier_type = 2
+id = "mark_duration_apply"
+trigger_list = 64
+tier = 2
+metadata/_custom_type_script = "uid://bw5vfitggcybe"

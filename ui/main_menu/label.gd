@@ -2,7 +2,7 @@ extends Label
 
 # Title label.
 
-const TITLE := "Proj Drag Drop"
+const TITLE := "K CUP HUNTERS"
 
 ## Sets the menu title text.
 func _ready() -> void:

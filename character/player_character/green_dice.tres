@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="DiceResource" format=3]
+
+[ext_resource type="Script" uid="uid://hcsun8jxrqn7" path="res://combat/dice/dice_resource.gd" id="1_dice"]
+
+[resource]
+script = ExtResource("1_dice")
+element = 1
+face_list = Array[int]([1, 2, 3, 4, 5, 6])

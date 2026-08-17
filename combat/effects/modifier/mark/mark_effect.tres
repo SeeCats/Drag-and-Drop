@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MarkEffect" format=3 uid="uid://uqugdguc24pd"]
+
+[ext_resource type="Script" uid="uid://ddcw8by5747x3" path="res://combat/effects/modifier/mark/mark_effect.gd" id="1_p0ax8"]
+[ext_resource type="Resource" uid="uid://cx81l3beqre8m" path="res://combat/effects/modifier/mark/mark_glyph.tres" id="2_q4qbu"]
+
+[resource]
+script = ExtResource("1_p0ax8")
+tree = ExtResource("2_q4qbu")
+id = "mark_effect"
+trigger_list = 32
+metadata/_custom_type_script = "uid://ddcw8by5747x3"

@@ -5,10 +5,11 @@ class_name TokenWrite
 # applied only by the controller's one door.
 
 enum Row {DICE, SLOT, MONSTER}
-
-
+## used when a pip needs to be from a random dice. 0 if not needed
+var pips_dice_size :int = 0
 ##Row {DICE, SLOT, MONSTER}
 var row : Row = Row.DICE
+## which index of the row it writes on
 var index : int = 0
 var glyph : Glyph = Token.NONE
 var pips : int = 0

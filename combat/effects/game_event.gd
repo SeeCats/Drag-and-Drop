@@ -19,8 +19,11 @@ var token_write_list : Array[TokenWrite]= []
 var player_dice_token_list : Array[Token] = []
 ## the player's slot_token_list for effects to read 
 var player_slot_token_list : Array[Token] = []
-## the monster's token_list for effects to read 
+## the monster's token_list for effects to read
 var monster_token_list : Array[Token] = []
+
+## the player's dice in column order, for effects to read; empty until the controller stamps them
+var dice_list : Array[DiceResource] = []
 
 # The event judges: a bit-test against the effect's trigger_list + whatever declared conditions this event type understands.
 ## Does this effect apply to this event?

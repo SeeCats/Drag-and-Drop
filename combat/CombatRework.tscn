@@ -4,117 +4,118 @@
 [ext_resource type="Script" uid="uid://bxgydfafx6o1x" path="res://combat/combat_rework.gd" id="1_ylo7x"]
 [ext_resource type="Script" uid="uid://5tarbequlibu" path="res://combat/widgets/rich_label.gd" id="2_0ytkr"]
 [ext_resource type="Script" uid="uid://cmntfc7j3ubfi" path="res://combat/effects/effect.gd" id="2_ascgm"]
-[ext_resource type="Resource" uid="uid://clgx2rpwd1vyh" path="res://combat/effects/relics/mark_empty.tres" id="3_ascgm"]
 [ext_resource type="Script" uid="uid://730xawgm0m6g" path="res://combat/widgets/outliner.gd" id="3_cn02j"]
 [ext_resource type="Script" uid="uid://dwvvqm0pbl8fl" path="res://combat/widgets/circle_button.gd" id="3_f2lms"]
+[ext_resource type="Resource" uid="uid://cd2t5yf5fhqg4" path="res://combat/effects/modifier/lucky/lucky_applier_t0.tres" id="3_ncwe6"]
 [ext_resource type="Script" uid="uid://4mhka2atb3xy" path="res://combat/radial_bar/radial_bar.gd" id="4_4wg2g"]
 [ext_resource type="Script" uid="uid://m4g0s4vwvyj3" path="res://combat/widgets/chip_row.gd" id="4_8glxk"]
-[ext_resource type="Resource" uid="uid://dl4b4hgv7dbct" path="res://combat/effects/relics/mark_dice.tres" id="4_f7s33"]
+[ext_resource type="Resource" uid="uid://maffro8rsu1m" path="res://combat/effects/modifier/lucky/lucky_effect.tres" id="4_fbo14"]
 [ext_resource type="PackedScene" uid="uid://dgraytjy1nxlv" path="res://combat/dice_slot/DiceSlot.tscn" id="4_ylo7x"]
-[ext_resource type="Resource" uid="uid://uqugdguc24pd" path="res://combat/effects/relics/mark_effect.tres" id="5_ncwe6"]
+[ext_resource type="Resource" uid="uid://bj02f4lj6dywm" path="res://combat/effects/modifier/lucky/lucky_random_dice_t4.tres" id="5_0gi20"]
 [ext_resource type="Script" uid="uid://bj4ljy0a3q1p4" path="res://combat/widgets/chip.gd" id="5_v2mva"]
 [ext_resource type="PackedScene" uid="uid://c2riafo8odupg" path="res://combat/token/TokenIcon.tscn" id="8_ascgm"]
 [ext_resource type="Script" uid="uid://7qs3w28qnihh" path="res://combat/widgets/damage_preview.gd" id="10_v2mva"]
 [ext_resource type="Script" uid="uid://c2cvh465urfgn" path="res://combat/tray_input/tray_input.gd" id="11_eb4aj"]
 [ext_resource type="PackedScene" uid="uid://1x3l20sts0i8" path="res://combat/damage_number/damage_number_zone.tscn" id="12_tieji"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ascgm"]
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-bg_color = Color(0, 0, 0, 0.6)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.5, 0, 0.5, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f7s33"]
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-bg_color = Color(0, 0, 0, 0.6)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.34509805, 0.5, 0, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ncwe6"]
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-bg_color = Color(0, 0, 0, 0.6)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0, 0.5, 0.5, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fbo14"]
-content_margin_left = 10.0
-content_margin_top = 10.0
-content_margin_right = 10.0
-content_margin_bottom = 10.0
-bg_color = Color(0, 0, 0, 0)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.5, 0, 0.5, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0gi20"]
-content_margin_left = 10.0
-content_margin_top = 10.0
-content_margin_right = 10.0
-content_margin_bottom = 10.0
-bg_color = Color(0, 0, 0, 0)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.34509805, 0.5, 0, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+[ext_resource type="Resource" path="res://character/player_character/player_default.tres" id="13_player"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7n7tv"]
-content_margin_left = 10.0
-content_margin_top = 10.0
-content_margin_right = 10.0
-content_margin_bottom = 10.0
-bg_color = Color(0, 0, 0, 0)
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0.6)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0, 0.5, 0.5, 1)
+border_color = Color(0.5, 0, 0.5, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s4lrp"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0.6)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.34509805, 0.5, 0, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_up0nt"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0.6)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.5, 0.5, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qkwux"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5, 0, 0.5, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wsj5b"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.34509805, 0.5, 0, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ki11w"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.5, 0.5, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vx3ox"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -126,7 +127,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_up0nt"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_276j2"]
 bg_color = Color(0.1, 0.1, 0.1, 0)
 border_width_left = 2
 border_width_top = 2
@@ -138,7 +139,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qkwux"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ex5yr"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -150,7 +151,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wsj5b"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_umnsv"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -162,7 +163,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ki11w"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sp27p"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -180,7 +181,7 @@ corner_radius_top_right = 48
 corner_radius_bottom_right = 48
 corner_radius_bottom_left = 48
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vx3ox"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmnna"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -192,7 +193,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_276j2"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w8re6"]
 bg_color = Color(0.1, 0.1, 0.1, 0)
 border_width_left = 2
 border_width_top = 2
@@ -204,7 +205,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ex5yr"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_30ies"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -216,7 +217,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_umnsv"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xpmk8"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -228,7 +229,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sp27p"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3rqra"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -248,9 +249,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ylo7x")
-debug_effect_list = Array[ExtResource("2_ascgm")]([ExtResource("3_ascgm"), ExtResource("4_f7s33"), ExtResource("5_ncwe6")])
+player_data = ExtResource("13_player")
+debug_effect_list = Array[ExtResource("2_ascgm")]([ExtResource("3_ncwe6"), ExtResource("4_fbo14"), ExtResource("5_0gi20")])
 effect_trace = true
-debug_state_readout = true
 
 [node name="Bands" type="VBoxContainer" parent="." unique_id=1462368933]
 layout_mode = 1
@@ -379,7 +380,7 @@ script = ExtResource("4_8glxk")
 [node name="BaseChip" type="PanelContainer" parent="Bands/MonsterChips/ChipRow" unique_id=1221429076]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_ascgm")
+theme_override_styles/panel = SubResource("StyleBoxFlat_7n7tv")
 script = ExtResource("5_v2mva")
 
 [node name="ChipBox" type="VBoxContainer" parent="Bands/MonsterChips/ChipRow/BaseChip" unique_id=150582326]
@@ -410,7 +411,7 @@ icon_size = 11
 [node name="MultChip" type="PanelContainer" parent="Bands/MonsterChips/ChipRow" unique_id=219521496]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_f7s33")
+theme_override_styles/panel = SubResource("StyleBoxFlat_s4lrp")
 script = ExtResource("5_v2mva")
 role = 1
 
@@ -442,7 +443,7 @@ icon_size = 11
 [node name="AntiChip" type="PanelContainer" parent="Bands/MonsterChips/ChipRow" unique_id=1094317171]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_ncwe6")
+theme_override_styles/panel = SubResource("StyleBoxFlat_up0nt")
 script = ExtResource("5_v2mva")
 role = 2
 
@@ -493,7 +494,7 @@ theme_override_constants/separation = 10
 [node name="BaseOutliner" type="PanelContainer" parent="Bands/Tray/Traypad/TrayColumn/DiceRow" unique_id=2043259744]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_fbo14")
+theme_override_styles/panel = SubResource("StyleBoxFlat_qkwux")
 script = ExtResource("3_cn02j")
 border_color = Color(0.5, 0, 0.5, 1)
 
@@ -504,7 +505,7 @@ layout_mode = 2
 [node name="MultOutliner" type="PanelContainer" parent="Bands/Tray/Traypad/TrayColumn/DiceRow" unique_id=387670042]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_0gi20")
+theme_override_styles/panel = SubResource("StyleBoxFlat_wsj5b")
 script = ExtResource("3_cn02j")
 border_color = Color(0.34509805, 0.5, 0, 1)
 
@@ -517,7 +518,7 @@ element = 1
 [node name="AntiOutliner" type="PanelContainer" parent="Bands/Tray/Traypad/TrayColumn/DiceRow" unique_id=420776260]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_7n7tv")
+theme_override_styles/panel = SubResource("StyleBoxFlat_ki11w")
 script = ExtResource("3_cn02j")
 border_color = Color(0, 0.5, 0.5, 1)
 
@@ -539,11 +540,11 @@ layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.8117647, 0.5411765, 0.5411765, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_s4lrp")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_up0nt")
-theme_override_styles/hover = SubResource("StyleBoxFlat_qkwux")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_wsj5b")
-theme_override_styles/focus = SubResource("StyleBoxFlat_ki11w")
+theme_override_styles/normal = SubResource("StyleBoxFlat_vx3ox")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_276j2")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ex5yr")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_umnsv")
+theme_override_styles/focus = SubResource("StyleBoxFlat_sp27p")
 text = "X"
 script = ExtResource("3_f2lms")
 border_color = Color(0.58706105, 0.23319083, 0.33860078, 1)
@@ -609,11 +610,11 @@ layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.24313726, 0.41568628, 0.32156864, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_vx3ox")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_276j2")
-theme_override_styles/hover = SubResource("StyleBoxFlat_ex5yr")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_umnsv")
-theme_override_styles/focus = SubResource("StyleBoxFlat_sp27p")
+theme_override_styles/normal = SubResource("StyleBoxFlat_cmnna")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_w8re6")
+theme_override_styles/hover = SubResource("StyleBoxFlat_30ies")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_xpmk8")
+theme_override_styles/focus = SubResource("StyleBoxFlat_3rqra")
 text = "✓"
 script = ExtResource("3_f2lms")
 

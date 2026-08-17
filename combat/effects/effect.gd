@@ -8,19 +8,20 @@ class_name Effect
 
 ## the trigger condition enum. (PRE_ROLL, POST_ROLL, REROLLED, MOVE_GATE, COMMIT, PROJECT_PATTERN)
 enum Trigger {
-	PRE_ROLL,      # before the planning-entry base roll — edit the roll mask (RollEvent)
-	POST_ROLL,     # after the base roll — perform reroll ops on the live face values (RollEvent)
-	REROLLED,      # react to the reroll instance record (RollEvent)
-	MOVE_GATE,     # may this verb happen? veto by event.allowed = false (MoveEvent)
-	COMMIT,        # the turn was committed with an action (CommitEvent)
+	PRE_ROLL,      # before the base roll — edit the roll mask
+	POST_ROLL,     # after the base roll — perform reroll ops on the face values
+	REROLLED,      # react to the reroll instance record
+	MOVE_GATE,     # is event.allowed = false
+	COMMIT,        # the turn was committed
 	PROJECT_PATTERN,  # dice -> pattern projection; modify the pattern (ProjectPatternEvent, ALWAYS dry)
-}
+	STAGED_WRITES  # modify staged token writes before they apply
+	}
 
 @export var id : String = ""                 # log tag; shows in run_log "events" + the trace
 # Which moments this effect listens to — a BITMASK so one effect (e.g. a charge relic) can tune to several.
 # Bit n = enum Trigger value n; event.matches tests (trigger_list & 1 << event.trigger).
 
-@export_flags("Pre Roll", "Post Roll", "Rerolled", "Move Gate", "Commit", "Project Pattern")
+@export_flags("Pre Roll", "Post Roll", "Rerolled", "Move Gate", "Commit", "Project Pattern", "Staged Write")
 ## An int that stores a collection of Trigger (one bit per Trigger value).
 var trigger_list : int = 0
 
@@ -37,7 +38,10 @@ var trigger_list : int = 0
 @export var condition_action : String = ""   
 ## REROLLED: base-roll instances also count (default: effect ops only)
 @export var condition_include_base : bool = false   
-
+## mod's tier, higher tiers are more powerful and overwrite lower tiers
+@export var tier : int
+## if the current mod is active in the effect ladder
+var active : bool = true
 
 # The debug phase-label readout polls it.
 ## Live state as a short string (cooldown ticks, charges); "" = stateless.

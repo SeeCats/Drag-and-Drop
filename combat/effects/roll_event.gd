@@ -36,3 +36,11 @@ func reroll_slot(slot: int, source: String = "op") -> void:
 	var old : int = face_value_list[slot]
 	face_value_list[slot] = randi_range(1, 6)
 	rerolled.append({"slot": slot, "element": element_list[slot], "old": old, "new": face_value_list[slot], "source": source})
+
+
+# For effects that compute the new face themselves (lucky keeps-highest) instead of rolling blind.
+## Sets one slot to a computed face and records the instance.
+func set_slot(slot: int, value: int, source: String = "op") -> void:
+	var old : int = face_value_list[slot]
+	face_value_list[slot] = value
+	rerolled.append({"slot": slot, "element": element_list[slot], "old": old, "new": value, "source": source})

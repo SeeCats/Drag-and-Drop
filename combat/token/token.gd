@@ -3,7 +3,7 @@ extends RefCounted
 class_name Token
 
 ## the default state of having no particular status
-const NONE: Glyph = preload("res://combat/token/none/none.tres")
+const NONE: Glyph = preload("res://combat/effects/modifier/none/none.tres")
 
 ## the glyph/icon of this token
 var glyph : Glyph = NONE

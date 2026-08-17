@@ -9,9 +9,21 @@ var effect_list : Array[Effect] = []   # acquisition order = application order
 
 
 # Runtime state is an @export by project convention: the .tres value is the authored start.
-## Registers an effect, duplicated so each instance owns its runtime state.
-func add(e: Effect) -> void:
-	effect_list.append(e.duplicate())
+## Duplicates an effect to the effect list. Always keeps the highest tier.
+func add(effect: Effect, tier : int = -1) -> void:
+	if effect.id == "":
+		push_error("Effect has no id: %s" % effect.resource_path)
+	var copy : Effect = effect.duplicate()
+	if tier >=0:
+		copy.tier = tier
+	for other in effect_list:#checks if there is a higher tier mod
+		if other.id == copy.id and other.active:
+			if copy.tier > other.tier:
+				other.active = false
+			else:
+				copy.active = false
+			break
+	effect_list.append(copy)
 
 
 # Acquisition order; the EVENT judges; effects mutate the event; the calling seam applies results.
@@ -20,9 +32,10 @@ func add(e: Effect) -> void:
 func dispatch(event: GameEvent, trace: bool = false) -> GameEvent:
 	for e in effect_list:
 		var verdict : String
-		if event.matches(e):
-			# Debug-build tripwire: effects must not touch their OWN state during a dry (preview) event.
-			# Fingerprinting before/after turns a forgotten guard into a loud named error instead of silent corruption.
+		if not e.active:
+			verdict = "Effect not active higher tier exists %d" % e.tier
+		elif event.matches(e):
+			# Flag an error if guard fails
 			var guard : String = _state_fingerprint(e) if event.dry and OS.is_debug_build() else ""
 			if e.effect(event):
 				event.acted.append({"relic": e.id, "trigger": Effect.Trigger.keys()[event.trigger]})
@@ -51,17 +64,24 @@ func tick_statuses() -> void:
 func active_ids() -> Array:
 	var out : Array = []
 	for e in effect_list:
+		if not e.active: continue
 		out.append(e.id if e.duration == 0 else "%s_%d" % [e.id, e.duration])
 	return out
 
 
-## " id:state(dur)" strip for the debug phase-label readout.
-func readout() -> String:
-	var s : String = ""
+# Suppressed (inactive) effects are omitted — they can't act, so they have no live state worth logging.
+## Live state of each active effect ({id: state string}), for the per-round run log.
+func state_dictionary() -> Dictionary:
+	var out : Dictionary = {}
 	for e in effect_list:
+		if not e.active:
+			continue
 		var st : String = e.state_readout()
-		s += "  %s%s%s" % [e.id, ":" + st if st != "" else "", "(%d)" % e.duration if e.duration > 0 else ""]
-	return s
+		if e.duration > 0:
+			st += "(%d)" % e.duration
+		if st != "":
+			out[e.id] = st
+	return out
 
 
 # So the trace is never silent about non-matches.
@@ -72,7 +92,7 @@ func _skip_reason(event: GameEvent, e: Effect) -> String:
 	return "skip (condition failed)"
 
 
-## "COMMIT+PROJECT_PATTERN"-style readout of a trigger_list bitmask.
+## "COMMIT+PROJECT_PATTERN"-style readout of a trigger_list.
 func _trigger_names(mask: int) -> String:
 	var names : Array = []
 	for i in Effect.Trigger.size():
@@ -82,7 +102,7 @@ func _trigger_names(mask: int) -> String:
 
 
 # Exports + plain vars, all of them, so new relic state is covered with zero wiring; only computed around dry dispatches.
-## Fingerprint of an effect's script state, for the dry tripwire.
+## Fingerprint of an effect's script state, for the tripwire.
 func _state_fingerprint(e: Effect) -> String:
 	var s : String = ""
 	for p in e.get_property_list():

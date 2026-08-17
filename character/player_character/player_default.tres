@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PlayerResource" format=3]
+
+[ext_resource type="Script" uid="uid://kmhv4l3duxdi" path="res://character/player_character/player_resource.gd" id="1_sheet"]
+[ext_resource type="Resource" path="res://character/player_character/red_dice.tres" id="2_red"]
+[ext_resource type="Resource" path="res://character/player_character/green_dice.tres" id="3_green"]
+[ext_resource type="Resource" path="res://character/player_character/blue_dice.tres" id="4_blue"]
+
+[resource]
+script = ExtResource("1_sheet")
+max_hp = 20
+red_dice = ExtResource("2_red")
+green_dice = ExtResource("3_green")
+blue_dice = ExtResource("4_blue")

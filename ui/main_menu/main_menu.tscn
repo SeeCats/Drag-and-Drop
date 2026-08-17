@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" uid="uid://h64f6nqlfhtp" path="res://ui/main_menu/button.gd" id="1_4mlft"]
 [ext_resource type="Script" uid="uid://b0477q717ikuy" path="res://ui/main_menu/label.gd" id="2_tpugm"]
+[ext_resource type="Texture2D" uid="uid://bvy14xji1hjgy" path="res://assets/girls/cindy.svg" id="3_i5wg5"]
+[ext_resource type="Script" uid="uid://b8r2alqojriaj" path="res://combat/widgets/glow_texture_rect.gd" id="4_3c04x"]
+[ext_resource type="Texture2D" uid="uid://cxm556nv28xme" path="res://assets/girls/sunny.svg" id="5_3c04x"]
+[ext_resource type="Texture2D" uid="uid://d0l7xlajhnxkv" path="res://assets/girls/maggie.svg" id="6_joh67"]
 
 [node name="MainMenu" type="Control" unique_id=1538132526]
 layout_mode = 3
@@ -23,14 +27,57 @@ script = ExtResource("1_4mlft")
 
 [node name="Label" type="Label" parent="." unique_id=279477049]
 layout_mode = 0
-offset_left = 42.0
+offset_left = 22.0
 offset_top = 84.0
-offset_right = 493.0
+offset_right = 517.0
 offset_bottom = 270.0
 theme_override_font_sizes/font_size = 64
-text = "Proj drag Drop"
+text = "K CUP HUNTERS"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_tpugm")
+
+[node name="GlowTextureRect" type="TextureRect" parent="." unique_id=381656141]
+layout_mode = 0
+offset_left = -3.0
+offset_top = 438.0
+offset_right = 230.0
+offset_bottom = 738.0
+texture = ExtResource("3_i5wg5")
+expand_mode = 1
+script = ExtResource("4_3c04x")
+glow_color = Color(0.42745098, 1, 1, 1)
+glow_strength = 1.6
+glow_spread = 8.0
+glow_pad = 2.0
+
+[node name="GlowTextureRect2" type="TextureRect" parent="." unique_id=1068242049]
+layout_mode = 0
+offset_left = 292.0
+offset_top = 439.0
+offset_right = 525.0
+offset_bottom = 739.0
+texture = ExtResource("5_3c04x")
+expand_mode = 1
+flip_h = true
+script = ExtResource("4_3c04x")
+glow_color = Color(0.84110194, 0.9708819, 0, 1)
+glow_strength = 1.6
+glow_spread = 8.0
+glow_pad = 2.0
+
+[node name="GlowTextureRect3" type="TextureRect" parent="." unique_id=1622185384]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 384.0
+offset_right = 377.0
+offset_bottom = 764.0
+texture = ExtResource("6_joh67")
+expand_mode = 1
+script = ExtResource("4_3c04x")
+glow_color = Color(0.99999887, 0.45036328, 0.7162586, 1)
+glow_strength = 1.6
+glow_spread = 8.0
+glow_pad = 2.0
 
 [connection signal="button_up" from="Button" to="Button" method="_on_button_up"]

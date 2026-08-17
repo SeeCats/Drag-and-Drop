@@ -73,6 +73,15 @@ func record_event(entry: Dictionary) -> void:
 	r["events"].append(entry)
 
 
+# Replaces the retired on-screen debug readout (it overflowed the status row); analysis reads it from the JSON instead.
+## Records each active effect's live state ({id: state}) on the open round; empty states are skipped.
+func record_state(state: Dictionary) -> void:
+	var r = _current_round()
+	if r == null or state.is_empty():
+		return
+	r["fx_state"] = state
+
+
 ## Records the player's move + post-move dice for the open round.
 func record_action(action: Dictionary, after_dice: Array) -> void:
 	var r = _current_round()
