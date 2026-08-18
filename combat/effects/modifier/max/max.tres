@@ -1,7 +1,7 @@
 [gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://combat/token/glyph.gd" id="1_glyph"]
-[ext_resource type="Texture2D" path="res://combat/token/max/M.svg" id="2_art"]
+[ext_resource type="Texture2D" path="res://combat/effects/modifier/max/M.svg" id="2_art"]
 
 [resource]
 script = ExtResource("1_glyph")

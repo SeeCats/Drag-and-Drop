@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RoomResource" format=3]
+
+[ext_resource type="Script" path="res://voyage/room_resource.gd" id="1_room"]
+[ext_resource type="Resource" path="res://character/monster/slime/slime.tres" id="2_monster"]
+
+[resource]
+script = ExtResource("1_room")
+type = 5
+room_name = "the quarry"
+monster = ExtResource("2_monster")
+info_payout = 0

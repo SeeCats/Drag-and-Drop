@@ -141,7 +141,11 @@ func _advance(next_state: State) -> void:
 	if _is_dead(Combatants.player):
 		transition_to(State.LOSE)
 	elif _is_dead(Combatants.monster):
-		transition_to(State.WIN)
+		if Combatants.monster.try_revive():
+			# The KO still counts as a kill for the turn: the counter-attack is skipped.
+			transition_to(State.ROUND_START if next_state == State.MONSTER_ATTACK else next_state)
+		else:
+			transition_to(State.WIN)
 	else:
 		transition_to(next_state)
 

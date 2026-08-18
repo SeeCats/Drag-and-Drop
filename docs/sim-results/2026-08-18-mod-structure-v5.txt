@@ -1,0 +1,53 @@
+# quick_sim_mods v5 | 2026-08-18 | N=20000/arm seed=7 | pass-only | gauntlet Alligator/Ghost/Slime(x2 lives) | resolver floors fixed to game truth
+     vanilla: clear   0.0% | avg fights cleared 1.57 | avg final HP (clears) 0.0
+     mark t1: clear   0.3% | avg fights cleared 1.66 | avg final HP (clears) 3.0
+     mark t2: clear   0.9% | avg fights cleared 1.74 | avg final HP (clears) 4.1
+     mark t3: clear   2.1% | avg fights cleared 1.81 | avg final HP (clears) 4.5
+     mark t4: clear   3.7% | avg fights cleared 1.88 | avg final HP (clears) 4.8
+   ignite t2: clear   0.4% | avg fights cleared 1.75 | avg final HP (clears) 3.8
+   ignite t4: clear   1.2% | avg fights cleared 1.88 | avg final HP (clears) 3.8
+    lucky t2: clear   0.0% | avg fights cleared 1.71 | avg final HP (clears) 0.0
+    lucky t4: clear   0.0% | avg fights cleared 1.82 | avg final HP (clears) 0.0
+lucky_low t2: clear   0.0% | avg fights cleared 1.82 | avg final HP (clears) 0.0
+lucky_low t4: clear   0.0% | avg fights cleared 1.97 | avg final HP (clears) 0.0
+# routed policy: best of the 3 cyclic rotations each turn (the game's one-move budget)
+  vanilla RT: clear   4.1% | avg fights cleared 1.99 | avg final HP (clears) 3.4
+  mark t4 RT: clear  28.6% | avg fights cleared 2.28 | avg final HP (clears) 5.3
+ignite t4 RT: clear  32.8% | avg fights cleared 2.33 | avg final HP (clears) 4.4
+# lucky showcase (routed): random target vs lowest-die target vs lucky BASE SLOT, across tiers
+ lucky t1 RT: clear   6.2% | avg fights cleared 2.03 | avg final HP (clears) 3.6
+ lucky t2 RT: clear   8.5% | avg fights cleared 2.07 | avg final HP (clears) 3.8
+ lucky t3 RT: clear  11.5% | avg fights cleared 2.10 | avg final HP (clears) 3.8
+ lucky t4 RT: clear  14.5% | avg fights cleared 2.14 | avg final HP (clears) 4.0
+lcklow t1 RT: clear   8.2% | avg fights cleared 2.06 | avg final HP (clears) 3.7
+lcklow t2 RT: clear  13.5% | avg fights cleared 2.13 | avg final HP (clears) 3.9
+lcklow t3 RT: clear  18.2% | avg fights cleared 2.18 | avg final HP (clears) 4.1
+lcklow t4 RT: clear  21.8% | avg fights cleared 2.22 | avg final HP (clears) 4.1
+lckslt t1 RT: clear   6.8% | avg fights cleared 2.04 | avg final HP (clears) 3.6
+lckslt t2 RT: clear  10.3% | avg fights cleared 2.09 | avg final HP (clears) 3.7
+lckslt t3 RT: clear  14.4% | avg fights cleared 2.14 | avg final HP (clears) 3.8
+lckslt t4 RT: clear  19.0% | avg fights cleared 2.19 | avg final HP (clears) 4.0
+# max showcase (routed): random die vs highest-rolled die vs maxed BASE SLOT, across tiers
+maxrnd t1 RT: clear   8.4% | avg fights cleared 2.06 | avg final HP (clears) 3.7
+maxrnd t2 RT: clear  13.7% | avg fights cleared 2.13 | avg final HP (clears) 4.0
+maxrnd t3 RT: clear  19.9% | avg fights cleared 2.19 | avg final HP (clears) 4.2
+maxrnd t4 RT: clear  26.1% | avg fights cleared 2.26 | avg final HP (clears) 4.4
+maxhi  t1 RT: clear   5.8% | avg fights cleared 2.02 | avg final HP (clears) 3.6
+maxhi  t2 RT: clear   7.6% | avg fights cleared 2.05 | avg final HP (clears) 3.8
+maxhi  t3 RT: clear   9.7% | avg fights cleared 2.08 | avg final HP (clears) 3.8
+maxhi  t4 RT: clear  12.0% | avg fights cleared 2.11 | avg final HP (clears) 4.0
+maxslt t1 RT: clear  12.2% | avg fights cleared 2.11 | avg final HP (clears) 3.9
+maxslt t2 RT: clear  24.3% | avg fights cleared 2.24 | avg final HP (clears) 4.3
+maxslt t3 RT: clear  39.3% | avg fights cleared 2.39 | avg final HP (clears) 4.7
+maxslt t4 RT: clear  55.0% | avg fights cleared 2.55 | avg final HP (clears) 5.0
+# addendum: ignite build-cost parity check (one-off diagnostic, same harness/seed)
+# the standing "ignite" arm = placer t4 + pips applier t1 + duration applier t1 = THREE boon picks;
+# all other arms are ONE pick. Fair one-pick ignite = placer alone (write defaults: burns 1, duration 1).
+ignite3pk t4: clear  32.8% | avg fights cleared 2.33 | avg final HP (clears) 4.4
+ignite1pk t4: clear  13.0% | avg fights cleared 2.12 | avg final HP (clears) 4.1
+     mark t4: clear  28.6% | avg fights cleared 2.28 | avg final HP (clears) 5.3
+# addendum 2: max_slot chance-per-tier pricing sweep (one-off, same harness, N=20000 seed=7)
+cpt 0.25 (t4=100%): t1  12.2%  t2  24.3%  t3  39.3%  t4  55.0%
+cpt 0.15 (t4= 60%): t1   8.4%  t2  14.4%  t3  21.5%  t4  30.0%
+cpt 0.10 (t4= 40%): t1   6.9%  t2  10.2%  t3  14.4%  t4  18.7%
+cpt 0.05 (t4= 20%): t1   5.6%  t2   6.9%  t3   8.4%  t4  10.2%

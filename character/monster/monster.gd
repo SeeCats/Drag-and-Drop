@@ -9,6 +9,8 @@ var current_round : int:
 		current_pattern = pattern_list[current_round % pattern_list.size()]
 @export var pattern_list : Array[Pattern]
 var current_pattern : Pattern
+## kills still needed; above 1, a death refills HP instead of ending the fight
+var lives_left : int = 1
 
 
 ## Registers with Combatants, loads the resource data, and publishes round 1's roll.
@@ -16,7 +18,7 @@ func _ready() -> void:
 	super()
 	Combatants.monster = self
 	_load_data()
-	hp.label.set("monster_name", monster_name)   # name shows on this monster's HP bar only
+	hp.label.set("monster_name", _display_name())   # name shows on this monster's HP bar only
 	current_pattern = pattern_list[current_round]
 	update_pattern()
 
@@ -35,9 +37,27 @@ func _load_data() -> void:
 		return
 	monster_name = data.monster_name
 	pattern_list = data.pattern_list
+	lives_left = data.life_count
 	if hp:
 		hp.max_hp = data.max_hp
 		hp.current_hp = data.max_hp
+
+
+## The HP-bar name: appends the remaining-lives counter for multi-life monsters.
+func _display_name() -> String:
+	return monster_name if lives_left <= 1 else "%s ×%d" % [monster_name, lives_left]
+
+
+## Spends a spare life: refills HP to max, restarts the pattern cycle, returns true when one was spent.
+func try_revive() -> bool:
+	if lives_left <= 1:
+		return false
+	lives_left -= 1
+	hp.current_hp = hp.max_hp
+	current_round = 0   # the next life fights from pattern one again
+	hp.label.set("monster_name", _display_name())
+	RunLog.record_revive()
+	return true
 
 
 ## Publishes this round's roll, then advances the pattern cycle.

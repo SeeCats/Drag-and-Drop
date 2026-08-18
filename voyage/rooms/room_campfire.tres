@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RoomResource" format=3 uid="uid://dey5epaadh1vs"]
+
+[ext_resource type="Script" uid="uid://beepimqmyyha1" path="res://voyage/room_resource.gd" id="1_room"]
+[ext_resource type="Texture2D" uid="uid://vk66bv6ywfni" path="res://voyage/rooms/campfire.svg" id="3_art"]
+
+[resource]
+script = ExtResource("1_room")
+type = 2
+room_name = "campfire"
+texture = ExtResource("3_art")
+info_payout = 5

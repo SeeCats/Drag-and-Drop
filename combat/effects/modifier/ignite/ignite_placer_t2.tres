@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TokenPlacer" format=3]
+
+[ext_resource type="Resource" uid="uid://pub0vo1hj2d" path="res://combat/effects/modifier/ignite/ignite.tres" id="1_glyph"]
+[ext_resource type="Script" uid="uid://bie7eivvvfi4y" path="res://combat/effects/modifier/token_placer.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+glyph = ExtResource("1_glyph")
+row = 2
+index_type = 0
+id = "ignite_placer"
+description = "{chance}% each round: ignite a random enemy chip"
+trigger_list = 2
+tier = 2

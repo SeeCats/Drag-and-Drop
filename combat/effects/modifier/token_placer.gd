@@ -23,6 +23,11 @@ func effect(event: GameEvent)->bool:
 	return true
 
 
+## Fills {chance} with the tier's proc chance.
+func describe(described_tier: int) -> String:
+	return description.format({"chance": int(described_tier * chance_per_tier * 100)})
+
+
 ## writes the write.index depending on the index_type
 func match_index_write(write:TokenWrite, open_list: Array[int]):
 	var acted = false

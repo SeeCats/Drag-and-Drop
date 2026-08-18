@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="IgniteEffect" format=3]
+
+[ext_resource type="Resource" uid="uid://pub0vo1hj2d" path="res://combat/effects/modifier/ignite/ignite.tres" id="1_glyph"]
+[ext_resource type="Script" path="res://combat/effects/modifier/ignite/ignite_effect.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+ignite_glyph = ExtResource("1_glyph")
+id = "ignite_effect"
+description = "ignite tokens on the enemy burn for their pips every commit"
+trigger_list = 16

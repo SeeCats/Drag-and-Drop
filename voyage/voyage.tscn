@@ -1,0 +1,431 @@
+[gd_scene format=3 uid="uid://c80m26dgvegso"]
+
+[ext_resource type="Script" uid="uid://clkk7kbxjvehk" path="res://voyage/voyage.gd" id="1_tr5cr"]
+[ext_resource type="Script" uid="uid://dwvvqm0pbl8fl" path="res://combat/widgets/circle_button.gd" id="3_f2lms"]
+[ext_resource type="Script" uid="uid://4mhka2atb3xy" path="res://combat/radial_bar/radial_bar.gd" id="4_4wg2g"]
+[ext_resource type="Script" uid="uid://7qs3w28qnihh" path="res://combat/widgets/damage_preview.gd" id="10_v2mva"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uvi3i"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.58706105, 0.23319083, 0.33860078, 1)
+corner_radius_top_left = 31
+corner_radius_top_right = 31
+corner_radius_bottom_right = 31
+corner_radius_bottom_left = 31
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qc7pp"]
+bg_color = Color(0.1, 0.1, 0.1, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7315897, 0.50157404, 0.57009053, 1)
+corner_radius_top_left = 31
+corner_radius_top_right = 31
+corner_radius_bottom_right = 31
+corner_radius_bottom_left = 31
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2qv5s"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.66139007, 0.37121648, 0.45765266, 1)
+corner_radius_top_left = 31
+corner_radius_top_right = 31
+corner_radius_bottom_right = 31
+corner_radius_bottom_left = 31
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xqcpp"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35223663, 0.13991451, 0.20316048, 1)
+corner_radius_top_left = 31
+corner_radius_top_right = 31
+corner_radius_bottom_right = 31
+corner_radius_bottom_left = 31
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_20yqy"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.58706105, 0.23319083, 0.33860078, 1)
+corner_radius_top_left = 31
+corner_radius_top_right = 31
+corner_radius_bottom_right = 31
+corner_radius_bottom_left = 31
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f2lms"]
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fn8tj"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.24313726, 0.41568628, 0.32156864, 1)
+corner_radius_top_left = 31
+corner_radius_top_right = 31
+corner_radius_bottom_right = 31
+corner_radius_bottom_left = 31
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ay1v4"]
+bg_color = Color(0.1, 0.1, 0.1, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.50803924, 0.6201961, 0.5590196, 1)
+corner_radius_top_left = 31
+corner_radius_top_right = 31
+corner_radius_bottom_right = 31
+corner_radius_bottom_left = 31
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_olfde"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.37937254, 0.52086276, 0.4436863, 1)
+corner_radius_top_left = 31
+corner_radius_top_right = 31
+corner_radius_bottom_right = 31
+corner_radius_bottom_left = 31
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6m5cn"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.14588235, 0.24941178, 0.19294119, 1)
+corner_radius_top_left = 31
+corner_radius_top_right = 31
+corner_radius_bottom_right = 31
+corner_radius_bottom_left = 31
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8bjtk"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.24313726, 0.41568628, 0.32156864, 1)
+corner_radius_top_left = 31
+corner_radius_top_right = 31
+corner_radius_bottom_right = 31
+corner_radius_bottom_left = 31
+
+[node name="Voyage" type="Control" unique_id=1909872269]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tr5cr")
+
+[node name="Bands" type="VBoxContainer" parent="." unique_id=1462368933]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="StatusBar" type="PanelContainer" parent="Bands" unique_id=1247935148]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+
+[node name="StatusRow" type="HBoxContainer" parent="Bands/StatusBar" unique_id=472470699]
+layout_mode = 2
+
+[node name="MenuButton" type="Button" parent="Bands/StatusBar/StatusRow" unique_id=537929204]
+layout_mode = 2
+text = "☰"
+
+[node name="PhaseLabel" type="RichTextLabel" parent="Bands/StatusBar/StatusRow" unique_id=1591327651]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "the frontier"
+fit_content = true
+autowrap_mode = 0
+
+[node name="Spacer" type="Control" parent="Bands/StatusBar/StatusRow" unique_id=168890790]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NextHintLabel" type="RichTextLabel" parent="Bands/StatusBar/StatusRow" unique_id=1260497981]
+layout_mode = 2
+size_flags_vertical = 4
+bbcode_enabled = true
+text = "incoming: —"
+fit_content = true
+autowrap_mode = 0
+
+[node name="PoolLabel" type="RichTextLabel" parent="Bands" unique_id=976340188]
+unique_name_in_owner = true
+layout_mode = 2
+bbcode_enabled = true
+text = "[center]trail warmth: 0[/center]"
+fit_content = true
+
+[node name="LeakLabel" type="RichTextLabel" parent="Bands" unique_id=662987451]
+unique_name_in_owner = true
+layout_mode = 2
+bbcode_enabled = true
+text = "[center]the trail cools[/center]"
+fit_content = true
+
+[node name="CardRow" type="VBoxContainer" parent="Bands" unique_id=817899287]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="CardA" type="Button" parent="Bands/CardRow" unique_id=1295007549]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Row" type="HBoxContainer" parent="Bands/CardRow/CardA" unique_id=1304821559]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="MonsterIcon" type="TextureRect" parent="Bands/CardRow/CardA/Row" unique_id=473417070]
+custom_minimum_size = Vector2(90, 90)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CardLabel" type="RichTextLabel" parent="Bands/CardRow/CardA/Row" unique_id=919011344]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+bbcode_enabled = true
+fit_content = true
+
+[node name="GlyphIcon" type="TextureRect" parent="Bands/CardRow/CardA/Row" unique_id=1328896774]
+custom_minimum_size = Vector2(90, 90)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CardB" type="Button" parent="Bands/CardRow" unique_id=808354479]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Row" type="HBoxContainer" parent="Bands/CardRow/CardB" unique_id=2019017515]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="MonsterIcon" type="TextureRect" parent="Bands/CardRow/CardB/Row" unique_id=550219458]
+custom_minimum_size = Vector2(90, 90)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CardLabel" type="RichTextLabel" parent="Bands/CardRow/CardB/Row" unique_id=385904019]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+bbcode_enabled = true
+fit_content = true
+
+[node name="GlyphIcon" type="TextureRect" parent="Bands/CardRow/CardB/Row" unique_id=1533272319]
+custom_minimum_size = Vector2(90, 90)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CardC" type="Button" parent="Bands/CardRow" unique_id=144449054]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Row" type="HBoxContainer" parent="Bands/CardRow/CardC" unique_id=571942883]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="MonsterIcon" type="TextureRect" parent="Bands/CardRow/CardC/Row" unique_id=230138589]
+custom_minimum_size = Vector2(90, 90)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CardLabel" type="RichTextLabel" parent="Bands/CardRow/CardC/Row" unique_id=1490595536]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+bbcode_enabled = true
+fit_content = true
+
+[node name="GlyphIcon" type="TextureRect" parent="Bands/CardRow/CardC/Row" unique_id=453776439]
+custom_minimum_size = Vector2(90, 90)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CardD" type="Button" parent="Bands/CardRow" unique_id=34678285]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+text = "pass"
+
+[node name="Tray" type="PanelContainer" parent="Bands" unique_id=339290826]
+self_modulate = Color(1, 1, 1, 0)
+custom_minimum_size = Vector2(0, 330)
+layout_mode = 2
+
+[node name="Traypad" type="MarginContainer" parent="Bands/Tray" unique_id=687664002]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+
+[node name="TrayColumn" type="VBoxContainer" parent="Bands/Tray/Traypad" unique_id=2118217002]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="KnobRow" type="HBoxContainer" parent="Bands/Tray/Traypad/TrayColumn" unique_id=1103842978]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 12
+
+[node name="CancelButton" type="Button" parent="Bands/Tray/Traypad/TrayColumn/KnobRow" unique_id=2093515215]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62, 62)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.8117647, 0.5411765, 0.5411765, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_uvi3i")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qc7pp")
+theme_override_styles/hover = SubResource("StyleBoxFlat_2qv5s")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_xqcpp")
+theme_override_styles/focus = SubResource("StyleBoxFlat_20yqy")
+text = "X"
+script = ExtResource("3_f2lms")
+border_color = Color(0.58706105, 0.23319083, 0.33860078, 1)
+
+[node name="KnobWrap" type="Control" parent="Bands/Tray/Traypad/TrayColumn/KnobRow" unique_id=233317989]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HpRing" type="Control" parent="Bands/Tray/Traypad/TrayColumn/KnobRow/KnobWrap" unique_id=1521725675]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_4wg2g")
+
+[node name="KnobFace" type="Panel" parent="Bands/Tray/Traypad/TrayColumn/KnobRow/KnobWrap" unique_id=1876693690]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_f2lms")
+
+[node name="DamagePreview" type="RichTextLabel" parent="Bands/Tray/Traypad/TrayColumn/KnobRow/KnobWrap/KnobFace" unique_id=1126540465]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+bbcode_enabled = true
+text = "[center][font_size=13]DEAL[/font_size][/center]
+[center][font_size=30]9[/font_size][/center]
+[center][font_size=13]exact[/font_size][/center]"
+fit_content = true
+autowrap_mode = 0
+script = ExtResource("10_v2mva")
+
+[node name="ConfirmButton" type="Button" parent="Bands/Tray/Traypad/TrayColumn/KnobRow" unique_id=104890865]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62, 62)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.24313726, 0.41568628, 0.32156864, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_fn8tj")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ay1v4")
+theme_override_styles/hover = SubResource("StyleBoxFlat_olfde")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_6m5cn")
+theme_override_styles/focus = SubResource("StyleBoxFlat_8bjtk")
+text = "✓"
+script = ExtResource("3_f2lms")

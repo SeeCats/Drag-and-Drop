@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TokenApplier" format=3 uid="uid://dactf1adcplv4"]
+
+[ext_resource type="Resource" uid="uid://pub0vo1hj2d" path="res://combat/effects/modifier/ignite/ignite.tres" id="1_glyph"]
+[ext_resource type="Script" uid="uid://bw5vfitggcybe" path="res://combat/effects/modifier/token_applier.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+glyph = ExtResource("1_glyph")
+duration_list = Array[int]([2, 3, 4, 5, 6])
+tier_type = 2
+id = "ignite_applier_duration"
+description = "your ignites last {value} rounds"
+trigger_list = 64
+tier = 1

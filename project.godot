@@ -26,6 +26,7 @@ Encounter="*res://Globals/encounter.gd"
 Screenshot="*res://Globals/screenshot.gd"
 Combatants="*res://Globals/combatants.gd"
 RunLog="*res://Globals/run_log.gd"
+RunState="*res://Globals/run_state.gd"
 
 [display]
 

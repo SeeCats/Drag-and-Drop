@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TokenPlacer" format=3]
+
+[ext_resource type="Resource" uid="uid://cx81l3beqre8m" path="res://combat/effects/modifier/mark/mark_glyph.tres" id="1_glyph"]
+[ext_resource type="Script" uid="uid://bie7eivvvfi4y" path="res://combat/effects/modifier/token_placer.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+glyph = ExtResource("1_glyph")
+row = 0
+index_type = 3
+id = "mark_placer_base"
+description = "{chance}% each round: mark the base dice"
+trigger_list = 2
+tier = 2

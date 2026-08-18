@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RoomResource" format=3 uid="uid://dxrn76bo5dhg0"]
+
+[ext_resource type="Script" uid="uid://beepimqmyyha1" path="res://voyage/room_resource.gd" id="1_room"]
+[ext_resource type="Resource" uid="uid://btqnra7f83aic" path="res://character/monster/alien/alien.tres" id="2_monster"]
+
+[resource]
+script = ExtResource("1_room")
+room_name = "scavenger"
+monster = ExtResource("2_monster")
+info_payout = 8

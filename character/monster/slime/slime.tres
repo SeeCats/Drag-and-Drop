@@ -12,4 +12,5 @@
 [resource]
 script = ExtResource("1_mres")
 texture = ExtResource("7_brq6d")
+life_count = 2
 pattern_list = Array[ExtResource("2_ptn")]([ExtResource("3_p1"), ExtResource("4_pb"), ExtResource("5_p2"), ExtResource("6_p3"), ExtResource("7_p4")])

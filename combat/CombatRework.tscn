@@ -1,23 +1,35 @@
 [gd_scene format=3 uid="uid://bfjacaijjq70c"]
 
-[ext_resource type="PackedScene" uid="uid://di2ir08il7fcf" path="res://combat/radial_bar/RadialBar.tscn" id="1_8eonr"]
-[ext_resource type="Script" uid="uid://bxgydfafx6o1x" path="res://combat/combat_rework.gd" id="1_ylo7x"]
-[ext_resource type="Script" uid="uid://5tarbequlibu" path="res://combat/widgets/rich_label.gd" id="2_0ytkr"]
-[ext_resource type="Script" uid="uid://cmntfc7j3ubfi" path="res://combat/effects/effect.gd" id="2_ascgm"]
-[ext_resource type="Script" uid="uid://730xawgm0m6g" path="res://combat/widgets/outliner.gd" id="3_cn02j"]
-[ext_resource type="Script" uid="uid://dwvvqm0pbl8fl" path="res://combat/widgets/circle_button.gd" id="3_f2lms"]
-[ext_resource type="Resource" uid="uid://cd2t5yf5fhqg4" path="res://combat/effects/modifier/lucky/lucky_applier_t0.tres" id="3_ncwe6"]
-[ext_resource type="Script" uid="uid://4mhka2atb3xy" path="res://combat/radial_bar/radial_bar.gd" id="4_4wg2g"]
-[ext_resource type="Script" uid="uid://m4g0s4vwvyj3" path="res://combat/widgets/chip_row.gd" id="4_8glxk"]
-[ext_resource type="Resource" uid="uid://maffro8rsu1m" path="res://combat/effects/modifier/lucky/lucky_effect.tres" id="4_fbo14"]
-[ext_resource type="PackedScene" uid="uid://dgraytjy1nxlv" path="res://combat/dice_slot/DiceSlot.tscn" id="4_ylo7x"]
-[ext_resource type="Resource" uid="uid://bj02f4lj6dywm" path="res://combat/effects/modifier/lucky/lucky_random_dice_t4.tres" id="5_0gi20"]
-[ext_resource type="Script" uid="uid://bj4ljy0a3q1p4" path="res://combat/widgets/chip.gd" id="5_v2mva"]
-[ext_resource type="PackedScene" uid="uid://c2riafo8odupg" path="res://combat/token/TokenIcon.tscn" id="8_ascgm"]
-[ext_resource type="Script" uid="uid://7qs3w28qnihh" path="res://combat/widgets/damage_preview.gd" id="10_v2mva"]
-[ext_resource type="Script" uid="uid://c2cvh465urfgn" path="res://combat/tray_input/tray_input.gd" id="11_eb4aj"]
-[ext_resource type="PackedScene" uid="uid://1x3l20sts0i8" path="res://combat/damage_number/damage_number_zone.tscn" id="12_tieji"]
-[ext_resource type="Resource" path="res://character/player_character/player_default.tres" id="13_player"]
+[ext_resource type="Script" uid="uid://bxgydfafx6o1x" path="res://combat/combat_rework.gd" id="1_ixvvk"]
+[ext_resource type="Resource" uid="uid://b615mofa65ex5" path="res://character/player_character/player_default.tres" id="2_8lmnh"]
+[ext_resource type="PackedScene" uid="uid://di2ir08il7fcf" path="res://combat/radial_bar/RadialBar.tscn" id="7_71m1u"]
+[ext_resource type="Script" uid="uid://5tarbequlibu" path="res://combat/widgets/rich_label.gd" id="8_kfket"]
+[ext_resource type="Script" uid="uid://m4g0s4vwvyj3" path="res://combat/widgets/chip_row.gd" id="9_nnmh6"]
+[ext_resource type="Script" uid="uid://bj4ljy0a3q1p4" path="res://combat/widgets/chip.gd" id="10_l6qin"]
+[ext_resource type="PackedScene" uid="uid://c2riafo8odupg" path="res://combat/token/TokenIcon.tscn" id="11_umgpp"]
+[ext_resource type="Script" uid="uid://730xawgm0m6g" path="res://combat/widgets/outliner.gd" id="12_ts8rr"]
+[ext_resource type="PackedScene" uid="uid://dgraytjy1nxlv" path="res://combat/dice_slot/DiceSlot.tscn" id="13_mr6ij"]
+[ext_resource type="Script" uid="uid://dwvvqm0pbl8fl" path="res://combat/widgets/circle_button.gd" id="14_0x1e3"]
+[ext_resource type="Script" uid="uid://4mhka2atb3xy" path="res://combat/radial_bar/radial_bar.gd" id="15_4n66n"]
+[ext_resource type="Script" uid="uid://7qs3w28qnihh" path="res://combat/widgets/damage_preview.gd" id="16_8wrxs"]
+[ext_resource type="Script" uid="uid://c2cvh465urfgn" path="res://combat/tray_input/tray_input.gd" id="17_c5j5v"]
+[ext_resource type="PackedScene" uid="uid://1x3l20sts0i8" path="res://combat/damage_number/damage_number_zone.tscn" id="18_q4lvs"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ncwe6"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0.6)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5, 0, 0.5, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fbo14"]
 content_margin_left = 6.0
@@ -29,7 +41,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.5, 0, 0.5, 1)
+border_color = Color(0.34509805, 0.5, 0, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -45,29 +57,13 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.34509805, 0.5, 0, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7n7tv"]
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-bg_color = Color(0, 0, 0, 0.6)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
 border_color = Color(0, 0.5, 0.5, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s4lrp"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7n7tv"]
 content_margin_left = 10.0
 content_margin_top = 10.0
 content_margin_right = 10.0
@@ -83,7 +79,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_up0nt"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s4lrp"]
 content_margin_left = 10.0
 content_margin_top = 10.0
 content_margin_right = 10.0
@@ -99,7 +95,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qkwux"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_up0nt"]
 content_margin_left = 10.0
 content_margin_top = 10.0
 content_margin_right = 10.0
@@ -115,7 +111,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wsj5b"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qkwux"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -127,7 +123,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ki11w"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wsj5b"]
 bg_color = Color(0.1, 0.1, 0.1, 0)
 border_width_left = 2
 border_width_top = 2
@@ -139,7 +135,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vx3ox"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ki11w"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -151,7 +147,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_276j2"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vx3ox"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -163,7 +159,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ex5yr"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_276j2"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -181,7 +177,7 @@ corner_radius_top_right = 48
 corner_radius_bottom_right = 48
 corner_radius_bottom_left = 48
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_umnsv"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ex5yr"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -193,7 +189,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sp27p"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_umnsv"]
 bg_color = Color(0.1, 0.1, 0.1, 0)
 border_width_left = 2
 border_width_top = 2
@@ -205,7 +201,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmnna"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sp27p"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -217,7 +213,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w8re6"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmnna"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -229,7 +225,7 @@ corner_radius_top_right = 31
 corner_radius_bottom_right = 31
 corner_radius_bottom_left = 31
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_30ies"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w8re6"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 2
 border_width_top = 2
@@ -248,9 +244,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_ylo7x")
-player_data = ExtResource("13_player")
-debug_effect_list = Array[ExtResource("2_ascgm")]([ExtResource("3_ncwe6"), ExtResource("4_fbo14"), ExtResource("5_0gi20")])
+script = ExtResource("1_ixvvk")
+player_data = ExtResource("2_8lmnh")
 effect_trace = true
 
 [node name="Bands" type="VBoxContainer" parent="." unique_id=1462368933]
@@ -303,7 +298,7 @@ modulate = Color(1, 1, 1, 0.9843137)
 self_modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 
-[node name="ScouterRing" parent="Bands/MonsterPanel/MonsterZone" unique_id=610998314 instance=ExtResource("1_8eonr")]
+[node name="ScouterRing" parent="Bands/MonsterPanel/MonsterZone" unique_id=610998314 instance=ExtResource("7_71m1u")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -362,7 +357,7 @@ bbcode_enabled = true
 text = "hp 14 → 11"
 fit_content = true
 autowrap_mode = 0
-script = ExtResource("2_0ytkr")
+script = ExtResource("8_kfket")
 
 [node name="MonsterChips" type="MarginContainer" parent="Bands" unique_id=338190144]
 layout_mode = 2
@@ -375,13 +370,13 @@ theme_override_constants/margin_bottom = 4
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
-script = ExtResource("4_8glxk")
+script = ExtResource("9_nnmh6")
 
 [node name="BaseChip" type="PanelContainer" parent="Bands/MonsterChips/ChipRow" unique_id=1221429076]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_fbo14")
-script = ExtResource("5_v2mva")
+theme_override_styles/panel = SubResource("StyleBoxFlat_ncwe6")
+script = ExtResource("10_l6qin")
 
 [node name="ChipBox" type="VBoxContainer" parent="Bands/MonsterChips/ChipRow/BaseChip" unique_id=150582326]
 layout_mode = 2
@@ -393,12 +388,12 @@ text = "[center]0[/center]
 [center][color=f8ecffff]base[/color][/center]"
 fit_content = true
 autowrap_mode = 0
-script = ExtResource("2_0ytkr")
+script = ExtResource("8_kfket")
 
 [node name="Control" type="Control" parent="Bands/MonsterChips/ChipRow/BaseChip/ChipBox" unique_id=716639378]
 layout_mode = 2
 
-[node name="MonsterBaseIcon" parent="Bands/MonsterChips/ChipRow/BaseChip/ChipBox/Control" unique_id=156001714 instance=ExtResource("8_ascgm")]
+[node name="MonsterBaseIcon" parent="Bands/MonsterChips/ChipRow/BaseChip/ChipBox/Control" unique_id=156001714 instance=ExtResource("11_umgpp")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 125.0
@@ -411,8 +406,8 @@ icon_size = 11
 [node name="MultChip" type="PanelContainer" parent="Bands/MonsterChips/ChipRow" unique_id=219521496]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_0gi20")
-script = ExtResource("5_v2mva")
+theme_override_styles/panel = SubResource("StyleBoxFlat_fbo14")
+script = ExtResource("10_l6qin")
 role = 1
 
 [node name="ChipBox" type="VBoxContainer" parent="Bands/MonsterChips/ChipRow/MultChip" unique_id=547681188]
@@ -425,12 +420,12 @@ text = "[center]x0[/center]
 [center][color=edf9d9ff]mult[/color][/center]"
 fit_content = true
 autowrap_mode = 0
-script = ExtResource("2_0ytkr")
+script = ExtResource("8_kfket")
 
 [node name="Control" type="Control" parent="Bands/MonsterChips/ChipRow/MultChip/ChipBox/ValueLabel" unique_id=1048348378]
 anchors_preset = 0
 
-[node name="MonsterMultIcon" parent="Bands/MonsterChips/ChipRow/MultChip/ChipBox/ValueLabel/Control" unique_id=2083743159 instance=ExtResource("8_ascgm")]
+[node name="MonsterMultIcon" parent="Bands/MonsterChips/ChipRow/MultChip/ChipBox/ValueLabel/Control" unique_id=2083743159 instance=ExtResource("11_umgpp")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 125.0
@@ -443,8 +438,8 @@ icon_size = 11
 [node name="AntiChip" type="PanelContainer" parent="Bands/MonsterChips/ChipRow" unique_id=1094317171]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_7n7tv")
-script = ExtResource("5_v2mva")
+theme_override_styles/panel = SubResource("StyleBoxFlat_0gi20")
+script = ExtResource("10_l6qin")
 role = 2
 
 [node name="ChipBox" type="VBoxContainer" parent="Bands/MonsterChips/ChipRow/AntiChip" unique_id=107057184]
@@ -457,12 +452,12 @@ text = "[center]0[/center]
 [center][color=d3f9ffff]anti[/color][/center]"
 fit_content = true
 autowrap_mode = 0
-script = ExtResource("2_0ytkr")
+script = ExtResource("8_kfket")
 
 [node name="Control" type="Control" parent="Bands/MonsterChips/ChipRow/AntiChip/ChipBox/ValueLabel" unique_id=1175873378]
 anchors_preset = 0
 
-[node name="MonsterAntiIcon" parent="Bands/MonsterChips/ChipRow/AntiChip/ChipBox/ValueLabel/Control" unique_id=1762734687 instance=ExtResource("8_ascgm")]
+[node name="MonsterAntiIcon" parent="Bands/MonsterChips/ChipRow/AntiChip/ChipBox/ValueLabel/Control" unique_id=1762734687 instance=ExtResource("11_umgpp")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 125.0
@@ -494,22 +489,22 @@ theme_override_constants/separation = 10
 [node name="BaseOutliner" type="PanelContainer" parent="Bands/Tray/Traypad/TrayColumn/DiceRow" unique_id=2043259744]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_s4lrp")
-script = ExtResource("3_cn02j")
+theme_override_styles/panel = SubResource("StyleBoxFlat_7n7tv")
+script = ExtResource("12_ts8rr")
 border_color = Color(0.5, 0, 0.5, 1)
 
-[node name="BaseSlot" parent="Bands/Tray/Traypad/TrayColumn/DiceRow/BaseOutliner" unique_id=1986076020 instance=ExtResource("4_ylo7x")]
+[node name="BaseSlot" parent="Bands/Tray/Traypad/TrayColumn/DiceRow/BaseOutliner" unique_id=1986076020 instance=ExtResource("13_mr6ij")]
 unique_name_in_owner = true
 layout_mode = 2
 
 [node name="MultOutliner" type="PanelContainer" parent="Bands/Tray/Traypad/TrayColumn/DiceRow" unique_id=387670042]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_up0nt")
-script = ExtResource("3_cn02j")
+theme_override_styles/panel = SubResource("StyleBoxFlat_s4lrp")
+script = ExtResource("12_ts8rr")
 border_color = Color(0.34509805, 0.5, 0, 1)
 
-[node name="MultSlot" parent="Bands/Tray/Traypad/TrayColumn/DiceRow/MultOutliner" unique_id=721407254 instance=ExtResource("4_ylo7x")]
+[node name="MultSlot" parent="Bands/Tray/Traypad/TrayColumn/DiceRow/MultOutliner" unique_id=721407254 instance=ExtResource("13_mr6ij")]
 unique_name_in_owner = true
 layout_mode = 2
 role = 1
@@ -518,11 +513,11 @@ element = 1
 [node name="AntiOutliner" type="PanelContainer" parent="Bands/Tray/Traypad/TrayColumn/DiceRow" unique_id=420776260]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_qkwux")
-script = ExtResource("3_cn02j")
+theme_override_styles/panel = SubResource("StyleBoxFlat_up0nt")
+script = ExtResource("12_ts8rr")
 border_color = Color(0, 0.5, 0.5, 1)
 
-[node name="AntiSlot" parent="Bands/Tray/Traypad/TrayColumn/DiceRow/AntiOutliner" unique_id=373100492 instance=ExtResource("4_ylo7x")]
+[node name="AntiSlot" parent="Bands/Tray/Traypad/TrayColumn/DiceRow/AntiOutliner" unique_id=808492556 instance=ExtResource("13_mr6ij")]
 unique_name_in_owner = true
 layout_mode = 2
 role = 2
@@ -540,13 +535,13 @@ layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.8117647, 0.5411765, 0.5411765, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_wsj5b")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_ki11w")
-theme_override_styles/hover = SubResource("StyleBoxFlat_vx3ox")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_276j2")
-theme_override_styles/focus = SubResource("StyleBoxFlat_ex5yr")
+theme_override_styles/normal = SubResource("StyleBoxFlat_qkwux")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_wsj5b")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ki11w")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_vx3ox")
+theme_override_styles/focus = SubResource("StyleBoxFlat_276j2")
 text = "X"
-script = ExtResource("3_f2lms")
+script = ExtResource("14_0x1e3")
 border_color = Color(0.58706105, 0.23319083, 0.33860078, 1)
 
 [node name="KnobWrap" type="Control" parent="Bands/Tray/Traypad/TrayColumn/KnobRow" unique_id=233317989]
@@ -563,7 +558,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("4_4wg2g")
+script = ExtResource("15_4n66n")
 
 [node name="KnobFace" type="Panel" parent="Bands/Tray/Traypad/TrayColumn/KnobRow/KnobWrap" unique_id=1876693690]
 custom_minimum_size = Vector2(96, 96)
@@ -601,7 +596,7 @@ text = "[center][font_size=13]DEAL[/font_size][/center]
 [center][font_size=13]exact[/font_size][/center]"
 fit_content = true
 autowrap_mode = 0
-script = ExtResource("10_v2mva")
+script = ExtResource("16_8wrxs")
 
 [node name="ConfirmButton" type="Button" parent="Bands/Tray/Traypad/TrayColumn/KnobRow" unique_id=104890865]
 unique_name_in_owner = true
@@ -610,18 +605,18 @@ layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.24313726, 0.41568628, 0.32156864, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_umnsv")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_sp27p")
-theme_override_styles/hover = SubResource("StyleBoxFlat_cmnna")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_w8re6")
-theme_override_styles/focus = SubResource("StyleBoxFlat_30ies")
+theme_override_styles/normal = SubResource("StyleBoxFlat_ex5yr")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_umnsv")
+theme_override_styles/hover = SubResource("StyleBoxFlat_sp27p")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_cmnna")
+theme_override_styles/focus = SubResource("StyleBoxFlat_w8re6")
 text = "✓"
-script = ExtResource("3_f2lms")
+script = ExtResource("14_0x1e3")
 
 [node name="TrayInput" type="Node" parent="." unique_id=352829681]
-script = ExtResource("11_eb4aj")
+script = ExtResource("17_c5j5v")
 
-[node name="DamageNumberZone" parent="." unique_id=1458470042 instance=ExtResource("12_tieji")]
+[node name="DamageNumberZone" parent="." unique_id=1458470042 instance=ExtResource("18_q4lvs")]
 layout_mode = 0
 offset_top = 0.0
 offset_right = 532.0

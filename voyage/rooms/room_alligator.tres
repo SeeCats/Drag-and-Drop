@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RoomResource" format=3 uid="uid://ctxpkxinfkrrg"]
+
+[ext_resource type="Script" uid="uid://beepimqmyyha1" path="res://voyage/room_resource.gd" id="1_room"]
+[ext_resource type="Resource" uid="uid://5dmelpposs4n" path="res://character/monster/alligator/alligator.tres" id="2_monster"]
+
+[resource]
+script = ExtResource("1_room")
+room_name = "fresh tracks"
+monster = ExtResource("2_monster")
+info_payout = 16

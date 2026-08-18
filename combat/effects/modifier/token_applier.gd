@@ -21,6 +21,21 @@ func effect(event: GameEvent) -> bool:
 	return acted
 
 
+## Fills {value} with the tier's table entry.
+func describe(described_tier: int) -> String:
+	var list : Array[int]
+	match tier_type:
+		TierType.PIPS:
+			list = pip_list
+		TierType.DICE_SIZE:
+			list = size_list
+		TierType.DURATION:
+			list = duration_list
+		_:
+			return description
+	return description.format({"value": list[clampi(described_tier, 0, list.size() - 1)]})
+
+
 ## writes the corresponding variable according to the tier type(pips, dice_size, duration)
 func match_tier_write(write: TokenWrite) -> void:
 	var index : int

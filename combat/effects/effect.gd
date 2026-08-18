@@ -18,6 +18,8 @@ enum Trigger {
 	}
 
 @export var id : String = ""                 # log tag; shows in run_log "events" + the trace
+## player-facing one-liner for offer cards (hand-written for now; a per-mod format string later)
+@export var description : String = ""
 # Which moments this effect listens to — a BITMASK so one effect (e.g. a charge relic) can tune to several.
 # Bit n = enum Trigger value n; event.matches tests (trigger_list & 1 << event.trigger).
 
@@ -47,6 +49,12 @@ var active : bool = true
 ## Live state as a short string (cooldown ticks, charges); "" = stateless.
 func state_readout() -> String:
 	return ""
+
+
+# Subclasses fill tier-scaled placeholders ({chance}, {value}) so offer cards state the drawn tier's numbers.
+## Player-facing card text at a given tier.
+func describe(_described_tier: int) -> String:
+	return description
 
 
 # Effects mutate the EVENT only (masks, ops, accumulators); the dispatching seam applies results to the world and logs actual deltas.

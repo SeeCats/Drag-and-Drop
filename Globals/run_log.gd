@@ -35,6 +35,15 @@ func begin_run(start_hp: int, relic_list: Array = []) -> void:
 	}
 
 
+## Appends one route entry (room picks, leaks, payouts) to the open run.
+func record_route(entry: Dictionary) -> void:
+	if _run.is_empty():
+		return
+	if not _run.has("route"):
+		_run["route"] = []
+	_run["route"].append(entry)
+
+
 ## Opens a fight record (player HP carries in from the previous fight).
 func begin_fight(monster: String, max_hp: int, hp_in: int) -> void:
 	if _run.is_empty():
@@ -80,6 +89,14 @@ func record_state(state: Dictionary) -> void:
 	if r == null or state.is_empty():
 		return
 	r["fx_state"] = state
+
+
+## Marks the open round as having spent a monster life (HP refilled to max mid-round).
+func record_revive() -> void:
+	var r = _current_round()
+	if r == null:
+		return
+	r["revive"] = true
 
 
 ## Records the player's move + post-move dice for the open round.

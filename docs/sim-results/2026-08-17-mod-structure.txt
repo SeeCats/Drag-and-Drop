@@ -1,0 +1,10 @@
+# quick_sim_mods v1 | 2026-08-17 | N=20000/arm seed=7 | pass-only | gauntlet Alligator/Ghost/Slime(x2 lives)
+     vanilla: clear   0.0% | avg fights cleared 1.56 | avg final HP (clears) 0.0
+     mark t1: clear   0.3% | avg fights cleared 1.64 | avg final HP (clears) 3.2
+     mark t2: clear   0.9% | avg fights cleared 1.72 | avg final HP (clears) 4.1
+     mark t3: clear   2.1% | avg fights cleared 1.80 | avg final HP (clears) 4.5
+     mark t4: clear   3.6% | avg fights cleared 1.87 | avg final HP (clears) 4.8
+   ignite t2: clear   0.4% | avg fights cleared 1.73 | avg final HP (clears) 3.8
+   ignite t4: clear   1.3% | avg fights cleared 1.86 | avg final HP (clears) 4.1
+    lucky t2: clear   0.0% | avg fights cleared 1.70 | avg final HP (clears) 0.0
+    lucky t4: clear   0.0% | avg fights cleared 1.81 | avg final HP (clears) 0.0

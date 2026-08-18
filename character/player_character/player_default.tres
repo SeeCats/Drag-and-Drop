@@ -1,13 +1,19 @@
-[gd_resource type="Resource" script_class="PlayerResource" format=3]
+[gd_resource type="Resource" script_class="PlayerResource" format=3 uid="uid://b615mofa65ex5"]
 
+[ext_resource type="Script" uid="uid://cmntfc7j3ubfi" path="res://combat/effects/effect.gd" id="1_6abyw"]
 [ext_resource type="Script" uid="uid://kmhv4l3duxdi" path="res://character/player_character/player_resource.gd" id="1_sheet"]
+[ext_resource type="Resource" uid="uid://uqugdguc24pd" path="res://combat/effects/modifier/mark/mark_effect.tres" id="2_b8abx"]
 [ext_resource type="Resource" path="res://character/player_character/red_dice.tres" id="2_red"]
 [ext_resource type="Resource" path="res://character/player_character/green_dice.tres" id="3_green"]
-[ext_resource type="Resource" path="res://character/player_character/blue_dice.tres" id="4_blue"]
+[ext_resource type="Resource" uid="uid://cynfbr7dbjd0j" path="res://combat/effects/modifier/mark/mark_applier_t0.tres" id="3_iyrjf"]
+[ext_resource type="Resource" uid="uid://lwngvnb4qx07" path="res://character/player_character/blue_dice.tres" id="4_blue"]
+[ext_resource type="Resource" uid="uid://maffro8rsu1m" path="res://combat/effects/modifier/lucky/lucky_effect.tres" id="4_i6ehr"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/ignite/ignite_effect.tres" id="5_pcvlm"]
+[ext_resource type="Resource" uid="uid://cd2t5yf5fhqg4" path="res://combat/effects/modifier/lucky/lucky_applier_t0.tres" id="6_b8abx"]
 
 [resource]
 script = ExtResource("1_sheet")
-max_hp = 20
 red_dice = ExtResource("2_red")
 green_dice = ExtResource("3_green")
 blue_dice = ExtResource("4_blue")
+base_mods = Array[ExtResource("1_6abyw")]([ExtResource("2_b8abx"), ExtResource("3_iyrjf"), ExtResource("4_i6ehr"), ExtResource("5_pcvlm"), ExtResource("6_b8abx")])

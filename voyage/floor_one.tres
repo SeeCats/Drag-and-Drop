@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FloorResource" format=3 uid="uid://dubw7xymr5cf8"]
+
+[ext_resource type="Script" uid="uid://ck6yidpf8jm22" path="res://voyage/floor_resource.gd" id="1_floor"]
+[ext_resource type="Script" uid="uid://beepimqmyyha1" path="res://voyage/room_resource.gd" id="2_room"]
+[ext_resource type="Resource" uid="uid://ctxpkxinfkrrg" path="res://voyage/rooms/room_alligator.tres" id="3_a"]
+[ext_resource type="Resource" uid="uid://rd8ahfdlfrjr" path="res://voyage/rooms/room_ghost.tres" id="4_g"]
+[ext_resource type="Resource" uid="uid://dey5epaadh1vs" path="res://voyage/rooms/room_campfire.tres" id="6_c"]
+[ext_resource type="Resource" path="res://voyage/rooms/room_boss_slime.tres" id="7_b"]
+[ext_resource type="Script" uid="uid://cmntfc7j3ubfi" path="res://combat/effects/effect.gd" id="8_fx"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/ignite/ignite_placer_t2.tres" id="10_ip"]
+[ext_resource type="Resource" uid="uid://u3na7oo1fvay" path="res://combat/effects/modifier/ignite/ignite_applier_pips_t1.tres" id="11_iap"]
+[ext_resource type="Resource" uid="uid://dactf1adcplv4" path="res://combat/effects/modifier/ignite/ignite_applier_duration_t1.tres" id="12_iad"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/mark/mark_placer_base_t2.tres" id="13_mpb"]
+[ext_resource type="Resource" uid="uid://cmw65bx0dwbfm" path="res://combat/effects/modifier/lucky/lucky_applier_pips_t1.tres" id="14_lap"]
+[ext_resource type="Resource" uid="uid://bj02f4lj6dywm" path="res://combat/effects/modifier/lucky/lucky_random_dice_t4.tres" id="19_lrd"]
+[ext_resource type="Script" uid="uid://d14d6b3tsbp1s" path="res://combat/token/glyph.gd" id="15_gs"]
+[ext_resource type="Resource" uid="uid://cx81l3beqre8m" path="res://combat/effects/modifier/mark/mark_glyph.tres" id="16_gm"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/lucky/lucky.tres" id="17_gl"]
+[ext_resource type="Resource" uid="uid://pub0vo1hj2d" path="res://combat/effects/modifier/ignite/ignite.tres" id="18_gi"]
+
+[resource]
+script = ExtResource("1_floor")
+room_pool = Array[ExtResource("2_room")]([ExtResource("3_a"), ExtResource("4_g"), ExtResource("6_c")])
+boss_room = ExtResource("7_b")
+boon_pool = Array[ExtResource("8_fx")]([ExtResource("10_ip"), ExtResource("11_iap"), ExtResource("12_iad"), ExtResource("13_mpb"), ExtResource("14_lap"), ExtResource("19_lrd")])
+family_glyph_list = Array[ExtResource("15_gs")]([ExtResource("16_gm"), ExtResource("17_gl"), ExtResource("18_gi")])
+threshold = 50

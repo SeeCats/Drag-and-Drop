@@ -66,15 +66,21 @@ func _ready() -> void:
 	_confirm_button.pressed.connect(commit)
 	for e in debug_effect_list:
 		_fx.add(e)   # debug grants — must precede the first seam roll (planning entry)
+	if player_data:
+		for e in player_data.base_mods:
+			_fx.add(e)   # the sheet's always-on kit (interpreters + starting appliers)
+	for grant in RunState.granted_list:
+		_fx.add(grant.effect, grant.tier)   # run-acquired mods re-enter each room's registry
 	_build_run_dice()
 	roll_dice(true)  # boot roll: faces for the pre-FSM render only; the seam does not run
 	_snapshot()
-	Encounter.current_monster_order = 0   # fresh run starts at the first monster
+	Encounter.current_monster_order = 0   # legacy gauntlet start (direct combat launch only)
 	_spawn_monster()
 	_spawn_player()
 	add_child(CombatSfx.new())   # combat hit/miss SFX (replaces the deleted legacy combat_ui.gd audio)
 	_spawn_starfield()           # decorative downward starfield behind everything
-	RunLog.begin_run(_player.hp.max_hp, _fx.active_ids())   # run history logging
+	if not RunState.active:
+		RunLog.begin_run(_player.hp.max_hp, _fx.active_ids())   # legacy logging; voyage runs begin in RunState.start_run
 	_log_begin_fight()
 	render()
 	_sync_rings_exact()   # baseline so rings show real HP before the first planning preview
@@ -238,6 +244,8 @@ func _on_state_changed(from, to) -> void:
 		RunLog.record_result(_player.hp.current_hp, _monster.hp.current_hp)
 		RunLog.end_fight(_player.hp.current_hp)
 		RunLog.end_run("died", _monster.monster_name)
+		RunState.end_run()
+		_return_to_menu.call_deferred()
 	render()          # repaint chips/deal/dice/phase/text each transition (rings are tween-driven in resolve)
 
 
@@ -514,10 +522,13 @@ func _stamp_board(event: GameEvent):
 	event.monster_token_list = _monster_token_list
 
 
-## Spawns the current gauntlet monster (data set before it enters the tree).
+## Spawns the room's monster (voyage runs) or the gauntlet's next (legacy); data set before it enters the tree.
 func _spawn_monster() -> void:
 	_monster = preload("res://character/monster/Monster.tscn").instantiate() as Monster
-	_monster.data = Encounter.next_monster
+	if RunState.active and RunState.current_room and RunState.current_room.monster:
+		_monster.data = RunState.current_room.monster
+	else:
+		_monster.data = Encounter.next_monster
 	add_child(_monster)
 	_monster.hp.hp_changed.connect(_on_monster_hp_changed)   # live ring drain during resolve
 	_push_monster_texture()   # show this monster's portrait in the scouter
@@ -539,10 +550,13 @@ func _build_run_dice() -> void:
 		_run_dice_list.append(dice.make_run_copy())
 
 
-## Spawns the lean player entity (HP + state only).
+## Spawns the lean player entity (HP + state only); voyage runs carry HP in from RunState.
 func _spawn_player() -> void:
 	_player = preload("res://character/Player.tscn").instantiate() as PlayerCharacter
 	add_child(_player)
+	if RunState.active:
+		_player.hp.max_hp = RunState.player_data.max_hp
+		_player.hp.current_hp = RunState.player_hp
 	_player.hp.hp_changed.connect(_on_player_hp_changed)   # live ring drain during resolve
 
 
@@ -556,9 +570,18 @@ func _spawn_starfield() -> void:
 
 
 # Already deferred out of the FSM transition by the call_deferred, so no extra wait needed.
-# Last monster cleared → stay on the victory screen (run-complete flow is a later step).
-## On WIN: advances the gauntlet and starts the next fight (player + HP persist).
+## On WIN: voyage runs report and return to the frontier (boss = floor cleared); legacy gauntlet advances in place.
 func _on_victory() -> void:
+	if RunState.active:
+		RunState.player_hp = _player.hp.current_hp
+		RunState.report_clear()
+		if RunState.current_room.type == RoomResource.Type.BOSS:
+			RunLog.end_run("cleared")
+			RunState.end_run()
+			get_tree().change_scene_to_file("res://ui/main_menu/main_menu.tscn")
+		else:
+			get_tree().change_scene_to_file("res://voyage/voyage.tscn")
+		return
 	if Encounter.current_monster_order >= Encounter.monster_list.size() - 1:
 		RunLog.end_run("cleared")   # last monster down — run logged
 		return
@@ -566,6 +589,13 @@ func _on_victory() -> void:
 	_respawn_monster()
 	_wipe_board()
 	CombatState.start()
+
+
+# Deferred + delayed so the defeat screen is seen before the scene changes.
+## Returns to the main menu after a defeat.
+func _return_to_menu() -> void:
+	await get_tree().create_timer(2.0).timeout
+	get_tree().change_scene_to_file("res://ui/main_menu/main_menu.tscn")
 
 
 ## Swaps the dead monster for the next gauntlet entry.

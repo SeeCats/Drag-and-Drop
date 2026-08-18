@@ -78,10 +78,18 @@ def check_round(rd, problems, where):
     healed += commit_php
     raw_deal += deal_bonus
 
+    # Revive round: a monster life was spent mid-round — HP refilled to max before
+    # record_result ran, so the logged deal is meaningless (kill depth + refill hidden).
+    # Current rule: the KO skips the counter like any kill (take 0). Earliest revive
+    # rounds predate the skip (the boss still attacked) — accept that era's take too.
+    if rd.get("revive"):
+        expected_take = max(raw_take - healed, 0)
+        if rd["take"] not in (max(-healed, 0), expected_take):
+            problems.append(f"{where}: revive-round take {rd['take']} matches neither kill-skip nor pre-skip era")
     # Commit-kill: a commit-time detonation dropped the player to 0 before the attack
     # phases ran (the FSM catches the death at the next boundary). No attack exchange
     # happened, so deal is commit blasts only and take is the detonation clamped to HP.
-    if p_died and commit_php < 0 and rd["hp_before"]["player"] + commit_php <= 0:
+    elif p_died and commit_php < 0 and rd["hp_before"]["player"] + commit_php <= 0:
         if rd["deal"] != deal_bonus:
             problems.append(f"{where}: commit-kill deal {rd['deal']} != commit blasts {deal_bonus}")
         if rd["take"] != rd["hp_before"]["player"]:
@@ -101,13 +109,21 @@ def check_round(rd, problems, where):
         elif expected_take != rd["take"]:
             problems.append(f"{where}: take {rd['take']} != resolver {raw_take} - healed {healed}")
 
+    # Lucky's commit upgrades land AFTER the action: `after` is post-upgrade, while
+    # `start` and the swap's `rerolled` are pre-upgrade — fold them into expectations.
+    upgrades = {u["slot"]: u["value"] for ev in rd.get("events", [])
+                if ev.get("trigger") == "COMMIT" for u in ev.get("face_upgrades", [])}
     action = rd["action"]
-    if action["type"] == "swap" and rd["after"][action["to"]][0] != action.get("rerolled"):
-        problems.append(f"{where}: swap reveal {action.get('rerolled')} != after[{action['to']}]")
+    if action["type"] == "swap":
+        expected_reveal = upgrades.get(action["to"], action.get("rerolled"))
+        if rd["after"][action["to"]][0] != expected_reveal:
+            problems.append(f"{where}: swap reveal {expected_reveal} != after[{action['to']}]")
     if action["type"] == "rotate":
         sh = rotate_shift(action)
-        expected = [rd["start"][(i - sh) % 3] for i in range(3)]
-        if rd["after"] != expected:
+        expected = [list(rd["start"][(i - sh) % 3]) for i in range(3)]
+        for slot, value in upgrades.items():
+            expected[slot][0] = value
+        if [list(d) for d in rd["after"]] != expected:
             problems.append(f"{where}: rotate {action} doesn't match start->after shift")
 
 
@@ -123,8 +139,10 @@ def check_run(idx, run, problems):
         where_f = f"run{idx} {f['monster']}"
         if f["rounds"] and f["rounds"][0]["hp_before"]["player"] != f["hp_in"]:
             problems.append(f"{where_f}: hp_in {f['hp_in']} != first hp_before")
-        if f["hp_in"] != php:
-            problems.append(f"{where_f}: hp_in {f['hp_in']} != carried hp {php}")
+        # Between-fight heals (campfire, future boss full-heal) legally RAISE carried HP;
+        # only a silent drop between fights is a violation.
+        if f["hp_in"] < php:
+            problems.append(f"{where_f}: hp_in {f['hp_in']} below carried hp {php}")
         prev = None
         for j, rd in enumerate(f["rounds"]):
             where = f"{where_f} rd{j}"
@@ -157,7 +175,7 @@ def check_run(idx, run, problems):
 
 def default_path():
     appdata = os.environ.get("APPDATA", "")
-    return os.path.join(appdata, "Godot", "app_userdata", "Drag_Drop", "run_log.jsonl")
+    return os.path.join(appdata, "Godot", "app_userdata", "K CUP HUNTERS", "run_log.jsonl")
 
 
 def main():
