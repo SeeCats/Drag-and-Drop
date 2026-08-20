@@ -7,5 +7,6 @@
 script = ExtResource("1_vxu1h")
 glyph = ExtResource("1_h67lp")
 id = "mark_applier"
+base_mod = true
 trigger_list = 64
 metadata/_custom_type_script = "uid://bw5vfitggcybe"

@@ -30,6 +30,7 @@ var _boon_list : Array = []
 
 ## Boot: open a run if none is active, draw the frontier, wire input, paint.
 func _ready() -> void:
+	ResourceLoader.load_threaded_request(COMBAT_SCENE)   # warm the fight scene behind the frontier (instant when already cached)
 	if not RunState.active:
 		RunState.start_run(FLOOR_ONE)
 	if _check_cold_trail():
@@ -151,7 +152,7 @@ func _on_confirm() -> void:
 	RunState.advance(room)
 	match room.type:
 		RoomResource.Type.MONSTER, RoomResource.Type.ELITE, RoomResource.Type.BOSS:
-			get_tree().change_scene_to_file(COMBAT_SCENE)
+			get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(COMBAT_SCENE))
 		RoomResource.Type.CAMPFIRE:
 			_rest()
 		_:

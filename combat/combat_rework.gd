@@ -66,9 +66,7 @@ func _ready() -> void:
 	_confirm_button.pressed.connect(commit)
 	for e in debug_effect_list:
 		_fx.add(e)   # debug grants — must precede the first seam roll (planning entry)
-	if player_data:
-		for e in player_data.base_mods:
-			_fx.add(e)   # the sheet's always-on kit (interpreters + starting appliers)
+	_grant_base_mods()   # the always-on kit: every modifier .tres flagged base_mod
 	for grant in RunState.granted_list:
 		_fx.add(grant.effect, grant.tier)   # run-acquired mods re-enter each room's registry
 	_build_run_dice()
@@ -340,7 +338,11 @@ func _fire_commit_event() -> void:
 	for upgrade in ev.face_upgrade_list:
 		var die : DiceResource = _run_dice_list[upgrade.slot]
 		die.current_value = upgrade.value
-		die.current_token.expire()   # spent at commit — the consumed death (cause-tagging pending)
+		# spent at commit — the consumed death (cause-tagging pending); slot luck consumes the slot's token
+		if upgrade.get("from_slot", false):
+			_player_slot_token_list[upgrade.slot].expire()
+		else:
+			die.current_token.expire()
 	if ev.acted.is_empty():
 		return
 	var entry : Dictionary = {"trigger": "COMMIT", "acted": ev.acted}
@@ -538,6 +540,24 @@ func _spawn_monster() -> void:
 func _push_monster_texture() -> void:
 	if _monster_texture and _monster and _monster.data:
 		_monster_texture.texture = _monster.data.texture
+
+
+## Grants every modifier .tres flagged base_mod (the always-on kit; replaces the hand-kept base_mods array).
+func _grant_base_mods() -> void:
+	_scan_base_mods("res://combat/effects/modifier")
+
+
+## Recursively loads a folder's .tres and grants the base_mod-flagged Effects.
+func _scan_base_mods(path: String) -> void:
+	for dir in DirAccess.get_directories_at(path):
+		_scan_base_mods(path + "/" + dir)
+	for file in DirAccess.get_files_at(path):
+		file = file.trim_suffix(".remap")   # exported builds list remapped resource names
+		if not file.ends_with(".tres"):
+			continue
+		var res = load(path + "/" + file)
+		if res is Effect and res.base_mod:
+			_fx.add(res)
 
 
 ## Duplicates the player's authored dice into this run's live copies.

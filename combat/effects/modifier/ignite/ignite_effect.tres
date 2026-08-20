@@ -7,5 +7,6 @@
 script = ExtResource("2_script")
 ignite_glyph = ExtResource("1_glyph")
 id = "ignite_effect"
+base_mod = true
 description = "ignite tokens on the enemy burn for their pips every commit"
 trigger_list = 16

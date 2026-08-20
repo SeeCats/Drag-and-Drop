@@ -1,0 +1,20 @@
+isolated fights, 20 HP fresh, routed, N=20000 seed=7
+hp lost: deaths count as 20 | spread = std, p50/p90 of hp lost
+-- Alligator (24 hp)
+     vanilla: turns  2.81 | hp lost  4.54 sd  2.20 p50  4 p90  7 | deaths  0.0%
+     mark t4: turns  2.20 | hp lost  3.19 sd  2.02 p50  3 p90  6 | deaths  0.0%
+   lcklow t4: turns  2.05 | hp lost  3.00 sd  1.65 p50  3 p90  6 | deaths  0.0%
+  ignite KIT: turns  2.34 | hp lost  3.41 sd  1.50 p50  3 p90  6 | deaths  0.0%
+  maxslt .15: turns  2.19 | hp lost  3.12 sd  1.63 p50  3 p90  6 | deaths  0.0%
+-- Ghost (20 hp)
+     vanilla: turns  2.46 | hp lost  7.00 sd  4.32 p50  7 p90 12 | deaths  0.4%
+     mark t4: turns  1.94 | hp lost  4.97 sd  4.02 p50  5 p90 10 | deaths  0.0%
+   lcklow t4: turns  1.83 | hp lost  3.90 sd  3.61 p50  4 p90 10 | deaths  0.0%
+  ignite KIT: turns  2.09 | hp lost  5.42 sd  3.45 p50  5 p90 10 | deaths  0.0%
+  maxslt .15: turns  1.82 | hp lost  3.83 sd  3.90 p50  4 p90 10 | deaths  0.0%
+-- Slime (25 hp x2 lives)
+     vanilla: turns  6.39 | hp lost 18.21 sd  3.05 p50 20 p90 20 | deaths 62.7%
+     mark t4: turns  5.38 | hp lost 14.97 sd  4.99 p50 16 p90 20 | deaths 29.3%
+   lcklow t4: turns  4.77 | hp lost 16.61 sd  3.85 p50 17 p90 20 | deaths 38.0%
+  ignite KIT: turns  5.54 | hp lost 13.41 sd  4.50 p50 14 p90 20 | deaths 12.5%
+  maxslt .15: turns  5.64 | hp lost 15.63 sd  4.22 p50 16 p90 20 | deaths 29.8%

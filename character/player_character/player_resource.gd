@@ -14,7 +14,6 @@ class_name PlayerResource
 @export var green_dice : DiceResource
 @export var blue_dice : DiceResource
 
-@export var base_mods : Array[Effect]
 
 ## the 3 dice in column order
 var dice_list : Array[DiceResource]:

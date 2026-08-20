@@ -1,0 +1,3 @@
+turn-1 kill rate (fight costs ZERO hp) | routed, vs first pattern, N=20k seed=7
+   Alligator: vanilla  5.3% | mark t4 16.1% | lcklow t4 14.2% | maxslt .15 11.7%
+       Ghost: vanilla 16.1% | mark t4 32.8% | lcklow t4 34.4% | maxslt .15 44.0%

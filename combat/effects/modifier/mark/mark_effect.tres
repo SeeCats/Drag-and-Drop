@@ -7,5 +7,6 @@
 script = ExtResource("1_p0ax8")
 tree = ExtResource("2_q4qbu")
 id = "mark_effect"
+base_mod = true
 trigger_list = 32
 metadata/_custom_type_script = "uid://ddcw8by5747x3"

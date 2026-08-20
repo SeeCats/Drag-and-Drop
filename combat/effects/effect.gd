@@ -42,6 +42,8 @@ var trigger_list : int = 0
 @export var condition_include_base : bool = false   
 ## mod's tier, higher tiers are more powerful and overwrite lower tiers
 @export var tier : int
+## granted automatically every combat (the always-on kit); the controller scans modifier/ for flagged .tres
+@export var base_mod : bool = false
 ## if the current mod is active in the effect ladder
 var active : bool = true
 

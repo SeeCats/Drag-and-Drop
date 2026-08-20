@@ -4,6 +4,33 @@
 
 ---
 
+## The authoring heuristic — the outcome triplet (owner + Design, 2026-08-19; from the first demo sims + play)
+
+**Every turn resolves into ~three branches, and a monster's HP-loss distribution is the path-sum of those branches over the fight** (owner's frame). A monster is authored as four numbers, each owning exactly one property of that distribution:
+
+1. **`(low, high)` — the branch VALUES.** Take-after-defense ≈ `high` (cheap branch: floor the low factor), `low` (premium branch: floor the high factor), or `0` (race branch: kill first).
+2. **Dice pools set the branch ODDS** (owner's formula, floor-corrected: flooring factor F needs anti ≥ F−1, so odds = `(M−F+2)/M`, capped at 1). Which girl answers is decided by the threat shape — armor (RED) cuts base only, evasion (GREEN) cuts mult only:
+
+| Monster | Cheap branch | Premium branch |
+|---|---|---|
+| Flurry `[2,5]` | RED any → take 5 (**100%**) | GREEN ≥4 → take 2 (**1/2**) |
+| Heavy `[5,2]` | GREEN any → take 5 (**100%**) | RED ≥4 → take 2 (**1/3**) |
+| Heavy `[6,2]` | GREEN any → take 6 | RED needs 5 → **impossible** |
+
+Identity asymmetry falls out: flurries can be fully answered (Sunny's d6 reaches); big heavies can never be fully armored (Maggie caps at 4) — a base-6 heavy is race-or-eat *by construction*. "Armor is steady but bounded" as math, not flavor.
+3. **Monster HP sets the race branch** — HP ≤ max one-shot means the race exists (owner's rule: small-monster HP = max one-shot damage; §7.10's band is "how often the race branch is live").
+4. **Monster anti sets the SAMPLE COUNT** — it never touches the take-branches; it adds turns, i.e. more draws from the same distribution. Stalling = sampling. Spike rounds author the tail separately.
+
+**The ceiling caveat (keeps the heuristic honest):** the branch odds assume the right-color die is *spare* — the §3.5 knot taxes every defensive seat, so measured branch-take rates sit below the dice math. **The heuristic-vs-sim gap is the knot's bite, quantified, per monster**: gap ≈ 0 → the defense was free (no tension); gap huge → the defense is unaffordable (frustration). Watch it as a stat.
+
+**Distribution signatures observed (Design model sim, 2026-08-19):** near-degenerate branches → tight distribution (Alligator, the familiarizer); well-separated branches + skill-movable mass → wide spread (Ghost, the teacher — the healthy shape); dominant un-blunt-able branch × long fight → heavy tail (Slime, the boss). Mods reweight the *measure*, not the branch values (mark t4 collapsed Ghost's distribution to 88/7/3/0).
+
+**Named telemetry metric: turn-outcome autocorrelation** — IID branch draws mean nobody's using the lookahead; negative autocorrelation (eat-turns followed by kill-turns) is the measurable signature of conveyor planning.
+
+**Why this resolves the balance-volatility worry (owner, 2026-08-19):** the chaos lives in the *sample* (one turn — where the drama belongs); the levers act on the *distribution*, which is smooth. Violently random per event, precisely tunable in expectation — tune in distribution-space, let sample-space stay wild (§7.8's doctrine given its coordinate system).
+
+---
+
 ## Slime 2 (first epoch-2 boss — owner's design, 2026-08-06)
 
 **Role:** the token game's teacher. First boss of the run; forcibly demonstrates the §6.3 ramp (self-applied buff tokens) and that telegraphed lethality is answerable through the ordinary anti game.

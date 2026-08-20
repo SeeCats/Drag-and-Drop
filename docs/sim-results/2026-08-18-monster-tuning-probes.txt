@@ -1,0 +1,34 @@
+# monster tuning probes | 2026-08-18 | vanilla, routed (best-of-3-rotations), fresh 20 HP, N=20000 seed=7
+# harness = tools/quick_sim_mods.py v5 fight loop; graphs alongside: *-loss-by-turns.png
+
+## decomposition: HP-loss distribution split by turns-to-kill
+# Alligator (24 hp, patterns 1x3a2 / 3x1a2) — "the comb": toll ~2.9/turn, near-zero toll variance
+turns 1:  5.3% | avg  0.00
+turns 2: 34.1% | avg  2.88 | p50  3
+turns 3: 39.2% | avg  5.05 | p50  5
+turns 4: 17.3% | avg  7.02 | p50  7
+turns 5:  3.6% | avg  8.55 | p50  9
+# Ghost (20 hp, 3-pattern cycle) — "the hills": toll varies per pattern eaten, cohorts overlap
+turns 1: 16.3% | avg  0.00            <- the jackpot (max hand 24 >= 20 hp)
+turns 2: 32.5% | avg  6.26 | 2..10
+turns 3: 40.9% | avg  8.70 | 4..20    <- deaths live in mid cohorts, not the tail
+turns 4:  9.5% | avg 13.38 | 6..20
+# Alien (4 hp, 4x4a0) — "the spike": 99.34% one-turn kill = loss 0; 0.65% two-turn avg 6.2
+# (retirement quantified: 8 info for nothing 199/200 fights)
+
+## probe A: ghost HP 20 -> 30 (the HP knob)
+avg hp lost 7.00 -> 11.85 (+69%) | deaths 0.4% -> 7.5% (x19)
+one-turn kill 16.3% -> IMPOSSIBLE (max hand 24 < 30) — the gamble identity is deleted
+cohorts: 2t 32.5->11.5% | 3t 40.9->45.6% | 4t 9.5->35.7% | 5-6t 0.8->7.2%
+
+## probe B: alligator patterns 1x3/3x1 -> 2x3/3x2 (the toll knob; hp/anti untouched)
+avg hp lost 4.54 -> 7.38 (+63%) | deaths 0.00% -> 0.03%
+turn cohorts UNCHANGED (5/33/38/19/5%) — the comb keeps its shape, every tooth slides right
+buffed gator (7.4 avg, tight, no deaths) vs ghost-20 (7.0 avg, spiky, jackpot+lethal tail):
+same average price, opposite risk textures
+
+## the law the probes demonstrate
+monster HP-loss profile = (turn-count distribution) x (toll-per-turn distribution)
+- patterns tune the TOLL: linear, safe, preserves fight identity
+- HP tunes the TURN COUNT: nonlinear (deaths live in the tail), crosses identity thresholds
+  (hand-max 24 is a species boundary: below it a monster can be a gamble, above it only attrition)

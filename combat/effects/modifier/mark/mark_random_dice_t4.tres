@@ -7,6 +7,7 @@
 script = ExtResource("2_mo5cr")
 glyph = ExtResource("1_jpryo")
 id = "mark_random_dice"
+description = "{chance}% each round: mark a random die"
 trigger_list = 2
 tier = 4
 metadata/_custom_type_script = "uid://bie7eivvvfi4y"

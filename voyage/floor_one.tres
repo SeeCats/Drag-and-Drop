@@ -12,16 +12,21 @@
 [ext_resource type="Resource" uid="uid://dactf1adcplv4" path="res://combat/effects/modifier/ignite/ignite_applier_duration_t1.tres" id="12_iad"]
 [ext_resource type="Resource" path="res://combat/effects/modifier/mark/mark_placer_base_t2.tres" id="13_mpb"]
 [ext_resource type="Resource" uid="uid://cmw65bx0dwbfm" path="res://combat/effects/modifier/lucky/lucky_applier_pips_t1.tres" id="14_lap"]
-[ext_resource type="Resource" uid="uid://bj02f4lj6dywm" path="res://combat/effects/modifier/lucky/lucky_random_dice_t4.tres" id="19_lrd"]
 [ext_resource type="Script" uid="uid://d14d6b3tsbp1s" path="res://combat/token/glyph.gd" id="15_gs"]
 [ext_resource type="Resource" uid="uid://cx81l3beqre8m" path="res://combat/effects/modifier/mark/mark_glyph.tres" id="16_gm"]
 [ext_resource type="Resource" path="res://combat/effects/modifier/lucky/lucky.tres" id="17_gl"]
 [ext_resource type="Resource" uid="uid://pub0vo1hj2d" path="res://combat/effects/modifier/ignite/ignite.tres" id="18_gi"]
+[ext_resource type="Resource" uid="uid://bj02f4lj6dywm" path="res://combat/effects/modifier/lucky/lucky_random_dice_t4.tres" id="19_lrd"]
+[ext_resource type="Resource" uid="uid://bx1g665vdbd65" path="res://combat/effects/modifier/mark/mark_random_dice_t4.tres" id="20_mrd"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/mark/mark_placer_slot.tres" id="21_mps"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/lucky/lucky_placer_slot.tres" id="22_lps"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/max/max_placer_slot.tres" id="23_xps"]
 
 [resource]
 script = ExtResource("1_floor")
 room_pool = Array[ExtResource("2_room")]([ExtResource("3_a"), ExtResource("4_g"), ExtResource("6_c")])
 boss_room = ExtResource("7_b")
-boon_pool = Array[ExtResource("8_fx")]([ExtResource("10_ip"), ExtResource("11_iap"), ExtResource("12_iad"), ExtResource("13_mpb"), ExtResource("14_lap"), ExtResource("19_lrd")])
+boon_pool = Array[ExtResource("8_fx")]([ExtResource("10_ip"), ExtResource("11_iap"), ExtResource("12_iad"), ExtResource("13_mpb"), ExtResource("14_lap"), ExtResource("19_lrd"), ExtResource("20_mrd"), ExtResource("21_mps"), ExtResource("22_lps"), ExtResource("23_xps")])
 family_glyph_list = Array[ExtResource("15_gs")]([ExtResource("16_gm"), ExtResource("17_gl"), ExtResource("18_gi")])
-threshold = 50
+threshold = 25
+dossier = 5

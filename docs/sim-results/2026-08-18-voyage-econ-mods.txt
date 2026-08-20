@@ -1,0 +1,33 @@
+runs 20000 | boss reached 100.0% | extracted (greed overran the floor) 0.0%
+mods at run end: avg 27.19 | rooms advanced avg 28.20
+  12 mods:   0.0%  
+  15 mods:   0.0%  
+  16 mods:   0.1%  
+  17 mods:   0.2%  
+  18 mods:   0.5%  
+  19 mods:   1.1%  #
+  20 mods:   1.9%  #
+  21 mods:   2.9%  ##
+  22 mods:   4.3%  ####
+  23 mods:   6.2%  ######
+  24 mods:   7.6%  #######
+  25 mods:   9.3%  #########
+  26 mods:  10.4%  ##########
+  27 mods:  10.3%  ##########
+  28 mods:   9.5%  #########
+  29 mods:   8.9%  ########
+  30 mods:   7.4%  #######
+  31 mods:   6.0%  #####
+  32 mods:   4.3%  ####
+  33 mods:   3.0%  ##
+  34 mods:   2.5%  ##
+  35 mods:   1.4%  #
+  36 mods:   1.0%  
+  37 mods:   0.6%  
+  38 mods:   0.3%  
+  39 mods:   0.2%  
+  40 mods:   0.1%  
+  41 mods:   0.1%  
+  42 mods:   0.0%  
+  44 mods:   0.0%  
+  45 mods:   0.0%  

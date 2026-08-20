@@ -8,4 +8,6 @@ script = ExtResource("1_1neao")
 glyph = ExtResource("1_vuck0")
 tier_type = 2
 id = "lucky_applier"
+base_mod = true
+trigger_list = 64
 metadata/_custom_type_script = "uid://bw5vfitggcybe"
