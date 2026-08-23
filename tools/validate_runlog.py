@@ -146,6 +146,11 @@ def check_run(idx, run, problems):
         prev = None
         for j, rd in enumerate(f["rounds"]):
             where = f"{where_f} rd{j}"
+            # Era gap: revive rounds logged before the counter-skip fix never closed (hp_after
+            # stuck at begin_round defaults) — the chain restarts after them, nothing to verify.
+            prev_rd = f["rounds"][j - 1] if j > 0 else None
+            if prev_rd is not None and prev_rd.get("revive") and prev_rd["hp_after"] == prev_rd["hp_before"]:
+                prev = None
             if prev is not None:
                 # Era-3 ROLL events (round-start reroll procs) land BETWEEN the previous
                 # round's hp_after and this round's hp_before — fold their deltas in.

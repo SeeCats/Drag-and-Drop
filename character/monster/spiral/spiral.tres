@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3 uid="uid://dgwiastyvu0h8"]
+
+[ext_resource type="Script" uid="uid://k3dthoavmsp4" path="res://character/monster/monster_resource/monster_resource.gd" id="1_mres"]
+[ext_resource type="Script" uid="uid://c8kxp3x8jkr5q" path="res://character/monster/pattern/pattern.gd" id="2_ptn"]
+[ext_resource type="Resource" path="res://character/monster/spiral/spiral_pattern1.tres" id="3_p1"]
+[ext_resource type="Resource" path="res://character/monster/spiral/spiral_pattern2.tres" id="4_p2"]
+[ext_resource type="Resource" path="res://character/monster/spiral/spiral_pattern3.tres" id="5_p3"]
+[ext_resource type="Resource" path="res://character/monster/spiral/spiral_pattern4.tres" id="6_p4"]
+[ext_resource type="Texture2D" uid="uid://d4bm1c3m5hahf" path="res://character/monster/spiral/spiral.svg" id="7_art"]
+
+[resource]
+script = ExtResource("1_mres")
+monster_name = "Spiral"
+texture = ExtResource("7_art")
+max_hp = 24
+life_count = 2
+pattern_list = Array[ExtResource("2_ptn")]([ExtResource("3_p1"), ExtResource("4_p2"), ExtResource("5_p3"), ExtResource("6_p4")])

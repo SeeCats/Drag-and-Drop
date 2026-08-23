@@ -4,7 +4,9 @@
 
 [resource]
 script = ExtResource("1_dujl3")
-type = 3
-base = 4
-anti = 0
+type = 2
+base = 1
+mult = 1
+anti = 3
+anti_type = 0
 metadata/_custom_type_script = "uid://c8kxp3x8jkr5q"

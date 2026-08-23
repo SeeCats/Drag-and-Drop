@@ -6,8 +6,8 @@ class_name FloorResource
 @export var floor_name : String = "Floor 1"
 ## the frontier draws from these
 @export var room_pool : Array[RoomResource] = []
-## forced into the frontier once the pool reaches the threshold
-@export var boss_room : RoomResource
+## boss candidates; the run rolls ONE at start (the mark), forced into the frontier at threshold
+@export var boss_pool : Array[RoomResource] = []
 ## mods offered as fight-clear boons (pick 1 of 3 or skip)
 @export var boon_pool : Array[Effect] = []
 ## the mod trees this floor deals in; drawn cards advertise one at random

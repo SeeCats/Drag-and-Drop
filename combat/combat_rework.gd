@@ -99,14 +99,28 @@ func render() -> void:
 	
 
 
-## Pushes each die's value and element into its slot.
+## Pushes each die's value and element into its slot, token-decorated.
 func _push_dice() -> void:
 	for i in _slot_list.size():
 		if _pending[i]:
 			_slot_list[i].set_unknown()      # the gamble: "?" until commit
 		else:
-			_slot_list[i].set_value(_run_dice_list[i].current_value)
+			var die : DiceResource = _run_dice_list[i]
+			_slot_list[i].set_value(die.current_value)          # raw roll (drag restores read it)
+			_slot_list[i].set_value_text(_face_text(i, die))    # decorated display
 		_slot_list[i].set_element(_run_dice_list[i].element)
+
+
+# Lucky shows the upside ("4+"); max shows the plain roll (the M badge + subtext carry the lock — "3→6" overflowed the face).
+## The face string for a die, decorated by its own and its slot's tokens.
+func _face_text(i: int, die: DiceResource) -> String:
+	var ids : Array[String] = []
+	for token in [die.current_token, _player_slot_token_list[i]]:
+		if token and token.glyph:
+			ids.append(token.glyph.id)
+	if "lucky" in ids and "max" not in ids:
+		return "%d+" % die.current_value
+	return str(die.current_value)
 
 ## push the token on player
 func _push_token() -> void:
@@ -232,7 +246,8 @@ func _on_state_changed(from, to) -> void:
 	elif to == CombatState.State.TURN_RESOLVING:
 		_sync_rings_exact()   # snap rings off the preview to live HP; per-hit tweens drain from here
 	elif to == CombatState.State.ROUND_START:
-		if from == CombatState.State.MONSTER_ATTACK:
+		# PLAYER_ATTACK -> ROUND_START only happens on a revive's counter-skip — that round still needs closing.
+		if from in [CombatState.State.MONSTER_ATTACK, CombatState.State.PLAYER_ATTACK]:
 			RunLog.record_result(_player.hp.current_hp, _monster.hp.current_hp)   # round survived → log it
 	elif to == CombatState.State.WIN:
 		RunLog.record_result(_player.hp.current_hp, _monster.hp.current_hp)
@@ -540,6 +555,36 @@ func _spawn_monster() -> void:
 func _push_monster_texture() -> void:
 	if _monster_texture and _monster and _monster.data:
 		_monster_texture.texture = _monster.data.texture
+
+
+## the Tab-toggled current-mods overlay (debug; menu-button surface later)
+var _mod_panel : ModReadoutPanel
+
+
+## Tab toggles the current-mods readout.
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
+		if _mod_panel == null:
+			_mod_panel = ModReadoutPanel.new()
+			add_child(_mod_panel)
+			_mod_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 40)
+		_mod_panel.toggle(_mod_readout())
+
+
+## One line per registered effect: id, tier, duration, bench state, live state.
+func _mod_readout() -> String:
+	var lines : Array[String] = ["[b]current mods[/b]"]
+	for e in _fx.effect_list:
+		var line : String = "%s  t%d" % [e.id, e.tier]
+		if e.duration > 0:
+			line += "  (%d rounds left)" % e.duration
+		var state : String = e.state_readout()
+		if state != "":
+			line += "  [%s]" % state
+		if not e.active:
+			line = "[color=#777777]%s  — benched, higher tier held[/color]" % line
+		lines.append(line)
+	return "\n".join(lines)
 
 
 ## Grants every modifier .tres flagged base_mod (the always-on kit; replaces the hand-kept base_mods array).

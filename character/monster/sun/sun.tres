@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" uid="uid://k3dthoavmsp4" path="res://character/monster/monster_resource/monster_resource.gd" id="1_mres"]
+[ext_resource type="Script" uid="uid://c8kxp3x8jkr5q" path="res://character/monster/pattern/pattern.gd" id="2_ptn"]
+[ext_resource type="Resource" path="res://character/monster/sun/sun_pattern1.tres" id="3_p1"]
+[ext_resource type="Texture2D" path="res://character/monster/sun/sun.svg" id="4_art"]
+
+[resource]
+script = ExtResource("1_mres")
+monster_name = "Sun"
+texture = ExtResource("4_art")
+max_hp = 24
+pattern_list = Array[ExtResource("2_ptn")]([ExtResource("3_p1")])

@@ -63,6 +63,12 @@ func fake_roll():
 	label.text = "?"
 
 
+## Decorated face display ("4+", "3→6"); face_value keeps the raw roll for drag restores.
+func show_face_text(text: String) -> void:
+	if label:
+		label.text = text
+
+
 var _fly_tween : Tween
 var _flight_offset : Vector2 = Vector2.ZERO   # visual-only shift, applied to label+cube in _process
 

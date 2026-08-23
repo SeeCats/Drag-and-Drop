@@ -18,6 +18,8 @@ var next_floor_rise : int = 0
 var rooms_advanced : int = 0
 var player_hp : int = 20
 var current_room : RoomResource
+## this run's rolled boss (the mark) — one identity per contract, revealed at threshold
+var boss_room : RoomResource
 ## mods granted during the run ({effect, tier}); each combat re-grants them into its EffectHost
 var granted_list : Array = []
 ## true when a cleared fight's boon offer is owed on the next frontier
@@ -33,6 +35,7 @@ func start_run(floor_resource: FloorResource) -> void:
 	rooms_advanced = 0
 	player_hp = player_data.max_hp
 	current_room = null
+	boss_room = floor_data.boss_pool.pick_random() if not floor_data.boss_pool.is_empty() else null
 	granted_list = []
 	_roll_leak()
 	_roll_floor_rise()
@@ -43,8 +46,8 @@ func start_run(floor_resource: FloorResource) -> void:
 ## The three frontier offers; the boss card forces in at threshold.
 func draw_frontier() -> Array[RoomResource]:
 	var out : Array[RoomResource] = []
-	if boss_found() and floor_data.boss_room:
-		out.append(floor_data.boss_room)
+	if boss_found() and boss_room:
+		out.append(boss_room)
 	while out.size() < 3:
 		var room : RoomResource = floor_data.room_pool.pick_random()
 		if room.type in [RoomResource.Type.MONSTER, RoomResource.Type.ELITE] and not floor_data.family_glyph_list.is_empty():

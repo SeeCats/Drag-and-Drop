@@ -88,6 +88,12 @@ func set_unknown() -> void:
 	if dice:
 		dice.fake_roll()
 
+
+## Shows a token-decorated face ("4+", "3→6") over the raw value.
+func set_value_text(t: String) -> void:
+	if dice:
+		dice.show_face_text(t)
+
 ## Re-tints the die to an element.
 func set_element(e: Rollables.Element) -> void:
 	element = e

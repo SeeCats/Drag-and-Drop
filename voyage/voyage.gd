@@ -58,9 +58,33 @@ func _check_cold_trail() -> bool:
 	return true
 
 
+## the Tab-toggled run-boons overlay (debug; menu-button surface later)
+var _mod_panel : ModReadoutPanel
+
+
+## Tab toggles the run-boons readout.
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
+		if _mod_panel == null:
+			_mod_panel = ModReadoutPanel.new()
+			add_child(_mod_panel)
+			_mod_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 40)
+		_mod_panel.toggle(_boon_readout())
+
+
+## One line per run-granted boon: id, drawn tier, tier-filled description (base kit not listed).
+func _boon_readout() -> String:
+	var lines : Array[String] = ["[b]run boons[/b] (base kit not listed)"]
+	if RunState.granted_list.is_empty():
+		lines.append("none yet")
+	for grant in RunState.granted_list:
+		lines.append("%s  t%d — %s" % [grant.effect.id, grant.tier, grant.effect.describe(grant.tier)])
+	return "\n".join(lines)
+
+
 ## Paints the pool, leak preview, cards, selection state, and the HP knob.
 func _render() -> void:
-	_pool_label.text = "[center]trail warmth: %d / %d  ·  -%d next  ·  minimum %d → %d[/center]" % [RunState.pool, RunState.floor_data.threshold, RunState.next_leak, RunState.pursuit_floor(), RunState.pursuit_floor() + RunState.next_floor_rise]
+	_pool_label.text = "[center]trail warmth: %d / %d  ·  minimum %d → %d[/center]" % [RunState.pool, RunState.floor_data.threshold, RunState.pursuit_floor(), RunState.pursuit_floor() + RunState.next_floor_rise]
 	_leak_label.text = ""
 	for i in _card_list.size():
 		if _boon_mode:
@@ -74,7 +98,7 @@ func _render() -> void:
 			var glyph_texture : Texture2D = room.boon_glyph.texture if room.boon_glyph else null
 			_set_card(_card_list[i], _card_text(room), monster_texture, glyph_texture)
 		_card_list[i].modulate = Color(1, 1, 1, 1.0 if _selected == -1 or _selected == i else 0.45)
-	_pass_card.text = "SKIP\ntake nothing" if _boon_mode else "PASS\nlet these leads go\nredraw the trail"
+	_pass_card.text = "SKIP\ntake nothing" if _boon_mode else "PASS\nlet these leads go\nredraw the trail\n%+d info" % -RunState.next_leak
 	_pass_card.modulate = Color(1, 1, 1, 1.0 if _selected == -1 or _selected == PASS else 0.45)
 	_confirm_button.disabled = _selected == -1
 	var max_hp : int = RunState.player_data.max_hp
@@ -99,7 +123,10 @@ func _card_text(room: RoomResource) -> String:
 		lines.append(threat)
 	if room.type == RoomResource.Type.CAMPFIRE:
 		lines.append("heal +%d hp" % int(RunState.player_data.max_hp * CAMPFIRE_HEAL))
-	lines.append("+%d info" % room.info_payout)
+	# the leak is folded into every option's number (net framing); it is never shown raw.
+	# The boss card shows no info line at all — the hunt ends there, the economy doesn't matter.
+	if room.type != RoomResource.Type.BOSS:
+		lines.append("%+d info" % (room.info_payout - RunState.next_leak))
 	return "\n".join(lines)
 
 
