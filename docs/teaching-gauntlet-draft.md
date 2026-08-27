@@ -114,8 +114,10 @@ Commit raw per rule 5 to `docs/sim-results/`. I'll price the results into final 
 - **Gear** — none of this assumes equipment; the gauntlet's job is to prove the *un-geared* dial is a
   live decision (§12.1 #1). If it isn't even with this curriculum, that's the §5.1 widen-the-loop
   signal, not a content bug.
-- **Lookahead presentation** — the Slime spike lesson leans on the §6.1 one-step lookahead reading as
-  *"incoming: you'll want to race/defend,"* not raw numbers (see the ui-spec flag, 2026-06-12). The
-  exam only fully works once that hint is recognition-first.
+- **~~Lookahead presentation~~ AMENDED 2026-08-25** — the §6.1 one-step lookahead is retired (GDD
+  §6.1 amendment): the Slime spike exam now reads through the disclosure floor instead — the spike
+  is on screen as the committed roll *before* the player commits their answer, so it announces
+  itself the turn it fires (never a blind mug), and the enrage's position in the rotation is
+  learnable (death-then-learn is roguelite-legal; ⚑ hover-rotation card serves deep planners).
 - **Wrong-end punishment must stay legible** (§6.2 guardrail 3): "its guard is 0, just race it" should
   be a read the player *makes from visible info*, never a hidden trap.

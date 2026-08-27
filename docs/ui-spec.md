@@ -1,3 +1,145 @@
+# Combat UI Specification v2 — PC-first "Void Ledger"
+
+> **Provenance:** owner-authored spec, landed in-repo 2026-08-25 by Design Claude at owner direction
+> ("odd — seems like it never got added properly"). Text below is the owner's, verbatim.
+> **Supersedes** the portrait S0–S3 band spec (v1, archived in full at the bottom of this file —
+> superseded per the 2026-08-25 platform pivot, GDD §1 note: Steam-first, landscape-first).
+> **Source-of-truth mock `Combat UI.dc.html` is NOT in the repo** — ⚑ commit it beside this file.
+> Palette note: this spec's values are authoritative and supersede the uncommitted terminal-green
+> first-pass hexes from the 08-22 color discussion; the System-voice concepts (green = the System's
+> exclusive channel, monospace utterance, never-degrades composure) remain design-lane doctrine and
+> are compatible with §4's scouter-green family.
+
+Supersedes the portrait S0–S3 band spec. Source of truth mock: `Combat UI.dc.html` (1920×1080).
+Placeholder art: Maggie/Cindy/Emma SVGs (crew), three wireframe cubes (monster).
+
+## 1. Core object grammar
+
+One law, both sides. Every combatant is:
+
+> **dark silhouette + element halo**, standing on a **station circle**, under a **shared HP bar**.
+
+- **The character IS the die.** Element = halo color. Current roll = bare white numeral at chest height (38px, dark glow for legibility, no roundel).
+- **The station is furniture.** It owns the role word, the contribution math, and slot-tokens. It never moves.
+- **Travels vs stays (§5.1 carryover):** die-tokens (e.g. `+1`) ride the character; slot-tokens (e.g. `M`) stay at the station.
+- Formation = who stands on which station. Formation change = characters visibly trading stations (per-station poses sell it; art TODO).
+
+## 2. Screen layout (1920×1080)
+
+Mirror symmetry around x=960. Crew side centered ~x470, monster side ~x1450.
+
+| element | crew | monster |
+|---|---|---|
+| HP text | x370–570, y290 | x1350–1550, y290 |
+| HP bar | x270–670, y310, 8px | x1250–1650, y310, 8px |
+| silhouettes | x191/421/652, top 392, h320 | cubes at y450–540 band |
+| roll numerals | chest height, y496 | (on stations, in captions) |
+| station circles | cx 240/470/700, cy 712, rx78 ry17 | cx 1260/1450/1640, cy 728, rx66 ry14 |
+| role caption | y772 (15px, letterspace 2.6) | y772 |
+| value caption | y796 (21px) | y796 |
+
+Status strip top-left (x48, y38): `☰` glyph + `PLANNING · FIGHT 1/3` — 13px, letterspaced, #5d6874. No box.
+
+## 3. Axis ledger (center column, x=960)
+
+Single centered column, one rhythm (12px number→caption, 6px caption→sub):
+
+```
+14              ← DEAL number, 46px/700 white
+DEAL · EXACT    ← 15px #8d97a3, letterspace 2px
+SHORT BY 10     ← 13px #6f7c88
+──────────      ← divider 220×1px rgba(93,104,116,.3), 13px margins
+[ COMMIT ]      ← button, green
+[ CANCEL ]      ← button, muted red, smaller
+──────────
+6               ← TAKE number, same grammar as DEAL
+TAKE · EXACT
+HP 20 → 14
+```
+
+Buttons: 1px hairline border, 4px radius, faint dark fill; brighten on hover. No keybind labels on screen (SPACE=commit, ESC=cancel go in hints). Column starts y376.
+
+## 4. Color
+
+| use | value |
+|---|---|
+| BASE element | #ff00ff (magenta) |
+| MULT element | #b0ff00 (lime) |
+| ANTI element | #00ffff (cyan) |
+| monster | #3fae6a (scouter green) |
+| HP bars (both sides) | fill #3fae6a on rgba(63,174,106,.14); projected loss #1d4a2f (same hue darker — never a third hue) |
+| shield/shell | #bfeee8 family; proc core pure white |
+| captions bright | #dfdfdf / element pastels (f8ebff / edf9d9 / d3f9ff) |
+| captions dim | #8d97a3 / #6f7c88 / #5d6874 |
+| commit green | #4e9b6f border, #8fd9ad hover |
+| cancel red | #963b56 border, #cf8a8a hover (only red on screen) |
+
+Halo: `drop-shadow(0 0 6px C) drop-shadow(0 0 26px C)` at ~0.75–0.8 alpha ("soft"; "neon" variant adds a third tighter shadow).
+
+Rule: saturated hue = identity (characters). White = energy (shield, verdict numbers). Never spend white on identity or hue on energy.
+
+## 5. Shared HP + containment
+
+- One HP bar per side, identical size/color both sides.
+- Justification object: the **shield bubble** (crew) — invisible until hit. Monster equivalent: faint constellation hairlines linking his three bodies (rgba(63,174,106,.3)).
+- The bubble is a sphere ~r430 centered on the crew (c. 470,530 after lift). Never drawn at rest.
+
+## 6. Shield proc (hit-taken moment)
+
+All layers hit the SAME frame (~17ms attack), recover on one shared envelope (~0.8s). No cascade. Loop mock: 3.5s cycle, impact at 55.5%.
+
+Layers, top to bottom:
+1. **Noise burst** — fullscreen grain (bake: 512px random, ~55% coverage), overlay blend, opacity 1 → 0 in ~150ms.
+2. **Inversion blink** — fullscreen white, `difference` blend, ON for ~25ms (1–2 frames). Godot: fullscreen invert shader.
+3. **Scene dim** — black overlay 0 → .24 → 0 over the envelope. Covers characters too.
+4. **Crew desaturation** — saturate(1) → 0.2 → 1, same envelope.
+5. **Impact flash** — 150px radial, pure white core → teal edge → transparent; scale 1.2 → 1, gone by 60% of envelope.
+6. **Hex mesh** — sphere-wrapped honeycomb (`assets/shield-mesh.png` bake: orthographic mapping onto r430 sphere, hexes ~48px, visible only within ~0.62 rad of impact point), brightness 2.8 → 1, opacity → 0 with envelope.
+
+Impact point is supplied by the attack animation; the mesh bake takes it as a parameter.
+
+Audio: rumble at impact (mock: noise through lowpass 400→60Hz, 1.4s, exp decay). Placeholder — replace.
+
+Planned (not in mock): hit-stop 60–100ms, screen shake 2–4px, HP ghost-drain (white lingering segment), knockback lean.
+
+## 7. Tooltips — two hover targets, fixed inspector
+
+Cards render in a FIXED stack top-left (x60; character card y60, station card y224), 260px wide, never at the cursor.
+
+- **Hover character** → her card: current roll (26px) + `of 1–12` range, divider, passive list, die-tokens. Border = her element at .35 alpha. No name.
+- **Hover station (circle or caption)** → slot card: role word + plain meaning (`BASE — damage per hit`), the math (`die −2 → 7/hit`), slot-tokens. Border = slot color.
+
+Card: rgba(6,9,12,.92) fill, 1px element border, 4px radius, 13px body.
+
+## 8. Mods drawer
+
+- Closed: 28×100px tab on left edge, mid-height, vertical `MODS` label.
+- Open: 380px left panel, rgba(5,8,11,.96), teal hairline right edge.
+- Contents: **beehive** of pointy-top hexes 96×110, row step 82px (~0.75h), odd rows offset ~half-width, ~3px uniform gap between cells. Filled cells: element-tinted rim + dark interior + glyph. Empty sockets: faint gray rim.
+- Drawer overlays the tooltip inspector corner — the two are mutually exclusive states.
+
+## 9. Interaction affordances (designed, not mocked)
+
+- Hover a station: circle brightens, cursor grab; swap targets shimmer.
+- Drag girl → station: staged swap; captions show ranged values (`7~12/hit`) while staged.
+- COMMIT resolves; CANCEL/ESC reverts.
+
+## 10. Open items
+
+- Real monster art (cubes are placeholder; must follow silhouette+halo law).
+- Per-station character poses.
+- Combat log line ("last turn: …") — deferred.
+- Impact feedback stack §6 planned list.
+- Sound design (mock rumble is scaffolding, as is the SOUND toggle in the status strip — do not ship).
+- **Lookahead omission is deliberate (owner ruling 2026-08-25):** v1's T4 "incoming:" demand hint is retired, not forgotten (GDD §6.1 amendment). The disclosure floor is the monster's committed current roll visible before commit. ⚑ Lean: monster's full rotation on its §7 hover card. Authored boss telegraphs are board content (wind-up tokens), never a chrome strip.
+
+---
+---
+
+# ARCHIVED — Combat UI Specification v1 (portrait S0–S3 bands; superseded 2026-08-25)
+
+*Kept verbatim for the trail. The portrait grammar becomes the future mobile port's starting point (GDD §1 platform note).*
+
 # Combat UI Specification
 
 Owner/maintainer: **Code Claude, user-directed** (Fable/dedicated-UI model suspended 2026-06-12; UI work runs in the Code session for now). Code builds against this *and* keeps it current.
