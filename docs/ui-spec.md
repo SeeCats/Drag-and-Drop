@@ -4,7 +4,10 @@
 > ("odd — seems like it never got added properly"). Text below is the owner's, verbatim.
 > **Supersedes** the portrait S0–S3 band spec (v1, archived in full at the bottom of this file —
 > superseded per the 2026-08-25 platform pivot, GDD §1 note: Steam-first, landscape-first).
-> **Source-of-truth mock `Combat UI.dc.html` is NOT in the repo** — ⚑ commit it beside this file.
+> **Source-of-truth mock committed 2026-08-30: `docs/combat-ui-mock/Combat UI.dc.html`** (+ support.js,
+> crew SVGs, noise/shield-mesh bakes). Known spec↔mock divergences, spec wins: halo formula (spec 6px+26px;
+> mock soft=2px+9px, neon=2+8+28px — treat the mock's as the tuned values, spec's as the intent) and the
+> 2a caption's "Cancel/Commit still hidden" (stale prose — the mock's axis column renders both, as §3 specs).
 > Palette note: this spec's values are authoritative and supersede the uncommitted terminal-green
 > first-pass hexes from the 08-22 color discussion; the System-voice concepts (green = the System's
 > exclusive channel, monospace utterance, never-degrades composure) remain design-lane doctrine and

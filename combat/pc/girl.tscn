@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://bnadoppxskifv"]
+
+[ext_resource type="Script" uid="uid://bnlrf74pk4ipd" path="res://combat/pc/girl.gd" id="1_girl"]
+[ext_resource type="PackedScene" uid="uid://8gcyr6nqc8dp" path="res://combat/pc/Practicewing/practice_wing.tscn" id="2_wing_scene"]
+
+[sub_resource type="LabelSettings" id="ls_roll"]
+font_size = 76
+shadow_size = 14
+shadow_color = Color(0, 0, 0, 0.95)
+
+[node name="Girl" type="Control" unique_id=1657329973]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 390.0
+offset_bottom = 642.0
+script = ExtResource("1_girl")
+
+[node name="Wing" parent="." unique_id=1677350221 instance=ExtResource("2_wing_scene")]
+modulate = Color(1, 0, 1, 1)
+position = Vector2(295, 380)
+rotation = 0.5235988
+scale = Vector2(0.9934965, 1)
+
+[node name="BodyTex" type="TextureRect" parent="." unique_id=1617500496]
+layout_mode = 0
+offset_right = 390.0
+offset_bottom = 642.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Roll" type="Label" parent="." unique_id=1743592177]
+layout_mode = 0
+offset_left = 175.0
+offset_top = 273.0
+offset_right = 325.0
+offset_bottom = 417.0
+label_settings = SubResource("ls_roll")
+horizontal_alignment = 1
+vertical_alignment = 1

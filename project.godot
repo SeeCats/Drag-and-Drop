@@ -30,11 +30,10 @@ RunState="*res://Globals/run_state.gd"
 
 [display]
 
-window/size/viewport_width=540
-window/size/viewport_height=1140
+window/size/viewport_width=1920
+window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=1
 
 [importer_defaults]
 

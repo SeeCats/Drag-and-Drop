@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://8gcyr6nqc8dp"]
+
+[ext_resource type="Script" uid="uid://rgu3q48ewij8" path="res://combat/pc/wing_rig.gd" id="1_rig"]
+[ext_resource type="Texture2D" uid="uid://cdiq60sl6p5l8" path="res://combat/pc/Practicewing/wing.svg" id="2_wing"]
+
+[node name="Wing" type="Node2D" unique_id=195467100]
+script = ExtResource("1_rig")
+
+[node name="WingTex" type="TextureRect" parent="." unique_id=195467101]
+offset_left = -258.0
+offset_top = -215.0
+offset_right = 6.0
+offset_bottom = 293.0
+texture = ExtResource("2_wing")
+expand_mode = 1
+stretch_mode = 5

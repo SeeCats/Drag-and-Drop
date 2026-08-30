@@ -1,0 +1,503 @@
+[gd_scene format=3 uid="uid://cwu7xxlvo50vn"]
+
+[ext_resource type="Script" uid="uid://d05iwlvscb2j0" path="res://combat/pc/station_circle.gd" id="1_station"]
+[ext_resource type="Texture2D" uid="uid://d0l7xlajhnxkv" path="res://assets/girls/maggie.svg" id="2_maggie"]
+[ext_resource type="Texture2D" uid="uid://bvy14xji1hjgy" path="res://assets/girls/cindy.svg" id="3_cindy"]
+[ext_resource type="Texture2D" uid="uid://ciq4uaxbsn4j3" path="res://assets/girls/emma.svg" id="4_emma"]
+[ext_resource type="PackedScene" uid="uid://bnadoppxskifv" path="res://combat/pc/girl.tscn" id="5_girl"]
+
+[sub_resource type="LabelSettings" id="ls_status"]
+font_size = 13
+font_color = Color(0.364706, 0.407843, 0.454902, 1)
+
+[sub_resource type="LabelSettings" id="ls_hp"]
+font_size = 20
+font_color = Color(0.560784, 0.85098, 0.678431, 1)
+
+[sub_resource type="StyleBoxFlat" id="hp_track"]
+bg_color = Color(0.247059, 0.682353, 0.415686, 0.14)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="hp_fill"]
+bg_color = Color(0.247059, 0.682353, 0.415686, 1)
+corner_radius_top_left = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="hp_loss"]
+bg_color = Color(0.113725, 0.290196, 0.184314, 1)
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="LabelSettings" id="ls_role_base"]
+font_size = 15
+font_color = Color(0.972549, 0.921569, 1, 1)
+
+[sub_resource type="LabelSettings" id="ls_value"]
+font_size = 21
+font_color = Color(0.87451, 0.87451, 0.87451, 1)
+
+[sub_resource type="LabelSettings" id="ls_role_mult"]
+font_size = 15
+font_color = Color(0.929412, 0.976471, 0.85098, 1)
+
+[sub_resource type="LabelSettings" id="ls_role_anti"]
+font_size = 15
+font_color = Color(0.827451, 0.976471, 1, 1)
+
+[sub_resource type="LabelSettings" id="ls_axis_number"]
+font_size = 46
+
+[sub_resource type="LabelSettings" id="ls_axis_caption"]
+font_size = 15
+font_color = Color(0.552941, 0.592157, 0.639216, 1)
+
+[sub_resource type="LabelSettings" id="ls_axis_sub"]
+font_size = 13
+font_color = Color(0.435294, 0.486275, 0.533333, 1)
+
+[sub_resource type="StyleBoxEmpty" id="divider_box"]
+
+[sub_resource type="StyleBoxFlat" id="commit_normal"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.031373, 0.086275, 0.054902, 0.5)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.305882, 0.607843, 0.435294, 0.45)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="commit_hover"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.031373, 0.086275, 0.054902, 0.8)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.560784, 0.85098, 0.678431, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="cancel_normal"]
+content_margin_left = 16.0
+content_margin_top = 7.0
+content_margin_right = 16.0
+content_margin_bottom = 7.0
+bg_color = Color(0, 0, 0, 0.35)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.588235, 0.231373, 0.337255, 0.35)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="cancel_hover"]
+content_margin_left = 16.0
+content_margin_top = 7.0
+content_margin_right = 16.0
+content_margin_bottom = 7.0
+bg_color = Color(0, 0, 0, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.811765, 0.541176, 0.541176, 0.7)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="CombatPC" type="Control" unique_id=68605838]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StatusLabel" type="Label" parent="." unique_id=1342942577]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 30.0
+offset_right = 448.0
+offset_bottom = 52.0
+text = "PLANNING · FIGHT 1/3"
+label_settings = SubResource("ls_status")
+
+[node name="CrewHpText" type="Label" parent="." unique_id=233133964]
+layout_mode = 0
+offset_left = 370.0
+offset_top = 264.0
+offset_right = 570.0
+offset_bottom = 292.0
+text = "hp 20/20"
+label_settings = SubResource("ls_hp")
+horizontal_alignment = 1
+
+[node name="CrewHpBar" type="Panel" parent="." unique_id=1329228905]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 310.0
+offset_right = 670.0
+offset_bottom = 318.0
+theme_override_styles/panel = SubResource("hp_track")
+
+[node name="Fill" type="Panel" parent="CrewHpBar" unique_id=2036337034]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 360.0
+offset_bottom = 8.0
+theme_override_styles/panel = SubResource("hp_fill")
+
+[node name="Loss" type="Panel" parent="CrewHpBar" unique_id=499994725]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 360.0
+offset_right = 400.0
+offset_bottom = 8.0
+theme_override_styles/panel = SubResource("hp_loss")
+
+[node name="MonsterHpText" type="Label" parent="." unique_id=354650115]
+layout_mode = 0
+offset_left = 1350.0
+offset_top = 264.0
+offset_right = 1550.0
+offset_bottom = 292.0
+text = "hp 24/24"
+label_settings = SubResource("ls_hp")
+horizontal_alignment = 1
+
+[node name="MonsterHpBar" type="Panel" parent="." unique_id=1055089234]
+layout_mode = 0
+offset_left = 1250.0
+offset_top = 310.0
+offset_right = 1650.0
+offset_bottom = 318.0
+theme_override_styles/panel = SubResource("hp_track")
+
+[node name="MonFill" type="Panel" parent="MonsterHpBar" unique_id=355545696]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 400.0
+offset_bottom = 8.0
+theme_override_styles/panel = SubResource("hp_fill")
+
+[node name="MonLoss" type="Panel" parent="MonsterHpBar" unique_id=1149793735]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 400.0
+offset_right = 400.0
+offset_bottom = 8.0
+theme_override_styles/panel = SubResource("hp_loss")
+
+[node name="Girl0" parent="." unique_id=1914201262 instance=ExtResource("5_girl")]
+layout_mode = 0
+offset_left = 125.0
+offset_top = 392.0
+offset_right = 515.0
+offset_bottom = 1034.0
+scale = Vector2(0.4984, 0.4984)
+body_texture = ExtResource("2_maggie")
+roll = "9"
+
+[node name="Girl1" parent="." unique_id=2138909369 instance=ExtResource("5_girl")]
+layout_mode = 0
+offset_left = 355.0
+offset_top = 392.0
+offset_right = 745.0
+offset_bottom = 1034.0
+scale = Vector2(0.4984, 0.4984)
+body_texture = ExtResource("3_cindy")
+wing_color = Color(0, 1, 1, 1)
+roll = "2"
+
+[node name="Girl2" parent="." unique_id=384427242 instance=ExtResource("5_girl")]
+layout_mode = 0
+offset_left = 585.0
+offset_top = 392.0
+offset_right = 975.0
+offset_bottom = 1034.0
+scale = Vector2(0.4984, 0.4984)
+body_texture = ExtResource("4_emma")
+wing_color = Color(0.690196, 1, 0, 1)
+roll = "4"
+
+[node name="MonsterArt" type="TextureRect" parent="." unique_id=1656655734]
+layout_mode = 0
+offset_left = 1340.0
+offset_top = 420.0
+offset_right = 1560.0
+offset_bottom = 640.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stations" type="Node2D" parent="." unique_id=971625111]
+
+[node name="CrewStation0" type="Node2D" parent="Stations" unique_id=464064487]
+position = Vector2(240, 712)
+script = ExtResource("1_station")
+
+[node name="CrewStation1" type="Node2D" parent="Stations" unique_id=1767942704]
+position = Vector2(470, 712)
+script = ExtResource("1_station")
+color = Color(0.690196, 1, 0, 0.6)
+
+[node name="CrewStation2" type="Node2D" parent="Stations" unique_id=522203674]
+position = Vector2(700, 712)
+script = ExtResource("1_station")
+color = Color(0, 1, 1, 0.6)
+
+[node name="MonStation0" type="Node2D" parent="Stations" unique_id=1530640490]
+position = Vector2(1260, 728)
+script = ExtResource("1_station")
+radii = Vector2(66, 14)
+color = Color(0, 1, 1, 0.5)
+
+[node name="MonStation1" type="Node2D" parent="Stations" unique_id=34189455]
+position = Vector2(1450, 728)
+script = ExtResource("1_station")
+radii = Vector2(66, 14)
+color = Color(0.690196, 1, 0, 0.5)
+
+[node name="MonStation2" type="Node2D" parent="Stations" unique_id=1175950581]
+position = Vector2(1640, 728)
+script = ExtResource("1_station")
+radii = Vector2(66, 14)
+color = Color(1, 0, 1, 0.5)
+
+[node name="CrewRole0" type="Label" parent="." unique_id=1051544380]
+layout_mode = 0
+offset_left = 165.0
+offset_top = 772.0
+offset_right = 315.0
+offset_bottom = 792.0
+text = "BASE"
+label_settings = SubResource("ls_role_base")
+horizontal_alignment = 1
+
+[node name="CrewValue0" type="Label" parent="." unique_id=1380204941]
+layout_mode = 0
+offset_left = 165.0
+offset_top = 796.0
+offset_right = 315.0
+offset_bottom = 824.0
+text = "7/hit"
+label_settings = SubResource("ls_value")
+horizontal_alignment = 1
+
+[node name="CrewRole1" type="Label" parent="." unique_id=1445090200]
+layout_mode = 0
+offset_left = 395.0
+offset_top = 772.0
+offset_right = 545.0
+offset_bottom = 792.0
+text = "MULT"
+label_settings = SubResource("ls_role_mult")
+horizontal_alignment = 1
+
+[node name="CrewValue1" type="Label" parent="." unique_id=856997036]
+layout_mode = 0
+offset_left = 395.0
+offset_top = 796.0
+offset_right = 545.0
+offset_bottom = 824.0
+text = "×2 hits"
+label_settings = SubResource("ls_value")
+horizontal_alignment = 1
+
+[node name="CrewRole2" type="Label" parent="." unique_id=1409164455]
+layout_mode = 0
+offset_left = 625.0
+offset_top = 772.0
+offset_right = 775.0
+offset_bottom = 792.0
+text = "ANTI"
+label_settings = SubResource("ls_role_anti")
+horizontal_alignment = 1
+
+[node name="CrewValue2" type="Label" parent="." unique_id=2111458053]
+layout_mode = 0
+offset_left = 625.0
+offset_top = 796.0
+offset_right = 775.0
+offset_bottom = 824.0
+text = "strip −4"
+label_settings = SubResource("ls_value")
+horizontal_alignment = 1
+
+[node name="MonRole0" type="Label" parent="." unique_id=1339041094]
+layout_mode = 0
+offset_left = 1185.0
+offset_top = 772.0
+offset_right = 1335.0
+offset_bottom = 792.0
+text = "ARMOR"
+label_settings = SubResource("ls_role_anti")
+horizontal_alignment = 1
+
+[node name="MonValue0" type="Label" parent="." unique_id=907925398]
+layout_mode = 0
+offset_left = 1185.0
+offset_top = 796.0
+offset_right = 1335.0
+offset_bottom = 824.0
+text = "2"
+label_settings = SubResource("ls_value")
+horizontal_alignment = 1
+
+[node name="MonRole1" type="Label" parent="." unique_id=1577342274]
+layout_mode = 0
+offset_left = 1375.0
+offset_top = 772.0
+offset_right = 1525.0
+offset_bottom = 792.0
+text = "MULT"
+label_settings = SubResource("ls_role_mult")
+horizontal_alignment = 1
+
+[node name="MonValue1" type="Label" parent="." unique_id=1058574604]
+layout_mode = 0
+offset_left = 1375.0
+offset_top = 796.0
+offset_right = 1525.0
+offset_bottom = 824.0
+text = "×3"
+label_settings = SubResource("ls_value")
+horizontal_alignment = 1
+
+[node name="MonRole2" type="Label" parent="." unique_id=283473624]
+layout_mode = 0
+offset_left = 1565.0
+offset_top = 772.0
+offset_right = 1715.0
+offset_bottom = 792.0
+text = "BASE"
+label_settings = SubResource("ls_role_base")
+horizontal_alignment = 1
+
+[node name="MonValue2" type="Label" parent="." unique_id=1138078365]
+layout_mode = 0
+offset_left = 1565.0
+offset_top = 796.0
+offset_right = 1715.0
+offset_bottom = 824.0
+text = "1"
+label_settings = SubResource("ls_value")
+horizontal_alignment = 1
+
+[node name="AxisLedger" type="VBoxContainer" parent="." unique_id=474456642]
+layout_mode = 0
+offset_left = 835.0
+offset_top = 376.0
+offset_right = 1085.0
+offset_bottom = 900.0
+theme_override_constants/separation = 12
+
+[node name="DealNumber" type="Label" parent="AxisLedger" unique_id=864231981]
+layout_mode = 2
+text = "14"
+label_settings = SubResource("ls_axis_number")
+horizontal_alignment = 1
+
+[node name="DealCaption" type="Label" parent="AxisLedger" unique_id=810556253]
+layout_mode = 2
+text = "DEAL · EXACT"
+label_settings = SubResource("ls_axis_caption")
+horizontal_alignment = 1
+
+[node name="DealSub" type="Label" parent="AxisLedger" unique_id=110517781]
+layout_mode = 2
+text = "SHORT BY 10"
+label_settings = SubResource("ls_axis_sub")
+horizontal_alignment = 1
+
+[node name="Divider1" type="Panel" parent="AxisLedger" unique_id=1766567918]
+modulate = Color(0.364706, 0.407843, 0.454902, 0.3)
+custom_minimum_size = Vector2(220, 1)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("divider_box")
+
+[node name="ColorRect" type="ColorRect" parent="AxisLedger/Divider1" unique_id=931665658]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.364706, 0.407843, 0.454902, 1)
+
+[node name="CommitButton" type="Button" parent="AxisLedger" unique_id=1527556737]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.305882, 0.607843, 0.435294, 1)
+theme_override_colors/font_hover_color = Color(0.560784, 0.85098, 0.678431, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("commit_normal")
+theme_override_styles/pressed = SubResource("commit_hover")
+theme_override_styles/hover = SubResource("commit_hover")
+text = "COMMIT"
+flat = true
+
+[node name="CancelButton" type="Button" parent="AxisLedger" unique_id=1891279906]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.415686, 0.270588, 0.313726, 1)
+theme_override_colors/font_hover_color = Color(0.811765, 0.541176, 0.541176, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("cancel_normal")
+theme_override_styles/pressed = SubResource("cancel_hover")
+theme_override_styles/hover = SubResource("cancel_hover")
+text = "CANCEL"
+flat = true
+
+[node name="Divider2" type="Panel" parent="AxisLedger" unique_id=1472629068]
+modulate = Color(0.364706, 0.407843, 0.454902, 0.3)
+custom_minimum_size = Vector2(220, 1)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("divider_box")
+
+[node name="ColorRect" type="ColorRect" parent="AxisLedger/Divider2" unique_id=1810920381]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.364706, 0.407843, 0.454902, 1)
+
+[node name="TakeNumber" type="Label" parent="AxisLedger" unique_id=176674691]
+layout_mode = 2
+text = "6"
+label_settings = SubResource("ls_axis_number")
+horizontal_alignment = 1
+
+[node name="TakeCaption" type="Label" parent="AxisLedger" unique_id=1961828147]
+layout_mode = 2
+text = "TAKE · EXACT"
+label_settings = SubResource("ls_axis_caption")
+horizontal_alignment = 1
+
+[node name="TakeSub" type="Label" parent="AxisLedger" unique_id=111350453]
+layout_mode = 2
+text = "HP 20 → 14"
+label_settings = SubResource("ls_axis_sub")
+horizontal_alignment = 1
