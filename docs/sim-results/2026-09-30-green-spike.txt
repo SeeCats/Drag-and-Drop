@@ -1,0 +1,20 @@
+== OLD GREEN d6 [1..6]
+  routed gauntlet clears:
+  vanilla RT: clear   4.1% | avg fights cleared 1.99 | avg final HP (clears) 3.4
+  mark t4 RT: clear  28.6% | avg fights cleared 2.28 | avg final HP (clears) 5.3
+lcklow t4 RT: clear  21.8% | avg fights cleared 2.22 | avg final HP (clears) 4.1
+  maxslt t4*: clear  55.0% | avg fights cleared 2.55 | avg final HP (clears) 5.0
+  isolated matchups (vanilla):
+     Alligator: turns  2.81 | hp lost  4.54 | deaths  0.0% | 1-turn  5.3%
+         Ghost: turns  2.46 | hp lost  7.00 | deaths  0.4% | 1-turn 16.3%
+         Slime: turns  6.39 | hp lost 18.21 | deaths 62.7% | 1-turn  0.0%
+== NEW GREEN spike [1,2,3,8]
+  routed gauntlet clears:
+  vanilla RT: clear  11.2% | avg fights cleared 2.00 | avg final HP (clears) 5.0
+  mark t4 RT: clear  25.4% | avg fights cleared 2.24 | avg final HP (clears) 5.7
+lcklow t4 RT: clear  63.1% | avg fights cleared 2.63 | avg final HP (clears) 7.8
+  maxslt t4*: clear  95.6% | avg fights cleared 2.96 | avg final HP (clears) 10.3
+  isolated matchups (vanilla):
+     Alligator: turns  2.91 | hp lost  4.45 | deaths  0.0% | 1-turn 20.1%
+         Ghost: turns  2.59 | hp lost  7.53 | deaths  1.2% | 1-turn 22.9%
+         Slime: turns  6.56 | hp lost 16.69 | deaths 52.1% | 1-turn  0.0%

@@ -10,5 +10,4 @@ script = ExtResource("2_lucky")
 [resource]
 script = ExtResource("1_dice")
 element = 2
-face_list = Array[int]([1, 2, 3, 4])
 roll_type = SubResource("RollTypeLucky_innate")

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cdiq60sl6p5l8"
-path="res://.godot/imported/wing.svg-e9915fa4de7e7d4a582b9817463dcac6.ctex"
+path="res://.godot/imported/wing.svg-57017b889081a53860fd4c0f56ef5c6c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://combat/pc/Practicewing/wing.svg"
-dest_files=["res://.godot/imported/wing.svg-e9915fa4de7e7d4a582b9817463dcac6.ctex"]
+source_file="res://combat/pc_legacy/Practicewing/wing.svg"
+dest_files=["res://.godot/imported/wing.svg-57017b889081a53860fd4c0f56ef5c6c.ctex"]
 
 [params]
 

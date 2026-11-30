@@ -265,3 +265,42 @@ Dimension vocabulary (closed list + per-family assignments) · loadout slot coun
 (lean 3) · curated duo list · rare-line visual grammar (rarity border, ui-spec) · boss band caps
 (hard, exact values) · parts/forge scoping (destination; not demo) · Cindy reroll node ·
 downstream-pool preview treatment (ui-spec) · pinnacle codex page (ui-spec).
+
+
+---
+
+# AMENDMENT — the heist reconciliation (owner rulings 2026-09-01→06; canon)
+
+Supersedes within this doc: §8's per-boss item banking and instance-level secure-on-bank; §11.4's
+per-boss reward density. The tier ladder (§3), wearing gates (§4), rare lines (§5), pinnacles (§6),
+engine/fuel (§7), offers-not-payouts (§2), and no-pity (§9) all stand — re-aimed as follows.
+
+1. **Three layers — permanence moves from the instance to the pool.**
+   - **THE POOL (account, permanent):** a boss kill unlocks its mod into the offer pool at the
+     earned tier. Never lost. §2's guarantee ("RNG = speed, never existence") lives here alone.
+   - **THE ITEM (run, at risk):** assembled during the run from offers drawn out of your own pool;
+     **banked on extraction, forfeit on death.** The original §1.4 bounded-loss law restored pure —
+     death takes what the voyage gave, never what you own; what you own is unlocks, not instances.
+     This refills the extract-or-push wager the 08-25 secure-on-bank had emptied: real teeth
+     (a carried item with boss mods is scary cargo), bounded pain (existence never rolled).
+   - **THE RUN = THE HEIST:** jack in knowing the target list (pool + previewed marks); the game is
+     engineering the dive where the right mods land on the right base — and getting out.
+2. **Grant split:** floor bosses grant **mods, powerful by law** — legally above the room
+   proc-curve (earned-exception regime; priced in a mark's death + a successful extraction, not
+   stat budget). **The item-granting boss alone grants the item** (the vessel the run's work
+   crystallizes into).
+3. **Info = targeting.** Pool surplus above the survival floor buys **boss rerolls** (§8.6.21
+   re-mark as the aiming mechanism). Hunting well = casing the joint = purchased pickiness at the
+   summit, spent against the rising floor. Skill converts to desire-satisfaction through an earned,
+   priced, visible mechanism — the structural opposite of the desire sensor; mechanics-is-the-myth.
+4. **Meta-tree depth node.** WHICH floor's boss grants the item is a **respeccable node on the
+   meta progression tree** (Atlas-class format tree): new accounts start at floor 1 (complete
+   ten-minute heist loops, tier ceiling phases in structurally), deeper specs = longer acquisition
+   second acts = bigger reroll budgets at the summit. **Unspec free ⚑** (a respec cost re-creates
+   the session-length ratchet). Format-support nodes (shallow-build / deep-build) are future tree
+   content. Fiction: clearance descent through privilege rings — the architect's syllabus.
+5. **Watch-items:** rebuild-tax on deep deaths (the forge channel doubles as deterministic
+   re-installation of unlocked mods at cost — "heist = fast and fun, forge = certain and priced");
+   shallow-vs-deep contract pricing so quick loops don't out-farm the real chase ⚑.
+6. **Pins ⚑:** item socket count (lean ~4); the dock stake returns as the run's declared base;
+   tier lives on mods — the item is the vessel.

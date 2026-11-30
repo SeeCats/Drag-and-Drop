@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bnadoppxskifv"]
 
-[ext_resource type="Script" uid="uid://bnlrf74pk4ipd" path="res://combat/pc/girl.gd" id="1_girl"]
-[ext_resource type="PackedScene" uid="uid://8gcyr6nqc8dp" path="res://combat/pc/Practicewing/practice_wing.tscn" id="2_wing_scene"]
+[ext_resource type="Script" uid="uid://bnlrf74pk4ipd" path="res://combat/pc_legacy/girl.gd" id="1_girl"]
+[ext_resource type="PackedScene" uid="uid://8gcyr6nqc8dp" path="res://combat/pc_legacy/Practicewing/practice_wing.tscn" id="2_wing_scene"]
 
 [sub_resource type="LabelSettings" id="ls_roll"]
 font_size = 76

@@ -7,7 +7,7 @@ class_name DiceResource
 @export var element : Rollables.Element = Rollables.Element.RED
 
 ## the faces this dice can roll
-@export var face_list : Array[int] = [1, 2, 3, 4, 5, 6]
+@export var face_list : Array[int] = [1, 2, 3, 4]   # the GDD §4 Base die; elements author their innate transform
 
 ## how this dice rolls; the default is an even random pick
 @export var roll_type : RollType = RollType.new()

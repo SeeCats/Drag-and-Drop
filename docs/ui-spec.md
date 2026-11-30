@@ -1,4 +1,90 @@
-# Combat UI Specification v2 — PC-first "Void Ledger"
+# Combat UI Specification v3 — "Solo" (PC 1920×1080), then v2 (superseded), then v1 (archived)
+
+> **Provenance:** written by Code Claude 2026-09-17 from the owner's final playable prototype,
+> committed at **`docs/combat-ui-mock-solo/Combat UI Solo.dc.html`** — the deliverable of the
+> 08-30→09-17 UI rabbit hole and the fulfillment of the 09-06 v3 direction note (absorbed here).
+> THE MOCK IS PLAYABLE: its embedded logic is the real grammar (swap-gamble, deterministic rotate,
+> anti-type by element, factors floored at 1) — acceptance reference for feel, not just pixels.
+> Divergences from the 09-06 note, final mock wins (owner-built): the dice rows are DIAGONAL
+> CASCADES, not column-aligned; the Mark's plate sits TOP-right, mirroring the hunter's top-left.
+> Art laws (stroke, spacing, palette doctrine) live in `art-direction-2026-09-06.md` — cited, not
+> restated; the working hexes below are its soft set.
+
+## 1. Core object grammar
+
+- **Dice are objects again**: hand-drawn hexagonal stroke frames (element hue, dark-open interiors)
+  floating over elliptical ground-shadow **slots**, wearing the roll as a face: operator + numeral
+  (`+4` base, `×3` mult, `−2` anti). The slot is the station — it stays; dice move between slots.
+- **The hunter is a witness, not a die**: one oversized green line-art bust (open contours, no fill),
+  screen-left, facing the Mark top-right. Confrontation axis at 1-v-1.
+- **The System speaks in equations and flash lines** (`Mark terminated` / `Link lost — jacked out`) —
+  arithmetic shown, never gauges.
+- Die-tokens float beside the die (`+1`, 26px); slot-tokens sit by the slot caption (`M` letterform).
+
+## 2. Layout (positions from the mock)
+
+| element | where |
+|---|---|
+| hunter art | left 0, bottom 0, height 820 |
+| mark art | (1517, 150), width 280 |
+| hunter plate | (40, 100) 560×130: `Hunter` 30px + HP text 26px, #74b890; bar 525×10 |
+| mark plate | (1320, 30) 560×130: `The Mark` 26px + `tier N` italic 15px; bar 446×9 |
+| HP bars | track rgba(63,174,106,.12) r5, fill #3fae6a, projected loss #1d4a2f |
+| round label | (40, 40) 13px #5d6874 `Planning · Round N` |
+| player dice | 138px at (572,821) (791,841) (1010,861) — descending cascade; die art inset 3px |
+| player slot shadows | 160×32 at die x−11, die y+140 (element hue, .8 alpha) |
+| player captions | (566,998) (785,1018) (1004,1038), w150 center |
+| mark's pattern dice | 102px at (1398,649) (1569,669) (1740,689); shadows 118×24 at x−8, y+104 |
+| mark's captions | (1374,790) (1545,810) (1716,830) |
+| rotate chevrons | `‹` (500,836), `›` (1160,916) — 40px #8d97a3 hover #e6eaef, rotated 12° |
+| cancel ✕ / commit ✓ | (700,488) 30px #cf8a8a / (1160,484) 36px #54c47f (hovers #f0b9b9 / #c9ece6) |
+| preview equations | `Deal a × b = N` (710,470), `Take a × b = N` (710,530) — w500 center 32px, tracking 2 |
+| resolution flash | (670,180) w580 center, 34px/700, tracking 4 |
+
+Numerals: player 69px (operator prefix 41px at .85 alpha), mark 51px (operator 31px) — weight 400
+white, `text-shadow 0 0 12px rgba(0,0,0,.9)`, raised ~8px off die center. Captions 14px, tracking 4.
+
+## 3. Color (working values; doctrine = art-direction-2026-09-06.md §4)
+
+| use | value |
+|---|---|
+| BASE / MULT / ANTI elements (soft set — idle) | #e480e2 / #8dbe31 / #1bc2ca |
+| element ceilings (flash states ONLY) | #ff00ff / #b0ff00 / #00ffff |
+| System / monster | bars #3fae6a, plate text #74b890 |
+| reduced preview terms | #cf6679 (a factor the enemy cut, and the result it poisons) |
+| flash win / loss | #8fd9ad / #cf8a8a |
+| stars | out of combat BLUE #9fc4ff+#c2d8ff; in combat RED #ff9fa5+#ffc9cd; glow-blur underlayer |
+| void | pure black default; tinted-black mood variants (green/blue/violet/red) exist |
+
+Halos (soft/neon drop-shadow formulas) exist, **default OFF**. **Swatch update deferred** until the
+new scene replaces the played combat scene (legacy UI still reads Swatch's pure-neon values).
+
+## 4. Type & motion
+
+- **Alegreya Sans**; numerals weight 400 — the operator carries the meaning, not boldness.
+- Idle bob: translateY 0→−6px ease-in-out; player dice 7.6–9.2s periods, mark's 5.1–6.2s, phases staggered.
+- Picked die: ring `0 0 0 3px <element>` + 30px glow. Staged swap: the lifted die spins fast (~2.2s).
+- Brush-stroke frame/line SVG symbols sit in the mock defs for future panel decoration.
+
+## 5. Interaction (canonical, from the mock's logic)
+
+- **Tap-tap swap** — first tap rings, second tap swaps; the LIFTED die rerolls (the gamble); same-die
+  tap unpicks. **Chevrons rotate** deterministically (no reroll). One staged move; ✕ reverts to the
+  round snapshot, ✓ commits. SPACE/ESC keybinds carry from v2 intent.
+- **Anti-type = the element in the ANTI slot**: magenta→Armor (cuts Mark's base), lime→Evade (cuts
+  mult), cyan→Strip (cuts Mark's anti). Factors floor at 1 (matches `compute_outcome`).
+- Kill preview: Take `0` — the kill skips the counter.
+
+## 6. Open items
+
+- Carried from v2 by the 09-06 note, not yet in the mock: hover-inspector, mods drawer, shield-proc
+  stack (single bubble = trivially justified at solo link) — owner re-rules when each comes up.
+- `monster2.svg` is placeholder mark art (carries embedded refs — STRIP before game import);
+  eyeball/box/cube svgs are spare parts.
+- The cast outside combat = open Design page (⚑, single-hunter ruling).
+- Wings + the three-girl pipeline: dormant in `combat/pc_legacy/` and `assets/girls/`.
+
+# Combat UI Specification v2 — PC-first "Void Ledger" (SUPERSEDED 2026-09-06 by the v3 note above; §4 palette superseded by art-direction-2026-09-06.md)
 
 > **Provenance:** owner-authored spec, landed in-repo 2026-08-25 by Design Claude at owner direction
 > ("odd — seems like it never got added properly"). Text below is the owner's, verbatim.

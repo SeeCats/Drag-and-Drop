@@ -1,4 +1,134 @@
+## 2026-11-30 — Easy and hard monster lists per floor
+
+- RULING (owner): deeper monsters are versions of shallower families, keep the signature, add one behavior per floor. GDD §6.
+- RULING (owner): each floor's first two fight rooms draw from an easy list, later fights from a hard list (StS model). GDD §6.
+
+## 2026-11-28 — Mod additions closed
+
+- Added today: Volatility floor / finisher (new) / Lucky Volatility / Stable Volatility, Volatility d6 rolled at creation and re-rolled each round start; Resonance pips; Resonance echo gated on penetrating; Red/Green to Resonance retired; Lucky pips; Insert 1-4-4 and Add a 5 with two mixable axes (one card per axis); Conditional pool reworked to add 6, keyed per token; innate upgrades for each die (Blue left weak on purpose); Random-pair bonus with two axes, faces picked at fight start; anti-mode generator trigger with curated tokens; damage-type mods Fire flood, Cold front, Charged base. Owner: done adding mods; freeze work is cleanup.
+
+## 2026-11-28 — Launch mod roster accepted
+
+- Owner: current token mods are the launch roster; Resonance, Lucky and Stability launch with one synergy each. Freeze work: sorting and cleanup.
+
+## 2026-11-28 — Mod freeze set
+
+- Owner, recorded 2026-11-28 00:59 KST: new modifiers allowed until 2026-11-30 00:00 KST (moved 11-28 from 11-29 00:59); no new modifiers from then through 2026-12-07.
+
+## 2026-11-27 — Two empty roles per token; Ignite convergence deleted
+
+- Owner: each token may leave two roles empty (was one). Ignite leaves utility and stack empty; Ignite convergence deleted.
+
+## 2026-11-23 — Volatility rework draft 3
+
+- Owner: Volatility pops when penetrating, rolling 1d6 × Blue's current value at the pop, before the monster attacks. Same-round place and pop is legal. Its special slot is a tick mod (reverse of spike). All earlier Volatility mods retired; start from scratch. In the dump.
+
+## 2026-11-17 — Floor rise steeper per depth (kept)
+
+- Owner confirmed the legacy 08-06 descent rule: the pursuit floor rises faster on each deeper floor. Added to GDD §7.3; schedule (owner): 1d(2n) / 1d(3n) / 1d(4n) / 1d(5n) on floors 1–4.
+
+## 2026-11-15 — Floor rise doubles past room 15
+
+- RULING (owner): the pursuit floor's rise doubles from room 16 on. Bounds floors stretched by connection-gain mods (about 28 rooms at +100% down to about 20). GDD §7.3.
+
+## 2026-11-09 — Template revised: pips and synergy replace damage
+
+- Owner: roles are now 3 stack · 3 pips · 3 utility · 3 overwrite · up to 3 synergy · 1 spike. Damage retired as a role. Ignite sorted: pips, convergence (stack), backlash (overwrite), marked ignite and over Vuln (synergy), tempo (spike). Boss-life choice parked in the dump inbox.
+- Owner: initial release targets 1 per role plus 2 or 3 synergy per token; 3 per role is the later target.
+
+## 2026-11-04 — Per-token suffix template
+
+- Owner direction: 13 suffixes per token = 3 stack effects · 3 damage (additive, different vectors) · 3 utility · 1 spike gated on penetrating · 3 overwrite-based. Overcommit dropped; spike kept as a mod, not base. In the dump's grammar pins and the catalogue header.
+
+## 2026-10-28 — HP as kill threshold
+
+- Owner: HP is a spike threshold, not an attrition bar. Written into GDD §8 with the yardstick (rest fight ≈ 1–1.5 × the 32 baseline spike). Dump grammar pins: per-token re-read under this model, and the Hades 2 scaler-count note (unruled).
+
+## 2026-10-25 — Rarity bands recorded; Resonance/Volatility families swapped
+
+- RULING (owner): Resonance is Green's token and pays Green's max; Volatility is Blue's token and pays Blue's current value. Reason: the two-placement token should pay the bigger number. GDD §5 element-theme line, dump anchors and mod blocks, catalogue token table updated. Closes the Resonance payload pin.
+- RULING (owner): Volatility counts up. +1 pip per dice reroll, pops at 6, pips shown on the token. Duration/T model retired; fuse mods translated in the dump. Open: round-start roll and Lucky trials as rerolls.
+- Proposed, not ruled: rarity band set by how a mod's gain scales (rare = grows with the token's output, common = fixed ceiling, uncommon = bounded and conditional), plus seven token-law dimensions for writing commons. In `docs/modifier_dump.md` grammar pins; catalogue header points there. `docs/log.md` added: verbatim GDD conversation 09-25 to 10-24.
+
+## 2026-10-23 — Ignite pips ruled, token suffix fill
+
+- RULING: ignite pips are +1 damage per tick on top of Red's minimum. Closes GDD pin 14's ignite item. Code flag: ignite appliers read pips as the whole damage, move to min + pips.
+- Stability reworked: pips = saves, one spent per prevented drop, no refill, dies at 0, base 1.
+- Shield is a quantity on a side, the Shield token its primary source; monsters can have shield (GDD §6 paragraph reworded).
+- Suffix fill to five pure each: Stability (pips, stable floor, guard, step, pierce), Puncture (echo, temper), Shield (pierce flagged, wall), Volatility (finisher), Anti mark (pips, focus, breach, compound, bulwark with owner regret flag), Vuln (exposure as a mod, convergence at two Vulns, t3 flagged). Hybrids: Volatility over Anti mark, Anti mark siphon (toned to hybrid), Anti mark aegis. Trigger added: empty enemy board. GDD pin 14 rewritten (player-side mark added as open).
+- `docs/modifier_catalogue.md` restamped 10-23 and delivered to owner.
+
+## 2026-10-22 — Tier cap 3, Stability token
+
+- RULING: every ladder is t1..t3 at most. Generator ladder loses its open t4 rung. Identical-mod stacking as tier-up has a ceiling: a copy for a name at t3 is refused at the offer. All 10-20 ladders re-cut (+1..+3, percent 33/66/100 and 20/35/50, Volatility accelerators −1..−3 and T 2..4, reroll interval 5→3). The early-pop + short-fuse zero-fuse collision is gone. GDD §10 pin 13 updated. Owner: "stacking identical power on a mod is a lot harder than I thought."
+- RULING: some monsters generate Shield on their own chips (GDD §6 new paragraph). First monster-placed token outside the boss ramp. Shield anchor reworked: standing wall, never spent, no duration, dice and slot forms, pips flat add. Vuln reworked: pips refill per round, never dies from spending. Puncture: several may stand, only the highest applies. Volatility host corrected to monster chip.
+- New anchor: Stability (Green, dice-hosted; on the next roll keep the current value if the new one is lower, then consumed; held value is final, pipeline does not rerun; swap rerolls count; cost is the position). Catalogue updated, tokens 10.
+- Dump notes: generators as a movement lock (owner: a feature, gives t2 targeting and overwrite-pays mods their value); build intent (mono-family builds, dice-only archetype via the payload law, array mods lean run-only, inert-suffix offers).
+- Gap list for filling: Shield, Puncture, Anti mark, Stability at zero suffixes; Lucky two in the new shape; ignite short by one or two; Red and Green need one outbound cross-family link each.
+
+## 2026-10-20 (b) — Token expiry default flipped
+
+- §5 token law: tokens do not expire by default. A token expires only when its definition names a duration. ×N shown only on duration tokens. ×∞ wording replaced. Owner ruling 10-20.
+- RULING: Volatility duration cap 9 (was 10); the round-start roll counts as a tick, so it ticks at least once a round. GDD §5 tick wording aligned.
+- New anchor: Anti mark (negative-pip mark on any enemy chip, token form of strip; Marker folds into it). GDD §5 elementless list updated.
+- Intake, all unpriced brainstorm (owner: "random brainstormed ideas", blanks to fill later): Volatility mods (6), Resonance mods (7, two detonate mid-planning), RED #10–12 (Marked ignite, Ignite backlash, Ignite over Vuln whole-life), Elementless token mods (Vuln charges, Vuln burn), Mark pair (22a, assumes a player-side mark), Token spawn triggers (swap = active die, swapped = displaced die), Token placement targets (23, t2 variant list widened).
+- New file `docs/modifier_catalogue.md`: one-line index of every modifier on record, grouped tokens / generators (triggers, targets) / suffixes by family / array / conditional / defense / run layer, with status (anchor, intake, pre-10-20, fold). The dump stays the source; the catalogue is the index.
+- Owner stated loadout = 4 gear pieces (4 prefix + 4 suffix). Not yet in the GDD; earlier record read as 3. Pin.
+- `docs/modifier_dump.md`: grammar pin "No expiry by default" with consequences (Slow Cook, Rabbit's Foot, Token Reprieve, Parting Gift) and code flag. Intake this session: Owner inbox entries (highest/lowest/random-pair bonuses, remove/copy/double/triple highest, fight-start lowest-to-random, reroll-if-not-max, ignite stacks to roll, swap grows mark, highest-roll double, block/evade growth lines, connection gained up) and new section "Token spawn triggers" with swap vs swapped defined (active die vs displaced die).
+
 # Project History
+
+## 2026-10-20 (Design/GDD Claude + owner — intake from the 10-07→10-20 phone sessions)
+
+- **RULING — prefix/suffix redefined:** prefix = token generation, suffix = token effect; a piece is one of each so every piece carries its generator; unmatched suffixes are legal and inert (loadout shows it). Host (dice/slot) moves from the mod to the token. GDD §5 rewritten; dump has the ladder (t1 random · t2 aimed fork · t3 easier trigger · t4 open, lean count) and the four candidates considered the same day and superseded (applier-pulls-placer, tree generation, gear-in-tree-nodes, appliers-as-fuel).
+- **RULING — board wipes at fight end, both sides.** Setup never reaches the next fight. Matches the build. Retires the garden archetype and canon's "indifferent to fight boundaries". Token law amended: tick source per family (Volatility ticks per reroll).
+- **New anchors in the dump:** Resonance (Blue, dice+slot pair detonates for Blue's value, consumes the pair), Shield (dice-hosted pool = dice value, 1 round), Vuln (enemy, charges, doubles a hit per charge), Puncture (enemy, +1 per hit). Ignite amended to read Red's minimum. Family payload law proposed (ignite = Red min, Volatility = Green max, Resonance = Blue current).
+- **Retarget room reward** (run-only, pick 1 of 3, add/change a held generator's t2 aim) added to §7.4 and the dump.
+- Stall doctrine note and in-fight healing bound recorded in the dump's grammar pins. Open pins 13–14 updated in §10.
+
+## 2026-10-06 (Design/GDD Claude + owner — dump intake from the 10-01→10-06 phone sessions)
+
+- **`modifier_dump.md`:** new anchor **Volatility** (Green's token, was "Doom"; fires at threshold T on reroll-ticked duration, damage = Green's max to HP, overwrite below T fires); RED #8 Conditional pool, #9 Ignite scaling; new sections **Spawner shapes** (roll proc / action proc / pulse — per-mod clocks and family meters retired), **Tier grammar** (scalar/count/binary; ladder height per name; no dud rungs; collapse rung is a pinnacle), **Grammar pins** (conditional-op grammar, token-law amendments, element-theme update); None token family moved in from legacy §8.6.19.
+- **GDD:** §5 intake line now names the five tree drafts; §10 pin 13 points at the proposed rulings in the dump. Pin 1 (identical-mod stacking) has a proposed answer there (tier = count) — not yet ruled.
+
+## 2026-09-30 (Code Claude + owner — three face-mod probes find the per-girl premium triangle; COPY re-staged LAST)
+
+- **Three mod families simmed against all three dice** (routed gauntlet clear%, baseline 11.2%; committed `2026-09-30-addface-mods.txt` / `-addface-1NN-mods.txt` / `-copy-highest-mods.txt`): **add-face t1–t6** (add 3..8) → BLUE-premium (lucky squares the new top face: t6 43.1%) and green-HOSTILE at low tiers (t1/t2 BELOW baseline — added faces dilute the spike); **taxed pair-adds [1,N,N]** → RED-premium (remove-1s deletes the tax: two clean faces free; green wrecked, 3.2% at t1); **copy-the-highest t1/t2** → GREEN-premium and explosive (spike frequency 25→40→50%: 31.9%/47.7% vs ~15/18% on red/blue; red/blue cells exactly reproduce add-4 — internal harness validation). **The triangle: adds→Cindy, taxed adds→Maggie, copies→Emma — three verbs, three premium homes, all emergent from innate×pipeline math.** Green's laws: face-stuffing dilutes her, concentration is her identity.
+- **GDD §4 pipeline re-staged (owner ruling, Code-lane edit FLAGGED for Design review): COPY moves after MULT** (`ADD → REMOVE → MAP → MULT → COPY → FINAL`) — copies act post-innate, which is precisely what makes copy verbs green's signature family; pre-MULT copy collapses to a plain add. Pricing consequence noted at the ruling (t2 copy on green = 47.7% is siren-range under flat pricing).
+- Also this session: GDD §4 dice sync (green spike die), the boss-fight probe (spike green = −10.6pts boss deaths, +53% variance), the gambler-policy probe (green gamble rate ×1.45 — the spike die recruits chosen RNG), authored while the pattern-rework green light stands OPEN (elements + PATTERN seam — next build item).
+
+## 2026-09-30 (Code Claude + owner — GDD §4 dice sync: GREEN becomes the spike die)
+
+- **Owner: "look at the GDD, the dice slightly changed."** §4's re-founding (a die = Base [1,2,3,4] + the element's innate transform) leaves RED ([2,3,4], remove-1s) and BLUE ([1,2,3,4] lucky) matching code, but **GREEN's d6 is gone: ×2-the-highest → [1,2,3,8], mean 3.5** — the spike die. Synced: `green_dice.tres`, `dice_resource.gd` default (now the Base array), both quick_sim pool tables (mods sim = live; lucky v1 annotated — its committed results predate the change). `balance_sim.py` still models the pre-identity epoch (flat 1..6 everywhere) — flagged, not rewritten; it isn't currently cited.
+- Free consequences, no code needed: the gamble fold and Max tokens read `face_list` (a maxed GREEN now locks to **8**; hand ceiling 8×4=32); the innate is a baked multiset, so no roll-type machinery. Note for tuning: green now rolls 1-2-3 three turns out of four — the spike is rare by design, monsters priced against the old d6 mean (3.5 held, but the SHAPE is spikier) may play differently. Playtest will tell.
+
+## 2026-09-27 (Design/GDD Claude + owner — owner's style pass on the canon GDD; monsters get dice)
+
+- **Owner rewrote the canon GDD's §0–§2 in plain player-facing language** (Design Principles split Combat/Run; a third stress "PowerUp"; "How to play" rules; genre now "partial build-reset" since unselected run mods are deleted). Icons removed from the doc — ⚑/⚠ are now the words "Open:" / "Undecided:". Three-layer permanence, bounded-loss, naming law, curse tokens, and the Retired list are out of the doc pending the owner's rewrite; POOL is currently undefined in §7.6.
+- **MONSTER PATTERNS BECOME DICE (owner ruling, corrected same session — monsters do NOT roll):** a pattern is a value plus a color per slot, e.g. (1,2,3)/(b,g,r), shown as dice in the monster's slot row for visual symmetry with the player. `pattern_list` still cycles in order; the ANTI slot's color sets the monster's defense mode. **Code flag:** `Pattern` gains a color per slot and drops the separate `anti_type` field; monster-side rendering reuses the dice view.
+- Also in §1: anti reduction cannot take a stat below 1 or below the lowest face of the dice in that slot (the floor-at-own-min rule stated in player terms).
+
+## 2026-09-26 (Design/GDD Claude + owner — canon-only GDD rewrite; v0.0.1 retired to legacy)
+
+- **`docs/game-design-document.md` rewritten as canon-only (v0.1.0).** The 831-line amended draft is renamed `game-design-document-legacy-v0.0.1.md` and kept as the trail; the new doc states each law once and points at its owning doc (dice-grammar-v2, gear-tier-architecture + heist amendment, ui-spec v3, art-direction). `dice-grammar-v2.md` and `modifier_dump.md` moved into `docs/` from the owner's Claude-outputs folder.
+- **Owner rulings during the transcription:** (1) ⚠ UNDECIDED — identical-mod stacking (v2 merge-to-count vs same-name highest-wins), parked, nothing builds on either; (2) **stage is the primary ordering axis; speed survives as a within-stage tiebreak** (⚑ vocabulary); (3) RED's floor-2 rider generalized — **a factor never drops below the min of its die's final array**, every element; (4) guild standing/commissions and beads/preset-tree/charge/vesting-floor → legacy; (5) **the ceremony (marriage draft) and the molten stake are dead** — item = declared base + accepted offers, live from pickup, banked on extraction; (6) campaign acts stay ⚑ deferred, not retired.
+- **Vocabulary ruling: the run-level info number is "connection"** (code `RunState.pool` unchanged); "the POOL" means only the account-level mod-unlock set; HP is "integrity". Canon §7.3 rewritten around it with the as-built floor-one numbers (dossier 5 / threshold 25 / leak 1–3 / floor rise rand(1,2n) / payouts 8–9) flagged first-pass. Code flag: the build still rolls boon tiers 8/4/2/1 against the 08-25 ladder.
+- **Boss bounty ruling (owner):** baseline only the final boss grants gear = one prefix + one suffix, both drawn from the mods acquired this run; the boss card previews the exact pair; clearing another room rerolls the bounty (tick-priced). With extra boss floors unlocked, earlier bosses grant a previewed powerful mod under the same reroll rule. Mark never rerolls, bounty does. Canon §7.5. Follow-up rulings same session: re-mark as a connection spend is retired (tick = floor rise = connection-priced already); leftover run mods burn — exactly two go home; campfire is a legal reroll tick, its low payout is the price.
+- CLAUDE.md lane block re-pointed: Design lane = the canon GDD; legacy doc is read-only trail.
+
+## 2026-09-17 (Code Claude + owner — the Solo prototype lands: mock committed, ui-spec v3 written, new pc skeleton built)
+
+- **Owner delivered the rabbit hole's "final outcome": `Combat UI Solo prototype.zip`** — a PLAYABLE 1920×1080 mock (embedded JS logic = the real grammar: tap-tap swap with lifted-die reroll, chevron rotates, anti-type by ANTI-slot element, factors floored at 1, equation previews with red reduced terms, System flash lines "Mark terminated"/"Link lost — jacked out"). Committed verbatim as `docs/combat-ui-mock-solo/`. Confirmed rulings: **solo hunter in combat** ("it's just one girl now"), dice are objects again (hand-drawn hex frames over slot shadows, operator+numeral faces), soft-neon idle palette per the art doc.
+- **ui-spec v3 "Solo" written** (fulfills the 09-06 direction note, absorbed into the provenance; v2 Void Ledger remains archived in-file). Layout table, palette (soft set idle / ceilings flash-only, doctrine cited to `art-direction-2026-09-06.md`), type/motion (Alegreya Sans, bob periods, spin-on-staged), canonical interaction from the mock's logic, open items (tooltips/drawer/shield-proc unresolved; cast-outside-combat = ⚑ Design; Swatch update deferred until scene switchover). Two mock-vs-note divergences recorded, mock wins: diagonal cascades not aligned columns; Mark's plate top-right.
+- **Old pc work parked by owner as `combat/pc_legacy/`** (girl/wing scenes + rig survive there; `assets/girls/` pipeline dormant). **New skeleton built in `combat/pc/`:** `assets/pc/` (die/slot/player svgs canvas-checked, `monster2.svg` stripped of embedded refs, imports pre-set scale 2/1), `bob.gd` (idle float), `die_view.gd/.tscn` (dumb view: hex texture + operator-prefixed RichText face + die-token float + bob), `pc.tscn` at mock coordinates — hunter art, both plates+bars, player cascade with slot shadows + captions ("M" slot-token stub), Mark's pattern trio (scrambled die hues per mock), chevrons, ✕/✓, equations, flash. Static; controller wiring next. Font note: Alegreya Sans not yet in the project — default font renders until the owner drops the .ttf in.
+
+## 2026-09-06 (Design Claude + owner — THE CANON WAVE: single hunter, heist reconciliation, art & palette doctrine, bottleneck gate)
+
+- **SINGLE-HUNTER RULING (owner: "the art says this is the project now"):** the neon-lineart style demands one large figure — **the cast is retired** (Maggie/Emma/Cindy, phonetic color law, hair silhouettes, idol-trio grammar, three-wing pipeline). One hunter gambles three dice; §3.2 temperaments return to the dice; element colors live on the chips. Title survives (already singular). Fiction sharpens: the lone gambler = the one variable the sensor can't read. ⚑ hunter design (blank page, most-viewed asset); ⚑ wing rig re-home. GDD §2 pivot-2 block amended; cast table kept for the trail.
+- **HEIST RECONCILIATION (canon; amendment appended to `gear-tier-architecture-2026-08-25.md`, GDD §8.6.23):** permanence moves instance→pool — **pool** (boss kills unlock mods, never lost) / **item** (run-assembled from your pool, banked on extraction, **forfeit on death** — bounded-loss restored pure; the extract-or-push wager refilled) / **run = heist** (case the joint, land the mods, get out). Floor bosses grant mods **powerful by law** (above the room curve, priced in risk); the item boss alone grants the item; **info surplus buys boss rerolls** (re-mark as the heist's aiming mechanism — the anti-desire-sensor as load-bearing economy); **item-boss depth = respeccable meta-tree node** (Atlas-class format tree, unspec free ⚑, clearance-descent fiction). Watch: rebuild-tax (forge = re-install valve), contract pricing ⚑. Pins: sockets ~4, dock stake returns, tier-on-mods ⚑.
+- **ART & PALETTE DOCTRINE (new canon doc `art-direction-2026-09-06.md`):** neon lineart on the void (open contours, taper floors 1.5px screen, halo carries width, gaps load-bearing, blur test, ≥10px line gaps); **curvature is allegiance** (hunter curves, daemons facet; motion obeys shape; ⚑ filled-vs-hollow second axis); omission grammar (anti-AI-tell: pattern not noise, never end at joints, draw-on spawn = intent proof); AI images reference-only (disclosure law); style-history note (predates all fictions — constraints chose it). Palette: **softer retro-neon** — Bubblegum/Matcha/Surf on the dice, Scouter Green = System channel, Deep Sea = mid-ground; **saturation-headroom law** (idle wears soft, action flashes Laser/Pure/Electric ceilings); HPLuv equal-chroma picking (HSLuv S lies across hues — measured); Ostwald shadow-series ramps (Godot modulate = correct by construction); gradient-along-stroke engine-side, two-hue blends reserved for cross-family effects. Supersedes ui-spec v2 §1 grammar + §4 palette.
+- **UI-SPEC v3 direction note** prepended (owner's in-build screen as reference: one hunter left vs the Mark right, two chip rows = disclosure floor rendered, shown arithmetic "Deal 4×3=12", mirrored HP blocks, solo link); v2 marked superseded; full v3 = Code's to write as built.
+- **HOUSE RULE — the bottleneck gate** (GDD header): decisions that multiply load on the weakest capability stay ⚑ until a spike proves the capability (lesson: cast × art). **Open spikes: AUDIO (wholly untested — likeliest next hidden bottleneck), the 64px/capsule gate, bestiary N=5.**
 
 ## 2026-08-30 (Design Claude + owner — FICTION PIVOT 2: K CUP DAEMON HUNTER, cyberspace, the desire-sensor AI)
 

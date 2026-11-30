@@ -5,7 +5,7 @@
 import random
 
 RED, GREEN, BLUE = 0, 1, 2
-POOLS = {RED: [2,3,4], GREEN: [1,2,3,4,5,6], BLUE: [1,2,3,4]}
+POOLS = {RED: [2,3,4], GREEN: [1,2,3,8], BLUE: [1,2,3,4]}  # GREEN re-based 2026-09-30 (GDD §4 spike die); committed v1 results used the old d6
 GAUNTLET = [
     ("Alligator", 24, [[1,3,2,0],[3,1,2,0]]),
     ("Ghost",     20, [[2,5,1,0],[2,2,4,1],[5,2,1,0]]),

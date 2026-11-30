@@ -1,0 +1,65 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://combat/pc/die_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://combat/pc/bob.gd" id="2_bob"]
+
+[sub_resource type="LabelSettings" id="ls_operator"]
+font_size = 41
+font_color = Color(1, 1, 1, 0.85)
+shadow_size = 12
+shadow_color = Color(0, 0, 0, 0.9)
+
+[sub_resource type="LabelSettings" id="ls_value"]
+font_size = 69
+font_color = Color(1, 1, 1, 1)
+shadow_size = 12
+shadow_color = Color(0, 0, 0, 0.9)
+
+[node name="DieView" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 138.0
+offset_bottom = 138.0
+script = ExtResource("1_view")
+
+[node name="Bob" type="Node2D" parent="."]
+script = ExtResource("2_bob")
+
+[node name="DieTex" type="TextureRect" parent="Bob"]
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 135.0
+offset_bottom = 135.0
+modulate = Color(1, 1, 1, 0.8)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Face" type="HBoxContainer" parent="Bob"]
+offset_top = 22.0
+offset_right = 138.0
+offset_bottom = 116.0
+alignment = 1
+
+[node name="Op" type="Label" parent="Bob/Face"]
+layout_mode = 2
+size_flags_vertical = 4
+label_settings = SubResource("ls_operator")
+text = "+"
+
+[node name="Val" type="Label" parent="Bob/Face"]
+layout_mode = 2
+size_flags_vertical = 4
+label_settings = SubResource("ls_value")
+text = "4"
+
+[node name="Token" type="Label" parent="Bob"]
+offset_left = 116.0
+offset_top = 16.0
+offset_right = 170.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_outline_size = 8
+visible = false
+text = "+1"

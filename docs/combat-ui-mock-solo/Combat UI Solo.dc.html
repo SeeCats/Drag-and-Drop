@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap">
+<style>
+  body { margin: 0; background: #808080; font-family: "Alegreya Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: #7fd4c8; text-decoration: none; }
+  a:hover { color: #b0ff00; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes tumble { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+</helmet>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="starGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"></feGaussianBlur></filter>
+    <pattern id="stars" width="330" height="290" patternUnits="userSpaceOnUse">
+      <circle cx="34" cy="52" r="1.6" fill="{{ starDim }}" opacity="0.5"></circle>
+      <circle cx="212" cy="19" r="1.1" fill="{{ starDim }}" opacity="0.38"></circle>
+      <circle cx="141" cy="163" r="2.2" fill="{{ starDim }}" opacity="0.46"></circle>
+      <circle cx="291" cy="121" r="1.3" fill="{{ starDim }}" opacity="0.5"></circle>
+      <circle cx="72" cy="231" r="1.8" fill="{{ starDim }}" opacity="0.34"></circle>
+      <circle cx="248" cy="256" r="1.2" fill="{{ starDim }}" opacity="0.48"></circle>
+    </pattern>
+    <pattern id="stars2" width="470" height="410" patternUnits="userSpaceOnUse" patternTransform="translate(90 40)">
+      <circle cx="61" cy="97" r="1.4" fill="{{ starBright }}" opacity="0.42"></circle>
+      <circle cx="330" cy="44" r="2.4" fill="{{ starDim }}" opacity="0.3"></circle>
+      <circle cx="198" cy="298" r="1.5" fill="{{ starDim }}" opacity="0.44"></circle>
+      <circle cx="424" cy="222" r="1.1" fill="{{ starBright }}" opacity="0.5"></circle>
+      <circle cx="119" cy="367" r="2.0" fill="{{ starDim }}" opacity="0.28"></circle>
+    </pattern>
+    <radialGradient id="nebA" cx="0.7" cy="0.25" r="0.55">
+      <stop offset="0" stop-color="rgba(52,78,108,0.20)"></stop>
+      <stop offset="1" stop-color="rgba(52,78,108,0)"></stop>
+    </radialGradient>
+    <radialGradient id="nebB" cx="0.2" cy="0.8" r="0.5">
+      <stop offset="0" stop-color="rgba(74,52,96,0.16)"></stop>
+      <stop offset="1" stop-color="rgba(74,52,96,0)"></stop>
+    </radialGradient>
+    <symbol id="brushframe" viewBox="0 0 100 100" overflow="visible">
+      <path d="M-2,9 Q28,2 55,4 Q80,5.5 103,5 Q78,9 52,8.5 Q26,8 0,13 Z"></path>
+      <path d="M95,2 Q99,30 97,60 Q95,85 91,103 Q93,80 92,55 Q91,28 92,4 Z"></path>
+      <path d="M103,93 Q72,99 45,97 Q20,95.5 -3,96 Q22,92 48,92.5 Q74,93 100,88 Z"></path>
+      <path d="M7,-3 Q3,25 5,55 Q6,82 10,102 Q7,78 8,50 Q9,25 8,0 Z"></path>
+    </symbol>
+    <symbol id="brushline" viewBox="0 0 480 12" preserveAspectRatio="none" overflow="visible">
+      <path d="M0,8 Q110,2 240,5 Q360,7 480,4 Q360,9 230,8 Q110,7 2,12 Z"></path>
+    </symbol>
+  </defs>
+</svg>
+
+<section data-screen-label="Solo hunter combat" style="width:1920px">
+  <div id="2a" style="width:1920px">
+    <div style="position:relative;width:1920px;height:1080px;background:{{ fieldBg }};overflow:hidden">
+      <svg width="1920" height="1080" style="position:absolute;left:0;top:0;pointer-events:none">
+        <rect width="1920" height="1080" fill="url(#nebA)" style="display:{{ nebDisplay }}"></rect>
+        <rect width="1920" height="1080" fill="url(#nebB)" style="display:{{ nebDisplay }}"></rect>
+        <rect width="1920" height="1080" fill="url(#stars)" filter="url(#starGlow)" opacity="0.8"></rect>
+        <rect width="1920" height="1080" fill="url(#stars2)" filter="url(#starGlow)" opacity="0.8"></rect>
+        <rect width="1920" height="1080" fill="url(#stars)"></rect>
+        <rect width="1920" height="1080" fill="url(#stars2)"></rect>
+      </svg>
+
+      <!-- the hunter (CharacterFinal.svg) -->
+      <img src="assets/player-final.svg" alt="the hunter" style="position:absolute;left:0px;bottom:0px;height:820px;pointer-events:none;filter:{{ haloHunter }}">
+      <!-- the mark (cube placeholder) -->
+      <img src="assets/monster2.svg" alt="the mark" style="position:absolute;left:1517px;top:150px;width:280px;pointer-events:none;filter:{{ haloMonster }}">
+
+      <!-- HUNTER PLATE, top-left (her side of the field) -->
+      <div style="position:absolute;left:40px;top:100px;width:560px;height:130px;padding:14px 71px 0 0;box-sizing:border-box">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;width:525px">
+          <span style="color:#74b890;font-size:30px;font-weight:600;letter-spacing:1px">Hunter</span>
+          <span style="color:#74b890;font-size:26px;font-weight:600;line-height:1">{{ pHpText }}</span>
+        </div>
+
+        <div style="margin-top:12px">
+          <div style="position:relative;width:525px;height:10px;border-radius:5px;background:rgba(63,174,106,0.12);overflow:hidden">
+            <div style="position:absolute;left:0px;top:0px;height:10px;width:{{ pHpW }};background:#3fae6a"></div>
+            <div style="position:absolute;left:{{ pHpW }};top:0px;height:10px;width:{{ pLossW }};background:#1d4a2f"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ENEMY PLATE, bottom-right (the cube's side of the field) -->
+      <div style="position:absolute;left:1320px;top:30px;width:560px;height:130px;padding:14px 0 0 114px;box-sizing:border-box">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;width:446px">
+          <span style="color:#74b890;font-size:26px;font-weight:600;letter-spacing:1px">The Mark <span style="font-size:15px;font-style:italic;font-weight:600">tier 1</span></span>
+          <span style="color:#74b890;font-size:22px;font-weight:600;line-height:1">{{ mHpText }}</span>
+        </div>
+
+        <div style="margin-top:12px">
+          <div style="position:relative;width:446px;height:9px;border-radius:5px;background:rgba(63,174,106,0.12);overflow:hidden">
+            <div style="position:absolute;left:0px;top:0px;height:9px;width:{{ mHpW }};background:#3fae6a"></div>
+            <div style="position:absolute;left:{{ mHpW }};top:0px;height:9px;width:{{ mLossW }};background:#1d4a2f"></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:{{ midDisplay }}">
+      <!-- THE MARK'S COMMITTED PATTERN, top row of the mid-field stack -->
+      <div style="position:absolute;left:1374px;top:790px;width:150px;z-index:2;text-align:center;color:#e480e2;font-size:14px;font-weight:400;letter-spacing:4px">BASE</div>
+      <div style="position:absolute;left:1545px;top:810px;width:150px;z-index:2;text-align:center;color:#8dbe31;font-size:14px;font-weight:400;letter-spacing:4px">MULT</div>
+      <div style="position:absolute;left:1716px;top:830px;width:150px;z-index:2;text-align:center;color:#1bc2ca;font-size:14px;font-weight:400;letter-spacing:4px">ANTI</div>
+      <div style="position:absolute;left:1740px;top:689px;width:102px;height:102px;z-index:2;border-radius:10px;display:grid;place-items:center"><img src="assets/slot-cyan.svg" style="position:absolute;left:-8px;top:104px;width:118px;height:24px;opacity:0.8" alt=""><div style="position:absolute;inset:0;display:grid;place-items:center;filter:{{ mh0 }};animation:bob 6.2s ease-in-out infinite;animation-delay:-2.4s"><img src="assets/die-magenta.svg" style="position:absolute;left:2px;top:2px;width:98px;height:98px;opacity:0.8" alt=""><span style="color:#fff;font-size:51px;font-weight:400;line-height:1;transform:translateY(-6px);text-shadow:0 0 12px rgba(0,0,0,0.9)"><span style="font-size:31px;opacity:0.85">−</span>4</span></div></div>
+      <div style="position:absolute;left:1569px;top:669px;width:102px;height:102px;z-index:2;border-radius:10px;display:grid;place-items:center"><img src="assets/slot-lime.svg" style="position:absolute;left:-8px;top:104px;width:118px;height:24px;opacity:0.8" alt=""><div style="position:absolute;inset:0;display:grid;place-items:center;filter:{{ mh1 }};animation:bob 5.1s ease-in-out infinite;animation-delay:-0.9s"><img src="assets/die-lime.svg" style="position:absolute;left:2px;top:2px;width:98px;height:98px;opacity:0.8" alt=""><span style="color:#fff;font-size:51px;font-weight:400;line-height:1;transform:translateY(-6px);text-shadow:0 0 12px rgba(0,0,0,0.9)"><span style="font-size:31px;opacity:0.85">×</span>3</span></div></div>
+      <div style="position:absolute;left:1398px;top:649px;width:102px;height:102px;z-index:2;border-radius:10px;display:grid;place-items:center"><img src="assets/slot-magenta.svg" style="position:absolute;left:-8px;top:104px;width:118px;height:24px;opacity:0.8" alt=""><div style="position:absolute;inset:0;display:grid;place-items:center;filter:{{ mh2 }};animation:bob 5.6s ease-in-out infinite;animation-delay:-3.8s"><img src="assets/die-cyan.svg" style="position:absolute;left:2px;top:2px;width:98px;height:98px;opacity:0.8" alt=""><span style="color:#fff;font-size:51px;font-weight:400;line-height:1;transform:translateY(-6px);text-shadow:0 0 12px rgba(0,0,0,0.9)"><span style="font-size:31px;opacity:0.85">+</span>2</span></div></div>
+
+      <!-- middle text actions -->
+      <div style="position:absolute;display:{{ previewDisplay }};left:710px;top:470px;width:500px;text-align:center;color:#fff;font-size:32px;font-weight:400;letter-spacing:2px;line-height:1.15">Deal {{ dealEq }}</div>
+      <div style="position:absolute;display:{{ previewDisplay }};left:710px;top:530px;width:500px;text-align:center;color:#fff;font-size:32px;font-weight:400;letter-spacing:2px;line-height:1.15">Take {{ takeEq }}</div>
+      <div onClick="{{ cancel }}" style="position:absolute;display:{{ previewGrid }};left:700px;top:488px;place-items:center;color:#cf8a8a;font-size:30px;font-weight:400;line-height:1;cursor:pointer;padding:10px 18px" style-hover="color:#f0b9b9"><span>✕</span></div>
+      <div onClick="{{ commit }}" style="position:absolute;display:{{ previewGrid }};left:1160px;top:484px;place-items:center;color:#54c47f;font-size:36px;font-weight:400;line-height:1;cursor:pointer;padding:10px 16px" style-hover="color:#c9ece6"><span>✓</span></div>
+      <!-- rotate chevrons flanking the dice row -->
+      <div onClick="{{ rotL }}" style="position:absolute;left:500px;top:836px;width:64px;height:68px;display:grid;place-items:center;color:#8d97a3;font-size:40px;cursor:pointer;user-select:none;transform:rotate(12deg)" style-hover="color:#e6eaef">‹</div>
+      <div onClick="{{ rotR }}" style="position:absolute;left:1160px;top:916px;width:64px;height:68px;display:grid;place-items:center;color:#8d97a3;font-size:40px;cursor:pointer;user-select:none;transform:rotate(12deg)" style-hover="color:#e6eaef">›</div>
+      </div>
+
+      <div style="position:absolute;left:40px;top:40px;color:#5d6874;font-size:13px;font-weight:600;letter-spacing:1px">Planning · Round {{ roundN }}</div>
+
+      <div style="display:{{ midDisplay }}">
+
+      <!-- dice: BASE / MULT / ANTI -->
+      <div onClick="{{ pick0 }}" style="position:absolute;left:572px;top:821px;width:138px;height:138px;cursor:pointer">
+        <div style="position:relative;width:138px;height:138px;border-radius:10px;display:grid;place-items:center;box-shadow:{{ r0 }}"><img src="assets/slot-magenta.svg" style="position:absolute;left:-11px;top:140px;width:160px;height:32px;opacity:0.8" alt="">
+          <div style="position:absolute;inset:0;display:grid;place-items:center;filter:{{ h0 }};animation:bob 8.5s ease-in-out infinite">
+            <img src="{{ dieImg0 }}" style="position:absolute;left:3px;top:3px;width:132px;height:132px;opacity:0.8" alt="">
+            <span style="color:#fff;font-size:69px;font-weight:400;line-height:1;transform:translateY(-8px);text-shadow:0 0 12px rgba(0,0,0,0.9)"><span style="font-size:41px;opacity:0.85">+</span>{{ v0 }}</span>
+            <span style="position:absolute;right:-22px;top:16px;color:#fff;font-size:26px;font-weight:400;line-height:1;text-shadow:0 0 8px rgba(0,0,0,0.9)">+1</span>
+          </div>
+        </div>
+      </div>
+      <div onClick="{{ pick1 }}" style="position:absolute;left:791px;top:841px;width:138px;height:138px;cursor:pointer">
+        <div style="position:relative;width:138px;height:138px;border-radius:10px;display:grid;place-items:center;box-shadow:{{ r1 }}"><img src="assets/slot-lime.svg" style="position:absolute;left:-11px;top:140px;width:160px;height:32px;opacity:0.8" alt="">
+          
+          <div style="position:absolute;inset:0;display:grid;place-items:center;filter:{{ h1 }};animation:bob 7.6s ease-in-out infinite;animation-delay:-2.9s">
+            <img src="{{ dieImg1 }}" style="position:absolute;left:3px;top:3px;width:132px;height:132px;opacity:0.8" alt="">
+            <span style="color:#fff;font-size:69px;font-weight:400;line-height:1;transform:translateY(-8px);text-shadow:0 0 12px rgba(0,0,0,0.9)"><span style="font-size:41px;opacity:0.85">×</span>{{ v1 }}</span>
+          </div>
+        </div>
+      </div>
+      <div onClick="{{ pick2 }}" style="position:absolute;left:1010px;top:861px;width:138px;height:138px;cursor:pointer">
+        <div style="position:relative;width:138px;height:138px;border-radius:10px;display:grid;place-items:center;box-shadow:{{ r2 }}"><img src="assets/slot-cyan.svg" style="position:absolute;left:-11px;top:140px;width:160px;height:32px;opacity:0.8" alt="">
+          <div style="position:absolute;inset:0;display:grid;place-items:center;filter:{{ h2 }};animation:bob 9.2s ease-in-out infinite;animation-delay:-5.1s">
+            <img src="{{ dieImg2 }}" style="position:absolute;left:3px;top:3px;width:132px;height:132px;opacity:0.8" alt="">
+            <span style="color:#fff;font-size:69px;font-weight:400;line-height:1;transform:translateY(-8px);text-shadow:0 0 12px rgba(0,0,0,0.9)"><span style="font-size:41px;opacity:0.85">−</span>{{ v2 }}</span>
+          </div>
+        </div>
+      </div>
+      <div style="position:absolute;left:566px;top:998px;width:150px;text-align:center;color:#e480e2;font-size:14px;font-weight:400;letter-spacing:4px">BASE</div>
+      <div style="position:absolute;left:785px;top:1018px;width:150px;text-align:center;color:#8dbe31;font-size:14px;font-weight:400;letter-spacing:4px">MULT<span style="position:absolute;left:127px;top:-6px;font-size:26px;letter-spacing:0">M</span></div>
+      <div style="position:absolute;left:1004px;top:1038px;width:150px;text-align:center;color:#1bc2ca;font-size:14px;font-weight:400;letter-spacing:4px">ANTI</div>
+      </div>
+
+
+      <!-- resolution flash -->
+      <div style="position:absolute;left:670px;top:180px;width:580px;text-align:center;color:{{ flashColor }};font-size:34px;font-weight:700;letter-spacing:4px;text-shadow:0 0 24px rgba(0,0,0,0.9);display:{{ flashDisplay }}">{{ flashText }}</div>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;voidColor&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;pure black&quot;,&quot;options&quot;:[&quot;pure black&quot;,&quot;green black&quot;,&quot;blue black&quot;,&quot;violet black&quot;,&quot;red black&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Void&quot;},&quot;starColor&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;blue&quot;,&quot;options&quot;:[&quot;blue&quot;,&quot;red&quot;,&quot;green&quot;,&quot;white&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Void — blue out of combat, red in combat&quot;},&quot;haloStrength&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;off&quot;,&quot;options&quot;:[&quot;off&quot;,&quot;soft&quot;,&quot;neon&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Void&quot;},&quot;showMidfield&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Spec toggles&quot;},&quot;showPreview&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Spec toggles&quot;}}">
+class Component extends DCLogic {
+  DICE = {
+    R: { color: "#e480e2", name: "MAGENTA", roll: () => 2 + Math.floor(Math.random() * 3) },
+    G: { color: "#8dbe31", name: "LIME", roll: () => 1 + Math.floor(Math.random() * 6) },
+    B: { color: "#1bc2ca", name: "CYAN", roll: () => Math.max(1 + Math.floor(Math.random() * 4), 1 + Math.floor(Math.random() * 4)) },
+  };
+  MON = { base: 2, mult: 3, anti: 4, hp: 24 };
+  state = {
+    order: ["G", "R", "B"], vals: { R: 3, G: 6, B: 2 },
+    snapOrder: ["G", "R", "B"], snapVals: { R: 3, G: 6, B: 2 },
+    picked: null, staged: null, round: 1,
+    pHp: 20, mHp: 24, flash: null,
+  };
+
+  calc(s) {
+    const m = this.MON;
+    const myBase = s.vals[s.order[0]], myMult = s.vals[s.order[1]], myAnti = s.vals[s.order[2]];
+    const antiC = s.order[2];
+    const effMonAnti = antiC === "B" ? Math.max(0, m.anti - myAnti) : m.anti;
+    const effBase = Math.max(1, myBase - effMonAnti);
+    const deal = effBase * myMult;
+    const tBase = antiC === "R" ? Math.max(1, m.base - myAnti) : m.base;
+    const tMult = antiC === "G" ? Math.max(1, m.mult - myAnti) : m.mult;
+    const take = tBase * tMult;
+    const kill = deal >= s.mHp;
+    return { myAnti, antiC, effBase, myMult, deal, take, kill, tBase, tMult, effMonAnti };
+  }
+
+  revert(s) { return { order: [...s.snapOrder], vals: { ...s.snapVals } }; }
+
+  pick(i) {
+    if (this.state.flash) return;
+    this.setState(s => {
+      if (s.picked === null) return { picked: i };
+      if (s.picked === i) return { picked: null };
+      const base = this.revert(s);
+      const order = [...base.order], vals = { ...base.vals };
+      const lifted = order[s.picked];
+      [order[s.picked], order[i]] = [order[i], order[s.picked]];
+      vals[lifted] = this.DICE[lifted].roll();
+      return { order, vals, picked: null, staged: { type: "swap", die: lifted } };
+    });
+  }
+
+  rotate(dir) {
+    if (this.state.flash) return;
+    this.setState(s => {
+      const from = s.staged && s.staged.type === "swap" ? this.revert(s) : { order: [...s.order], vals: s.vals };
+      const o = from.order;
+      const order = dir > 0 ? [o[2], o[0], o[1]] : [o[1], o[2], o[0]];
+      return { order, vals: from.vals, picked: null, staged: { type: "rotate" } };
+    });
+  }
+
+  newRound(extra) {
+    const vals = { R: this.DICE.R.roll(), G: this.DICE.G.roll(), B: this.DICE.B.roll() };
+    this.setState(s => ({
+      vals, snapVals: { ...vals }, snapOrder: [...s.order],
+      picked: null, staged: null, round: s.round + 1, flash: null, ...extra,
+    }));
+  }
+
+  commit = () => {
+    if (this.state.flash) return;
+    const s = this.state;
+    const c = this.calc(s);
+    if (c.kill) {
+      this.setState({ flash: { text: "Mark terminated", color: "#8fd9ad" }, mHp: 0 });
+      this._t = setTimeout(() => this.newRound({ mHp: this.MON.hp }), 1600);
+      return;
+    }
+    const pHp = Math.max(0, s.pHp - c.take);
+    const mHp = s.mHp - c.deal;
+    if (pHp === 0) {
+      this.setState({ flash: { text: "Link lost — jacked out", color: "#cf8a8a" }, pHp: 0, mHp });
+      this._t = setTimeout(() => this.newRound({ pHp: 20, mHp: this.MON.hp }), 1800);
+      return;
+    }
+    this.setState({ pHp, mHp });
+    this.newRound({});
+  };
+
+  cancel = () => {
+    if (this.state.flash) return;
+    this.setState(s => ({ ...this.revert(s), picked: null, staged: null }));
+  };
+
+  componentWillUnmount() { clearTimeout(this._t); }
+
+  renderVals() {
+    const p = this.props, s = this.state;
+    const strength = p.haloStrength ?? "off";
+    const glow = (c) => strength === "off" ? "none"
+      : strength === "neon"
+      ? `drop-shadow(0 0 2px ${c}) drop-shadow(0 0 8px ${c}) drop-shadow(0 0 28px ${c})`
+      : `drop-shadow(0 0 2px ${c}) drop-shadow(0 0 9px ${c})`;
+    const c = this.calc(s);
+    const out = {
+      fieldBg: { "pure black": "#000000", "green black": "#060907", "blue black": "#070a11", "violet black": "#0a0912", "red black": "#0e0809" }[p.voidColor ?? "pure black"] || "#000000",
+      roundN: s.round,
+      midDisplay: (p.showMidfield ?? true) ? "block" : "none",
+      previewDisplay: (p.showPreview ?? false) ? "block" : "none",
+      previewGrid: (p.showPreview ?? false) ? "grid" : "none",
+      nebDisplay: (p.voidColor ?? "pure black") === "pure black" ? "none" : "block",
+      starDim: { blue: "#9fc4ff", red: "#ff9fa5", green: "#9fffc0", white: "#cfd6de" }[p.starColor ?? "blue"] || "#9fc4ff",
+      starBright: { blue: "#c2d8ff", red: "#ffc9cd", green: "#c9ffdb", white: "#eef1f5" }[p.starColor ?? "blue"] || "#c2d8ff",
+      haloMonster: glow("rgba(63,174,106,0.95)"),
+      haloHunter: glow("rgba(60,201,114,0.55)"),
+      mh0: glow("#1bc2ca8c"), mh1: glow("#8dbe318c"), mh2: glow("#e480e28c"),
+      rotL: () => this.rotate(-1), rotR: () => this.rotate(1),
+      commit: this.commit, cancel: this.cancel,
+    };
+    s.order.forEach((id, i) => {
+      const d = this.DICE[id];
+      out["c" + i] = d.color;
+      out["v" + i] = s.vals[id];
+      out["h" + i] = glow(d.color + "8c");
+      out["r" + i] = s.picked === i ? `0 0 0 3px ${d.color}, 0 0 30px ${d.color}88` : "none";
+      out["dieImg" + i] = "assets/die-" + ({ R: "magenta", G: "lime", B: "cyan" })[id] + ".svg";
+      const slowSpin = "tumble 50s linear infinite";
+      out["t" + i] = s.staged && s.staged.type === "swap" && s.staged.die === id ? "tumble 2.2s linear infinite" : slowSpin;
+      out["pick" + i] = () => this.pick(i);
+    });
+    out.stagedLabel = !s.staged ? "No move staged. Commit locks this hand."
+      : s.staged.type === "rotate" ? "Staged: rotate — safe, no re-roll."
+      : "Staged: swap — " + this.DICE[s.staged.die].name + " re-rolled.";
+    out.cap0 = c.effBase + "/hit";
+    out.cap1 = "×" + c.myMult;
+    out.cap2 = { R: "Armor −", G: "Evade −", B: "Strip −" }[c.antiC] + c.myAnti;
+    out.mcap0 = c.tBase + "/hit";
+    out.mcap1 = "×" + c.tMult;
+    out.mcap2 = "Armor −" + c.effMonAnti;
+    const myBase = s.vals[s.order[0]];
+    // reduced terms collapse to their final number, shown red
+    const R = "#cf6679";
+    const term = (val, reduced) => React.createElement("span", { style: { color: reduced ? R : "#fff" } }, val);
+    out.dealEq = React.createElement("span", null, term(c.effBase, c.effBase < myBase), " × " + c.myMult + " = ", term(c.deal, c.effBase < myBase));
+    const m = this.MON;
+    out.takeEq = c.kill ? "0" : React.createElement("span", null, term(c.tBase, c.tBase < m.base), " × ", term(c.tMult, c.tMult < m.mult), " = ", term(c.take, c.take < m.base * m.mult));
+    out.dealN = c.deal;
+    out.dealSub = c.kill ? "kill, before the counter" : "short by " + (s.mHp - c.deal);
+    out.dealSubColor = c.kill ? "#b5dcc4" : "#54c47f";
+    out.takeN = c.kill ? 0 : c.take;
+    out.takeSub = c.kill ? "NO COUNTER" : "IF YOU COMMIT NOW";
+    const surviveP = c.kill ? s.pHp : Math.max(0, s.pHp - c.take);
+    out.pHpW = surviveP * (525 / 20) + "px";
+    out.pLossW = (s.pHp - surviveP) * (525 / 20) + "px";
+    out.pHpText = surviveP === s.pHp ? s.pHp + "/20" : s.pHp + " → " + surviveP;
+    const surviveM = Math.max(0, s.mHp - c.deal);
+    out.mHpW = surviveM * (446 / 24) + "px";
+    out.mLossW = (s.mHp - surviveM) * (446 / 24) + "px";
+    out.mHpText = surviveM === s.mHp ? s.mHp + "/24" : s.mHp + " → " + surviveM;
+    out.flashDisplay = s.flash ? "block" : "none";
+    out.flashText = s.flash ? s.flash.text : "";
+    out.flashColor = s.flash ? s.flash.color : "#fff";
+    return out;
+  }
+}
+</script>
+</body>
+</html>

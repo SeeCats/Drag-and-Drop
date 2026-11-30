@@ -1,0 +1,5 @@
+vs Slime boss (25 hp x2 lives), vanilla routed, 20 hp fresh:
+OLD green d6 [1..6]:
+  turns  6.39 | hp lost 18.21 sd  3.05 p50 20 p90 20 | deaths 62.7%
+NEW green spike [1,2,3,8]:
+  turns  6.56 | hp lost 16.69 sd  4.68 p50 20 p90 20 | deaths 52.1%

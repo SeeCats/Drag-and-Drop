@@ -24,7 +24,9 @@ import itertools
 import random
 
 RED, GREEN, BLUE = 0, 1, 2
-POOLS = {RED: [2, 3, 4], GREEN: [1, 2, 3, 4, 5, 6], BLUE: [1, 2, 3, 4]}
+# GDD §4 identities (2026-09-30 sync): all dice = Base [1,2,3,4] + innate transform;
+# GREEN = x2-the-highest -> [1,2,3,8] (the spike die; replaces the old d6)
+POOLS = {RED: [2, 3, 4], GREEN: [1, 2, 3, 8], BLUE: [1, 2, 3, 4]}
 ARMOR, EVADE, STRIP = 0, 1, 2
 # (name, hp, lives, patterns) — patterns as in quick_sim_lucky v1 for comparability
 GAUNTLET = [

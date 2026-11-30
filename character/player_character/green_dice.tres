@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1_dice")
 element = 1
-face_list = Array[int]([1, 2, 3, 4, 5, 6])
+face_list = Array[int]([1, 2, 3, 8])

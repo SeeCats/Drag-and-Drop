@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://8gcyr6nqc8dp"]
 
-[ext_resource type="Script" uid="uid://rgu3q48ewij8" path="res://combat/pc/wing_rig.gd" id="1_rig"]
-[ext_resource type="Texture2D" uid="uid://cdiq60sl6p5l8" path="res://combat/pc/Practicewing/wing.svg" id="2_wing"]
+[ext_resource type="Script" uid="uid://rgu3q48ewij8" path="res://combat/pc_legacy/wing_rig.gd" id="1_rig"]
+[ext_resource type="Texture2D" uid="uid://cdiq60sl6p5l8" path="res://combat/pc_legacy/Practicewing/wing.svg" id="2_wing"]
 
 [node name="Wing" type="Node2D" unique_id=195467100]
 script = ExtResource("1_rig")

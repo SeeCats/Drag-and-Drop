@@ -1,0 +1,7 @@
+gambler policy vs Slime boss (25 x2 lives), 20 hp fresh:
+OLD green d6 [1..6]:
+  turns/run 5.42 | swap rate 54.7% of turns | gambled: RED 20.4%  GREEN 24.7%  BLUE  9.6%
+  hp lost 17.27 | deaths 49.8%
+NEW green spike [1,2,3,8]:
+  turns/run 5.38 | swap rate 62.8% of turns | gambled: RED 17.9%  GREEN 35.7%  BLUE  9.3%
+  hp lost 14.98 | deaths 38.4%
