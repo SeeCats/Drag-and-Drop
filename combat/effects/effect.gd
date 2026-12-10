@@ -14,7 +14,10 @@ enum Trigger {
 	MOVE_GATE,     # is event.allowed = false
 	COMMIT,        # the turn was committed
 	PROJECT_PATTERN,  # dice -> pattern projection; modify the pattern (ProjectPatternEvent, ALWAYS dry)
-	STAGED_WRITES  # modify staged token writes before they apply
+	STAGED_WRITES, # modify staged token writes before they apply
+	MONSTER_LAND,  # monster host only: placements just landed; stage lasting monster state (MonsterSeamEvent, real)
+	MONSTER_PROJECT, # monster host only: live dice -> this round's numbers; modify the dice (MonsterProjectEvent, ALWAYS dry)
+	MONSTER_COMMIT # monster host only: the player committed (their commit writes are in); stage lasting monster state (MonsterSeamEvent, real)
 	}
 
 @export var id : String = ""                 # log tag; shows in run_log "events" + the trace
@@ -23,7 +26,7 @@ enum Trigger {
 # Which moments this effect listens to — a BITMASK so one effect (e.g. a charge relic) can tune to several.
 # Bit n = enum Trigger value n; event.matches tests (trigger_list & 1 << event.trigger).
 
-@export_flags("Pre Roll", "Post Roll", "Rerolled", "Move Gate", "Commit", "Project Pattern", "Staged Write")
+@export_flags("Pre Roll", "Post Roll", "Rerolled", "Move Gate", "Commit", "Project Pattern", "Staged Write", "Monster Land", "Monster Project", "Monster Commit")
 ## An int that stores a collection of Trigger (one bit per Trigger value).
 var trigger_list : int = 0
 

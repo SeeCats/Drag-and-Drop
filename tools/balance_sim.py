@@ -30,8 +30,8 @@ WHAT IT MODELS (ground truth = the live .gd / .tres)
     across the gauntlet, no heal between fights.
 
 KEEP IN SYNC  <-- IMPORTANT
-  The GAUNTLET data below is hand-copied from the .tres files WITH pattern.gd's
-  defaults applied (base=3, mult=4, anti=3, anti_type=0). If you change a monster's
+  The GAUNTLET data below is hand-copied from the patterns embedded in each monster
+  .tres (anti_type = the ANTI die's colour, anti_color). If you change a monster's
   .tres or HP, update GAUNTLET to match or the numbers will be wrong.
 
 CAVEATS (don't over-trust exact numbers)
@@ -53,7 +53,7 @@ from statistics import mean
 PMIN = [1, 1, 0, 0]
 MMIN = [1, 1, 0, 0]
 
-# ---- gauntlet (live .tres + pattern.gd defaults). Order = Encounter.monster_list.
+# ---- gauntlet (live .tres embedded patterns). Order = Encounter.monster_list.
 #      pattern = [base, mult, anti, anti_type]
 BASE_GAUNTLET = [
     ("Alligator", 24, [[1, 3, 2, 0], [3, 1, 2, 0]]),

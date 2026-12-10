@@ -44,6 +44,22 @@ func record_route(entry: Dictionary) -> void:
 	_run["route"].append(entry)
 
 
+# In combat, fight/round index the open fight and round; on the voyage they are null.
+## Appends one mods-panel opening to the run (where, how, and how many mods were held).
+func record_mods_view(screen: String, via: String, room: int, mod_count: int) -> void:
+	if _run.is_empty():
+		return
+	if not _run.has("mods_views"):
+		_run["mods_views"] = []
+	var in_combat : bool = screen == "combat" and not _run["fights"].is_empty()
+	var f = _current_fight()
+	_run["mods_views"].append({
+		"screen": screen, "via": via, "room": room, "mods": mod_count,
+		"fight": _run["fights"].size() - 1 if in_combat else null,
+		"round": f["rounds"].size() - 1 if in_combat and not f["rounds"].is_empty() else null,
+	})
+
+
 ## Opens a fight record (player HP carries in from the previous fight).
 func begin_fight(monster: String, max_hp: int, hp_in: int) -> void:
 	if _run.is_empty():
@@ -69,6 +85,16 @@ func begin_round(start_dice: Array, monster_pattern: Array, hp_player: int, hp_m
 		"deal": 0, "take": 0,
 		"hp_after": {"player": hp_player, "monster": hp_monster},
 	})
+
+
+## Overwrites the open round's monster roll with what resolves (commit-time projection) + its extra hits.
+func record_monster_roll(monster_pattern: Array, extra_hit_list: Array) -> void:
+	var r = _current_round()
+	if r == null:
+		return
+	r["monster_roll"] = monster_pattern
+	if not extra_hit_list.is_empty():
+		r["monster_extra"] = extra_hit_list
 
 
 # Entry shape: {trigger, acted:[{relic,trigger}], optional delta_*_hp / rerolled / denied}.

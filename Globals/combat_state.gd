@@ -102,17 +102,14 @@ func _on_round_start() -> void:
 ## Resolves the whole turn once via the pure resolver.
 func _on_turn_resolving() -> void:
 	await get_tree().create_timer(beat).timeout
-	_outcome = CurrentRoll.compute_outcome(CurrentRoll.current_player_pattern, CurrentRoll.current_monster_pattern)
+	_outcome = CurrentRoll.compute_outcome(CurrentRoll.current_player_pattern, CurrentRoll.current_monster_pattern,
+		CurrentRoll.current_monster_extra_list)
 	_advance(State.PLAYER_ATTACK)
 
 
 ## Replays the player's damage ledger onto the monster.
 func _on_player_attack() -> void:
 	await get_tree().create_timer(beat).timeout
-	# Published once per attack for the damage-number zone — valid while ledger entries are uniform.
-	# When effects vary them, publishing moves into the replay loop.
-	CurrentRoll.player_damage = _outcome.player.per_hit
-	CurrentRoll.player_blocked = _outcome.player.blocked
 	await _apply_attack(Combatants.monster, _outcome.player, GlobalSignal.player_attacked, GlobalSignal.player_missed)
 	_advance(State.MONSTER_ATTACK)   # death (either side) caught in _advance
 
@@ -120,8 +117,6 @@ func _on_player_attack() -> void:
 ## Replays the monster's damage ledger onto the player.
 func _on_monster_attack() -> void:
 	await get_tree().create_timer(beat).timeout
-	CurrentRoll.monster_damage = _outcome.monster.per_hit    # published for the damage-number zone
-	CurrentRoll.monster_blocked = _outcome.monster.blocked
 	await _apply_attack(Combatants.player, _outcome.monster, GlobalSignal.monster_attacked, GlobalSignal.monster_missed)
 	_advance(State.ROUND_START)   # death (either side) caught in _advance
 
@@ -165,12 +160,25 @@ func _apply_attack(target: Character, side: Dictionary, hit_signal: Signal, miss
 	for i in side.misses:
 		miss_signal.emit()
 		await get_tree().create_timer(CurrentRoll.attack_stagger).timeout
-	for amount in side.ledger:
+	var plain : int = side.ledger.size() - side.get("extra_count", 0)   # extra hits (after anti) were never blocked
+	for i in side.ledger.size():
 		if _is_dead(target):
 			break
+		var amount : int = side.ledger[i]
 		target.hp.take_damage(amount)
+		_publish_hit(hit_signal, amount, side.blocked if i < plain else 0)
 		hit_signal.emit()
 		await get_tree().create_timer(CurrentRoll.attack_stagger).timeout
+
+
+## Publishes one hit's amount + block for the damage-number zone, on the side the signal belongs to.
+func _publish_hit(hit_signal: Signal, amount: int, blocked: int) -> void:
+	if hit_signal == GlobalSignal.player_attacked:
+		CurrentRoll.player_damage = amount
+		CurrentRoll.player_blocked = blocked
+	else:
+		CurrentRoll.monster_damage = amount
+		CurrentRoll.monster_blocked = blocked
 
 
 # The gauntlet respawn is controller-owned (combat_rework._on_victory, fired deferred off state_changed), so the FSM does no scene work here.

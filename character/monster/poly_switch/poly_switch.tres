@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" uid="uid://k3dthoavmsp4" path="res://character/monster/monster_resource/monster_resource.gd" id="1_mres"]
+[ext_resource type="Script" uid="uid://c8kxp3x8jkr5q" path="res://character/monster/pattern/pattern.gd" id="2_ptn"]
+[ext_resource type="Texture2D" path="res://character/monster/alligator/alligator2.png" id="3_art"]
+[ext_resource type="Script" path="res://character/monster/pattern/pattern_placement.gd" id="4_plc"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/replica/replica.tres" id="5_rep"]
+[ext_resource type="Script" path="res://combat/effects/monster/growth_effect.gd" id="6_grow"]
+[ext_resource type="Script" uid="uid://cmntfc7j3ubfi" path="res://combat/effects/effect.gd" id="8_eff"]
+
+[sub_resource type="Resource" id="Growth_place"]
+script = ExtResource("4_plc")
+glyph = ExtResource("5_rep")
+pips = 1
+duration = -1
+row = 2
+index = 1
+random = false
+
+[sub_resource type="Resource" id="Pattern_1"]
+script = ExtResource("2_ptn")
+base = 4
+base_color = 1
+mult = 2
+mult_color = 2
+anti = 3
+anti_color = 0
+placement_list = Array[ExtResource("4_plc")]([SubResource("Growth_place")])
+
+[sub_resource type="Resource" id="Pattern_2"]
+script = ExtResource("2_ptn")
+base = 2
+base_color = 2
+mult = 4
+mult_color = 1
+anti = 3
+anti_color = 0
+placement_list = Array[ExtResource("4_plc")]([SubResource("Growth_place")])
+
+[sub_resource type="Resource" id="Growth_fx"]
+script = ExtResource("6_grow")
+glyph = ExtResource("5_rep")
+cell = 1
+grow_color = 1
+amount = 1
+id = "growth"
+trigger_list = 512
+
+[resource]
+script = ExtResource("1_mres")
+monster_name = "Poly Switch"
+texture = ExtResource("3_art")
+max_hp = 40
+pattern_list = Array[ExtResource("2_ptn")]([SubResource("Pattern_1"), SubResource("Pattern_2")])
+effect_list = Array[ExtResource("8_eff")]([SubResource("Growth_fx")])

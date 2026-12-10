@@ -10,26 +10,26 @@
 [ext_resource type="Script" uid="uid://cmntfc7j3ubfi" path="res://combat/effects/effect.gd" id="8_fx"]
 [ext_resource type="Resource" path="res://combat/effects/modifier/ignite/ignite_placer_t2.tres" id="10_ip"]
 [ext_resource type="Resource" uid="uid://u3na7oo1fvay" path="res://combat/effects/modifier/ignite/ignite_applier_pips_t1.tres" id="11_iap"]
-[ext_resource type="Resource" uid="uid://dactf1adcplv4" path="res://combat/effects/modifier/ignite/ignite_applier_duration_t1.tres" id="12_iad"]
-[ext_resource type="Resource" path="res://combat/effects/modifier/mark/mark_placer_base_t2.tres" id="13_mpb"]
 [ext_resource type="Resource" uid="uid://cmw65bx0dwbfm" path="res://combat/effects/modifier/lucky/lucky_applier_pips_t1.tres" id="14_lap"]
 [ext_resource type="Script" uid="uid://d14d6b3tsbp1s" path="res://combat/token/glyph.gd" id="15_gs"]
-[ext_resource type="Resource" uid="uid://cx81l3beqre8m" path="res://combat/effects/modifier/mark/mark_glyph.tres" id="16_gm"]
 [ext_resource type="Resource" path="res://combat/effects/modifier/lucky/lucky.tres" id="17_gl"]
 [ext_resource type="Resource" uid="uid://pub0vo1hj2d" path="res://combat/effects/modifier/ignite/ignite.tres" id="18_gi"]
 [ext_resource type="Resource" uid="uid://bj02f4lj6dywm" path="res://combat/effects/modifier/lucky/lucky_random_dice_t4.tres" id="19_lrd"]
-[ext_resource type="Resource" uid="uid://bx1g665vdbd65" path="res://combat/effects/modifier/mark/mark_random_dice_t4.tres" id="20_mrd"]
-[ext_resource type="Resource" path="res://combat/effects/modifier/mark/mark_placer_slot.tres" id="21_mps"]
 [ext_resource type="Resource" path="res://combat/effects/modifier/lucky/lucky_placer_slot.tres" id="22_lps"]
-[ext_resource type="Resource" path="res://combat/effects/modifier/max/max_placer_slot.tres" id="23_xps"]
 [ext_resource type="Resource" uid="uid://da8hn4axg31qh" path="res://voyage/rooms/room_spiral.tres" id="24_rs"]
 [ext_resource type="Resource" path="res://voyage/rooms/room_sun.tres" id="25_ru"]
+[ext_resource type="Resource" path="res://voyage/rooms/room_sun_upgraded.tres" id="26_rsu"]
+[ext_resource type="Resource" path="res://voyage/rooms/room_poly_switch.tres" id="27_poly"]
+[ext_resource type="Resource" path="res://voyage/rooms/room_cheap_replica.tres" id="28_chea"]
+[ext_resource type="Resource" path="res://voyage/rooms/room_alien_upgraded.tres" id="29_alie"]
 
 [resource]
 script = ExtResource("1_floor")
-room_pool = Array[ExtResource("2_room")]([ExtResource("3_a"), ExtResource("4_g"), ExtResource("6_c"), ExtResource("5_al"), ExtResource("25_ru")])
+easy_pool = Array[ExtResource("2_room")]([ExtResource("3_a"), ExtResource("5_al"), ExtResource("25_ru")])
+hard_pool = Array[ExtResource("2_room")]([ExtResource("26_rsu"), ExtResource("4_g"), ExtResource("27_poly"), ExtResource("28_chea"), ExtResource("29_alie")])
+rest_pool = Array[ExtResource("2_room")]([ExtResource("6_c")])
 boss_pool = Array[ExtResource("2_room")]([ExtResource("7_b"), ExtResource("24_rs")])
-boon_pool = Array[ExtResource("8_fx")]([ExtResource("10_ip"), ExtResource("11_iap"), ExtResource("12_iad"), ExtResource("13_mpb"), ExtResource("14_lap"), ExtResource("19_lrd"), ExtResource("20_mrd"), ExtResource("21_mps"), ExtResource("22_lps"), ExtResource("23_xps")])
-family_glyph_list = Array[ExtResource("15_gs")]([ExtResource("16_gm"), ExtResource("17_gl"), ExtResource("18_gi")])
+boon_pool = Array[ExtResource("8_fx")]([ExtResource("10_ip"), ExtResource("11_iap"), ExtResource("14_lap"), ExtResource("19_lrd"), ExtResource("22_lps")])
+family_glyph_list = Array[ExtResource("15_gs")]([ExtResource("17_gl"), ExtResource("18_gi")])
 threshold = 25
 dossier = 5

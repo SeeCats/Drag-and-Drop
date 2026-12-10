@@ -10,3 +10,5 @@ class_name MonsterResource
 ## times this monster must be killed; each spare life refills HP to max
 @export var life_count : int = 1
 @export var pattern_list : Array[Pattern] = []
+## interpreters for this monster's tokens; run on the monster's own EffectHost, never the player's
+@export var effect_list : Array[Effect] = []

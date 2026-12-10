@@ -13,4 +13,5 @@ var row : Row = Row.DICE
 var index : int = 0
 var glyph : Glyph = Token.NONE
 var pips : int = 0
-var duration : int = 1
+## rounds the token lasts; -1 (TokenIcon.INFINITE) = until overwritten or consumed (the default, GDD §5)
+var duration : int = -1

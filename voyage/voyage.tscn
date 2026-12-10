@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dwvvqm0pbl8fl" path="res://combat/widgets/circle_button.gd" id="3_f2lms"]
 [ext_resource type="Script" uid="uid://4mhka2atb3xy" path="res://combat/radial_bar/radial_bar.gd" id="4_4wg2g"]
 [ext_resource type="Script" uid="uid://7qs3w28qnihh" path="res://combat/widgets/damage_preview.gd" id="10_v2mva"]
+[ext_resource type="Script" path="res://combat/widgets/mods_button.gd" id="90_mods"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uvi3i"]
 bg_color = Color(0, 0, 0, 0)
@@ -429,3 +430,20 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_6m5cn")
 theme_override_styles/focus = SubResource("StyleBoxFlat_8bjtk")
 text = "✓"
 script = ExtResource("3_f2lms")
+
+[node name="ModsButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -96.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 26
+text = "Mods"
+script = ExtResource("90_mods")

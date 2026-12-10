@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TokenPlacer" format=3]
+
+[ext_resource type="Resource" path="res://combat/effects/modifier/anti_mark/anti_mark.tres" id="1_glyph"]
+[ext_resource type="Script" uid="uid://bie7eivvvfi4y" path="res://combat/effects/modifier/token_placer.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+chance_per_tier = 1.0
+glyph = ExtResource("1_glyph")
+row = 2
+index_type = 2
+id = "commit_overwrite_test"
+description = "DEBUG (F7 test): every commit, overwrite a random monster token with Anti mark"
+trigger_list = 16
+tier = 1

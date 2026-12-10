@@ -4,8 +4,14 @@ class_name FloorResource
 # One floor of the dungeon: its room pool, its boss, and its economy numbers.
 
 @export var floor_name : String = "Floor 1"
-## the frontier draws from these
-@export var room_pool : Array[RoomResource] = []
+## fight rooms drawn until hard_after rooms have passed
+@export var easy_pool : Array[RoomResource] = []
+## fight rooms drawn from then on (replaces easy_pool); upgraded monsters + elites
+@export var hard_pool : Array[RoomResource] = []
+## non-fight rooms (campfire, ...), drawable all floor long
+@export var rest_pool : Array[RoomResource] = []
+## rooms advanced (passes count) before the hard pool takes over
+@export var hard_after : int = 5
 ## boss candidates; the run rolls ONE at start (the mark), forced into the frontier at threshold
 @export var boss_pool : Array[RoomResource] = []
 ## mods offered as fight-clear boons (pick 1 of 3 or skip)

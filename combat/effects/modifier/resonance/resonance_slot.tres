@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Glyph" format=3]
+
+[ext_resource type="Script" path="res://combat/token/glyph.gd" id="1_glyph"]
+[ext_resource type="Texture2D" path="res://combat/effects/modifier/resonance/resonance_slot.svg" id="2_art"]
+
+[resource]
+script = ExtResource("1_glyph")
+id = "resonance_slot"
+texture = ExtResource("2_art")
+color = Color(0.552941, 0.745098, 0.192157, 1)
+container = false

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RoomResource" format=3]
+
+[ext_resource type="Script" uid="uid://beepimqmyyha1" path="res://voyage/room_resource.gd" id="1_room"]
+[ext_resource type="Resource" path="res://character/monster/sun/sun_upgraded.tres" id="2_monster"]
+
+[resource]
+script = ExtResource("1_room")
+type = 0
+room_name = "blazing ground"
+monster = ExtResource("2_monster")
+info_payout = 9

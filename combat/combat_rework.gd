@@ -33,37 +33,43 @@ var _monster : Monster            # spawned from a MonsterResource; the rework r
 var _player : PlayerCharacter     # lean entity; the rework reads its hp (mirrors _monster)
 @export var player_data : PlayerResource
 
-# ---view refs ---------------------------------------------------------
+# ---view refs (legacy screen; bound in _bind_view, which other screens override) ---
 ## list of slots(base, mult, anti)
-@onready var _slot_list : Array[DiceSlot] = [
-	%BaseSlot,
-	%MultSlot,
-	%AntiSlot,
-]
-@onready var _monster_icon_list = [
-	%MonsterBaseIcon,
-	%MonsterMultIcon,
-	%MonsterAntiIcon,
-]
+var _slot_list : Array[DiceSlot] = []
+var _monster_icon_list : Array = []
+var _chip_row : ChipRow
+var _damage_preview : DamagePreview
+var _scouter_ring : RadialBar
+var _monster_texture : TextureRect
+var _hp_ring : RadialBar
+var _hp_text : RichTextLabel
+var _phase_label : RichTextLabel
+var _cancel_button : Button
+var _confirm_button : Button
 
-@onready var _chip_row : ChipRow = %ChipRow
-@onready var _damage_preview : DamagePreview = %DamagePreview
-@onready var _scouter_ring : RadialBar = %ScouterRing
-@onready var _monster_texture : TextureRect = %MonsterTexture
-@onready var _hp_ring : RadialBar = %HpRing
-@onready var _hp_text : RichTextLabel = %HpText
-@onready var _phase_label : RichTextLabel = %PhaseLabel
-@onready var _cancel_button : Button = %CancelButton
-@onready var _confirm_button : Button = %ConfirmButton
-# next-hint ref comes next (#11)
+
+## Finds this screen's widgets and hooks its buttons (subclass screens override).
+func _bind_view() -> void:
+	_slot_list = [%BaseSlot, %MultSlot, %AntiSlot]
+	_monster_icon_list = [%MonsterBaseIcon, %MonsterMultIcon, %MonsterAntiIcon]
+	_chip_row = %ChipRow
+	_damage_preview = %DamagePreview
+	_scouter_ring = %ScouterRing
+	_monster_texture = %MonsterTexture
+	_hp_ring = %HpRing
+	_hp_text = %HpText
+	_phase_label = %PhaseLabel
+	_cancel_button = %CancelButton
+	_confirm_button = %ConfirmButton
+	_cancel_button.pressed.connect(cancel)
+	_confirm_button.pressed.connect(commit)
 
 
 ## Boot: wire signals, grant debug effects, spawn everything, start the FSM.
 func _ready() -> void:
+	_bind_view()
 	GlobalSignal.updated_roll.connect(render, CONNECT_DEFERRED)
 	CombatState.state_changed.connect(_on_state_changed)
-	_cancel_button.pressed.connect(cancel)
-	_confirm_button.pressed.connect(commit)
 	for e in debug_effect_list:
 		_fx.add(e)   # debug grants — must precede the first seam roll (planning entry)
 	_grant_base_mods()   # the always-on kit: every modifier .tres flagged base_mod
@@ -88,15 +94,19 @@ func _ready() -> void:
 # === OUT channel: state -> widgets =========================================
 ## Repaints every widget from current state.
 func render() -> void:
+	_push_view(_resolve())
+
+
+## Pushes the resolved preview into this screen's widgets (subclass screens override).
+func _push_view(r: Dictionary) -> void:
 	_push_dice()
 	_push_token()
 	_chip_row.set_roll(_monster_pattern())
-	var r : Dictionary = _resolve()
 	_push_deal(r)
 	_push_subtext(r)
 	_push_rings(r)
 	_push_phase()
-	
+
 
 
 ## Pushes each die's value and element into its slot, token-decorated.
@@ -111,14 +121,14 @@ func _push_dice() -> void:
 		_slot_list[i].set_element(_run_dice_list[i].element)
 
 
-# Lucky shows the upside ("4+"); max shows the plain roll (the M badge + subtext carry the lock — "3→6" overflowed the face).
+# Lucky shows the upside ("4+").
 ## The face string for a die, decorated by its own and its slot's tokens.
 func _face_text(i: int, die: DiceResource) -> String:
 	var ids : Array[String] = []
 	for token in [die.current_token, _player_slot_token_list[i]]:
 		if token and token.glyph:
 			ids.append(token.glyph.id)
-	if "lucky" in ids and "max" not in ids:
+	if "lucky" in ids:
 		return "%d+" % die.current_value
 	return str(die.current_value)
 
@@ -231,10 +241,12 @@ func _push_phase() -> void:
 func _on_state_changed(from, to) -> void:
 	if from == CombatState.State.PLAYER_PLANNING:
 		_fx.tick_statuses()   # status durations are FSM-clocked: one planning phase spent
-		_tick_board()
 	if to == CombatState.State.PLAYER_PLANNING:
 		move_done = false
 		roll_dice()          # fresh hand each round (face_value_list reroll; element_list persist), then snapshot it
+		_land_monster_placements()   # after the roll seam, so a monster token overwrites the player's on that cell
+		_fire_monster_seam(Effect.Trigger.MONSTER_LAND)
+		_publish_monster_pattern()
 		_snapshot()          # cancel restores THIS round's rolled hand
 		_turn_action = {"type": "pass"}   # default; a swap/rotate overwrites it
 		RunLog.begin_round(_dice_snapshot(), CurrentRoll.current_monster_pattern.duplicate(),
@@ -249,6 +261,7 @@ func _on_state_changed(from, to) -> void:
 		# PLAYER_ATTACK -> ROUND_START only happens on a revive's counter-skip — that round still needs closing.
 		if from in [CombatState.State.MONSTER_ATTACK, CombatState.State.PLAYER_ATTACK]:
 			RunLog.record_result(_player.hp.current_hp, _monster.hp.current_hp)   # round survived → log it
+			_tick_board()   # tokens age at round end, so a 1-round token stays up (and shown) through the resolve it shaped
 	elif to == CombatState.State.WIN:
 		RunLog.record_result(_player.hp.current_hp, _monster.hp.current_hp)
 		RunLog.end_fight(_player.hp.current_hp)
@@ -338,6 +351,9 @@ func commit() -> void:
 	_fire_commit_event()   # BEFORE the publish: lucky upgrades must land on the dice first; reactions fire on COMMIT, not staging, so Cancel can't farm them
 	render()
 	CurrentRoll.current_player_pattern = _project(_face_values(), _elements(), true)   # publish through the projection seam
+	_publish_monster_pattern()
+	RunLog.record_monster_roll(CurrentRoll.current_monster_pattern.duplicate(), CurrentRoll.current_monster_extra_list.duplicate())   # what actually resolves
+	_fire_monster_seam(Effect.Trigger.MONSTER_COMMIT)   # after the publish: commit-time growth counts from next round
 	RunLog.record_action(_turn_action, _dice_snapshot())
 	CombatState.end_player_turn()
 
@@ -358,9 +374,17 @@ func _fire_commit_event() -> void:
 			_player_slot_token_list[upgrade.slot].expire()
 		else:
 			die.current_token.expire()
+	var landed : Array = []
+	if not ev.token_write_list.is_empty():
+		ev.trigger = Effect.Trigger.STAGED_WRITES   # appliers tune commit writes the same way they tune roll writes
+		_fx.dispatch(ev, effect_trace)
+		_apply_token_write_list(ev)   # after the upgrades (so a fresh token isn't spent) and before both publishes (so an overwrite counts this round)
+		landed = _describe_writes(ev.token_write_list)   # after the apply: dice-sized pips are rolled there
 	if ev.acted.is_empty():
 		return
 	var entry : Dictionary = {"trigger": "COMMIT", "acted": ev.acted}
+	if not landed.is_empty():
+		entry["landed"] = landed
 	if not ev.face_upgrade_list.is_empty():
 		entry["face_upgrades"] = ev.face_upgrade_list.duplicate(true)
 	if ev.hp_delta != 0 and _player and _player.hp:
@@ -488,6 +512,51 @@ func _apply_token_write_list(event: GameEvent)->void:
 		cell.duration = write.duration 
 
 
+## Puts this round's monster tokens on the board through the write door and buffers a log entry.
+func _land_monster_placements() -> void:
+	if not _monster or not _monster.round_pattern or _monster.round_pattern.placement_list.is_empty():
+		return
+	var ev := GameEvent.new()
+	for placement in _monster.round_pattern.placement_list:
+		if not placement or not placement.glyph:
+			continue   # half-authored entry in the inspector
+		ev.token_write_list.append(placement.to_write())
+	_apply_token_write_list(ev)
+	_pending_round_events.append({"trigger": "MONSTER_PLACE", "landed": _describe_writes(ev.token_write_list)})
+
+
+## Log form of token writes: row, cell, glyph id, pips.
+func _describe_writes(write_list: Array[TokenWrite]) -> Array:
+	var out : Array = []
+	for write in write_list:
+		out.append({"row": TokenWrite.Row.keys()[write.row], "index": write.index,
+			"glyph": write.glyph.id, "pips": write.pips})
+	return out
+
+
+# LAND fires before begin_round opens the round, so its log entry is buffered; COMMIT logs straight into the open round.
+## A real monster seam (MONSTER_LAND / MONSTER_COMMIT): interpreters stage lasting state and token writes; the seam applies them.
+func _fire_monster_seam(trigger: Effect.Trigger) -> void:
+	if not is_instance_valid(_monster) or not _monster.round_pattern:
+		return
+	var ev := MonsterSeamEvent.new()
+	ev.trigger = trigger
+	_stamp_board(ev)
+	ev.value_list.assign(_monster.live_value_list)
+	ev.color_list = _monster.live_color_list.duplicate()
+	_monster.fx.dispatch(ev, effect_trace)
+	for element in ev.color_bonus_delta:
+		_monster.color_bonus[element] = _monster.color_bonus.get(element, 0) + ev.color_bonus_delta[element]
+	_apply_token_write_list(ev)
+	if ev.acted.is_empty():
+		return
+	var entry : Dictionary = {"trigger": Effect.Trigger.keys()[trigger], "acted": ev.acted, "color_bonus": _monster.color_bonus.duplicate()}
+	if trigger == Effect.Trigger.MONSTER_LAND:
+		_pending_round_events.append(entry)
+	else:
+		RunLog.record_event(entry)
+
+
 ## Ages every board token one round; expired tokens become empty.
 func _tick_board() -> void:
 	for row_list in [_dice_tokens(), _player_slot_token_list, _monster_token_list]:
@@ -557,23 +626,25 @@ func _push_monster_texture() -> void:
 		_monster_texture.texture = _monster.data.texture
 
 
-## the Tab-toggled current-mods overlay (debug; menu-button surface later)
+## the F1 debug overlay: every active effect incl. the base kit (the Mods button shows only run boons)
 var _mod_panel : ModReadoutPanel
 
 
-## Tab toggles the current-mods readout.
+## F1 toggles the debug readout of everything active this fight.
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
 		if _mod_panel == null:
 			_mod_panel = ModReadoutPanel.new()
 			add_child(_mod_panel)
 			_mod_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 40)
 		_mod_panel.toggle(_mod_readout())
+		if _mod_panel.visible:
+			RunLog.record_mods_view("combat", "f1", RunState.rooms_advanced, _fx.effect_list.size())   # f1 counts every registered effect, base kit included
 
 
 ## One line per registered effect: id, tier, duration, bench state, live state.
 func _mod_readout() -> String:
-	var lines : Array[String] = ["[b]current mods[/b]"]
+	var lines : Array[String] = ["[b]active this fight[/b] (debug)"]
 	for e in _fx.effect_list:
 		var line : String = "%s  t%d" % [e.id, e.tier]
 		if e.duration > 0:
@@ -672,9 +743,35 @@ func _respawn_monster() -> void:
 	_log_begin_fight()    # open the next fight's log record (player + HP persist)
 
 
-## Current round's monster roll [base, mult, anti, anti_type].
+## Current round's projected monster roll [base, mult, anti, anti_type].
 func _monster_pattern() -> Array:
-	return CurrentRoll.current_monster_pattern
+	return _project_monster().to_pattern()
+
+
+# Fallback (no monster yet) reads the last published numbers; its colours are a placeholder.
+## The monster's numbers right now: live dice + lasting colour bonuses, then its interpreters (dry, previews included).
+func _project_monster() -> MonsterProjectEvent:
+	var ev := MonsterProjectEvent.new()
+	ev.trigger = Effect.Trigger.MONSTER_PROJECT
+	if not is_instance_valid(_monster) or not _monster.round_pattern:
+		var p : Array = CurrentRoll.current_monster_pattern
+		ev.value_list.assign([p[0], p[1], p[2]])
+		ev.color_list = [Rollables.Element.GREEN, Rollables.Element.BLUE, p[3]]
+		return ev
+	ev.value_list.assign(_monster.live_value_list)
+	ev.color_list = _monster.live_color_list.duplicate()
+	for i in ev.value_list.size():
+		ev.value_list[i] += _monster.color_bonus.get(ev.color_list[i], 0)
+	_stamp_board(ev)
+	_monster.fx.dispatch(ev)
+	return ev
+
+
+## Publishes the projected monster roll + extra hits for the FSM to resolve (planning entry + commit; the only writer).
+func _publish_monster_pattern() -> void:
+	var projected : MonsterProjectEvent = _project_monster()
+	CurrentRoll.current_monster_pattern = projected.to_pattern()
+	CurrentRoll.current_monster_extra_list = projected.extra_hit_list.duplicate()
 
 
 
@@ -683,26 +780,40 @@ func _resolve() -> Dictionary:
 	var slot : int = _pending_slot()
 	# The gamble fold: the pending die's own possible faces, not an assumed 1..6 (deterministic roll types collapse to exact).
 	var trials : Array = _run_dice_list[slot].possible_face_list(_run_dice_list[slot].current_value) if slot != -1 else [-1]
-	var monster_pattern : Array = _monster_pattern()
+	var projected : MonsterProjectEvent = _project_monster()
+	var monster_pattern : Array = projected.to_pattern()
 	var deal : Array[int] = []
 	var take : Array[int] = []
 	var per_hit : Array[int] = []
 	var hits : Array[int] = []
+	var m_per_hit : Array[int] = []
+	var m_hits : Array[int] = []
+	var raw_base : Array[int] = []
+	var raw_mult : Array[int] = []
 	for v in trials:
 		var vals : Array = _face_values()
 		if slot != -1:
 			vals[slot] = v
 		var pattern : Array = _project(vals, _elements())   # projection seam: previews see roll-modifying effects
-		var o : Dictionary = CurrentRoll.compute_outcome(pattern, monster_pattern)
+		var o : Dictionary = CurrentRoll.compute_outcome(pattern, monster_pattern, projected.extra_hit_list)
 		deal.append(o.player.total)
 		take.append(o.monster.total)
 		per_hit.append(o.player.per_hit)
 		hits.append(o.player.hits)
+		m_per_hit.append(o.monster.per_hit)
+		m_hits.append(o.monster.hits)
+		raw_base.append(pattern[0])
+		raw_mult.append(pattern[1])
 	return {
 		"deal": [deal.min(), deal.max()],
 		"take": [take.min(), take.max()],
 		"per_hit": [per_hit.min(), per_hit.max()],
 		"hits": [hits.min(), hits.max()],
+		"m_per_hit": [m_per_hit.min(), m_per_hit.max()],
+		"m_hits": [m_hits.min(), m_hits.max()],
+		"raw_base": [raw_base.min(), raw_base.max()],
+		"raw_mult": [raw_mult.min(), raw_mult.max()],
+		"m_extra": projected.extra_hit_list.duplicate(),
 	}
 
 

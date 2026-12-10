@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" uid="uid://k3dthoavmsp4" path="res://character/monster/monster_resource/monster_resource.gd" id="1_mres"]
+[ext_resource type="Script" uid="uid://c8kxp3x8jkr5q" path="res://character/monster/pattern/pattern.gd" id="2_ptn"]
+[ext_resource type="Texture2D" path="res://character/monster/alien/u_fg0tkeqgiy-monster-8589461_1920.png" id="3_art"]
+
+[sub_resource type="Resource" id="Pattern_1"]
+script = ExtResource("2_ptn")
+base = 1
+base_color = 1
+mult = 1
+mult_color = 2
+anti = 3
+anti_color = 0
+
+[sub_resource type="Resource" id="Pattern_2"]
+script = ExtResource("2_ptn")
+base = 1
+base_color = 0
+mult = 1
+mult_color = 2
+anti = 3
+anti_color = 1
+
+[sub_resource type="Resource" id="Pattern_3"]
+script = ExtResource("2_ptn")
+base = 5
+base_color = 0
+mult = 3
+mult_color = 2
+anti = 3
+anti_color = 1
+
+[resource]
+script = ExtResource("1_mres")
+monster_name = "Upgraded Alien"
+texture = ExtResource("3_art")
+max_hp = 40
+pattern_list = Array[ExtResource("2_ptn")]([SubResource("Pattern_1"), SubResource("Pattern_2"), SubResource("Pattern_3")])

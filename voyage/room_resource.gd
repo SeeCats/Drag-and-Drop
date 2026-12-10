@@ -15,3 +15,8 @@ enum Type {MONSTER, ELITE, CAMPFIRE, BROKER, TRADER, BOSS}
 @export var info_payout : int = 10
 ## the boon family this room advertises (right square on its card)
 @export var boon_glyph : Glyph
+
+
+## The info this room pays on clear; elites pay double their authored payout.
+func payout() -> int:
+	return info_payout * 2 if type == Type.ELITE else info_payout

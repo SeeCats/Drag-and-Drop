@@ -1,3 +1,122 @@
+## 2026-12-10 (Code Claude — §0 corrections 0.1–0.4)
+
+- **0.1** Max family deleted (`modifier/max/`), dropped from the boon pool; `_face_text` no longer special-cases it.
+- **0.2** Old Mark deleted (effect, `mark_glyph`, 3 placers, 3 appliers); `modifier/mark/` keeps only the new +1dN glyph. Floor families now Lucky + Ignite. `TokenIcon.tscn`'s editor preview glyph → none.
+- **0.3** `draw_boons` = held tier + 1, cap 3, never offered at the cap; interpreters only while unheld; no rolled tiers (`TIER_WEIGHT`/`_roll_tier` gone). `grant` replaces the held entry. Empty draw skips the boon screen.
+- **0.4** `TokenWrite.duration` default 1 → -1 (no expiry); deleted `ignite_applier_duration_t1` and the base-kit `lucky_applier_t0`.
+- Left: boon pool = ignite_placer, ignite_applier_pips, lucky_applier_pips, lucky_random_dice, lucky_placer_slot; base kit = ignite_effect, lucky_effect. Expect Ignite to dominate (permanent burns on the old payload) until its family rework; Lucky still consumed at commit until 0.5. `balance_sim` / `quick_sim_mods` still model Max + old Mark (stale for mod numbers).
+
+## 2026-12-10 (Code Claude — F7: commit-time writes)
+
+- The commit seam now applies token writes (STAGED_WRITES appliers first), after Lucky's face upgrades and before both publishes + `MONSTER_COMMIT`, so a commit overwrite of a monster token counts the same round. Logged as `landed` on the COMMIT event. No shipped mod places at commit yet, so play is unchanged; debug test mod `combat/effects/debug/commit_overwrite_test.tres`. Gives the hard monsters their counterplay once a family uses it.
+
+## 2026-12-10 (Code Claude + owner — M8: hard list filled)
+
+- Built from `monster-list-2026-12-09.md` drafts, all HP 40, payout 9, in floor_one's hard pool (now 5 fights, so campfires after room 5 drop from 1 in 3 to 1 in 6):
+  - **Poly Switch** (`poly_switch/`, alligator2 art): Red 3 always ANTI; Green 4 / Blue 2 swap BASE↔MULT each round; growth token on its MULT every round; `GrowthEffect` (cell MULT, Green) gives Green +1 for the fight at each commit where Green sits in MULT.
+  - **Cheap Replica** (`cheap_replica/`, alligator art): the mirror — Green 3 always ANTI (evade); Red 4 / Blue 2 swap; token on BASE, Red +1.
+  - **Upgraded Alien** (`alien/alien_upgraded.tres`): 1×1 armor 3 → 1×1 evade 3 → spike 5×3 evade 3.
+- RULING (owner): no spike round for Poly Switch / Cheap Replica yet; growth is their escalation.
+- Known gap: no commit-time overwrite (F7) yet, so growth can't be stopped and fires every other round. Numbers are drafts judged against pre-§0 mods.
+
+## 2026-12-10 (Code Claude + owner — Mods button)
+
+- Owner: a bottom-right button that shows the mods gathered this run. RULINGS: lists **run boons with tier + description** (base kit not listed); on **both** screens. Built as `ModsButton` (160×56 at the 40px margin, caption 26, height = ✕ ✓), which owns the panel and is now the only Tab handler; voyage's old Tab readout is deleted; combat's debug view of everything active (base kit, benched, live state) moved to **F1** (briefly deleted by mistake, restored at owner's objection). Panel text bumped to 26 for 1080p. Owner (after a run: "absolutely worked"): every panel opening is logged to the run's `mods_views` (screen, click/tab, room, mods held, fight/round in combat). F1 debug openings log too (`via "f1"`, mods = all registered effects). ui-spec §2 row added (Code-maintained, owner-directed).
+
+## 2026-12-09 (Code Claude + owner — M6: floor pools; Sun split)
+
+- Owner lost to Sun-with-Toxic as the first two rooms. Cause (Code's): Toxic had been put on the base Sun, but the monster list has two Suns. Split: `sun.tres` = base Sun, plain 4×2 (easy); new `sun_upgraded.tres` "Scorching Sun" (Toxic, numbers unchanged) + room "blazing ground" (hard).
+- `FloorResource.room_pool` → `easy_pool` / `hard_pool` / `rest_pool` + `hard_after` (5). RULING (owner): after the 5th room (passes count) the hard pool **replaces** the easy one; elites sit **in the hard list**, no separate slot. Ghost's room is now type ELITE. floor_one: easy = Alligator, Alien, Sun; hard = Scorching Sun, Ghost; rest = campfire.
+- RULING (owner, 12-10): **elites pay double info** ("connection gain"). Built as a rule, `RoomResource.payout()` (ELITE → 2× `info_payout`), read by the card and `report_clear`; Ghost now pays 18.
+- Side effect: campfire odds rose (1 in 5 before → 1 in 4 easy, 1 in 3 hard) because draws are uniform over fight + rest rooms. Flagged; weights if it matters.
+
+## 2026-12-09 (Code Claude + owner — M7: Toxic, Ethereal, growth interpreters)
+
+- Resolver: `compute_outcome` takes an optional `monster_extra` list appended to the monster's ledger after anti (smallest slice of F4); Toxic uses it, so it ignores anti, shows in the Take preview ("Take 4 × 2 + 2 = 10") and pops its own damage numbers (hit amounts now publish per ledger entry). Run log stores `monster_extra`; validator adds it to take (still ALL CLEAN on 73 old runs). Consequence: if Sun dies first, that round's Toxic doesn't fire.
+- Ethereal: projection override (`EtherealEffect.override` Pattern) while its token is on the monster's chips. Token ageing moved from planning exit to round end so a 1-round Ethereal stays up and shown through its own resolve.
+- Growth (owner: "all three now"): `GrowthEffect` on new trigger `MONSTER_COMMIT`, fired after the commit publish. Guesses: grows at commit (a commit-time overwrite stops it), counts from next round, colour authored on the effect. Not attached to any monster. `MonsterLandEvent` renamed `MonsterSeamEvent` (shared by LAND and COMMIT).
+- Content (owner): Sun gets the Toxic interpreter, numbers left as-is (harder until M8). Ghost re-authored to the elite draft: HP 48, physical 6×2 / ethereal / ethereal / physical 2×6; ethereal rounds place a 1-round Ethereal on its ANTI chip, which makes it 2×3 with evade 6. Ghost is still in the easy room pool (M6 moves it).
+
+## 2026-12-09 (Code Claude — M4: monster live dice + projection)
+
+- The monster lands its pattern into live dice on its node; lasting state is `color_bonus` (per colour, whole fight; owner default: kept through revives). Monster token interpreters live in `MonsterResource.effect_list` on the monster's own EffectHost. New triggers `MONSTER_LAND` (real, once per round after placements) and `MONSTER_PROJECT` (dry, every projection incl. previews), with `MonsterLandEvent` / `MonsterProjectEvent`.
+- The controller is now the only writer of `CurrentRoll.current_monster_pattern` (projected; planning entry + commit); `current_monster_color_list` and `Pattern.to_array()` removed. Commit re-logs `monster_roll` via `RunLog.record_monster_roll` if the projection changed. No monster has effects yet, so every number is unchanged; consumers come with M7.
+
+## 2026-12-09 (Code Claude — M2/M3: monster token placements)
+
+- New `PatternPlacement` resource (glyph, pips, duration, row, fixed index or random within the row); `Pattern.placement_list` holds them. On entering planning the controller rolls the hand, then lands the monster's placements through the one write door, so a monster token overwrites the player's on that cell; each landing logs a `MONSTER_PLACE` event. `Monster.round_pattern` = this round's pattern (`current_pattern` is a round ahead by then).
+- Owner choice: Sun now places Toxic (2 pips, random player die, every round) as the live test. Toxic does nothing until its interpreter (M7). Flagged on M7: Ethereal's duration vs `_tick_board` timing.
+
+## 2026-12-09 (Code Claude — M1: Pattern as a complete type)
+
+- `Pattern` is now three dice with a colour each (`base/mult/anti` + `*_color`); `type` and `anti_type` dropped (the anti mode = the ANTI die's colour, same rule as the player). All 18 patterns embedded as sub-resources in the six monster `.tres` files; the separate `*_pattern*.tres` files are deleted. Conversion by `tools/migrate_patterns_m1.py`, checked: every pattern gives the identical resolver array, so no balance change and `balance_sim` numbers stand. The PC screen's all-RGB stand-in is gone; mark dice read `CurrentRoll.current_monster_color_list`. Closes gap F1 + M1.
+- Deferred to M2/M3: the token placement list (its shape depends on how placements land, so it's not added unused). CLAUDE.md updated.
+
+## 2026-12-09 (Code Claude + owner — Pattern design agreed; monster list read)
+
+- Owner design for monster patterns: `Pattern` becomes a complete type (dice value + colour per slot, plus token placements: which token, pips, where); a monster is a list of patterns it rotates through; **most monster behaviour is written in the token language** (owner), so no separate "actions" layer. Parked ⚑ for Design: cutscenes / dialogue-ish skill checks on each life lost (the revive gate is the single hook point).
+- Read `docs/monster-list-2026-12-09.md` (another session, today). It settles the round-start ordering rule and adds two requirements to the Pattern design: random-within-a-row placement targets (upgraded Sun) and monster tokens that change the monster's own numbers (Ghost's Ethereal override, Poly Switch growth), i.e. live monster die values + a monster projection hook. Added as gap-list §2b (M1–M8).
+- RULING (owner): **Toxic lands on a random player die** (settles chip vs dice). Monster number changes happen **through the token interpreter, never by writing the pattern resource**: the pattern lands into live monster dice, land-time token events may store lasting monster state (Poly Switch growth), and a pure monster projection applies stored bonuses + token overrides (Ghost's Ethereal) on every board change, previews included. `monster-list-2026-12-09.md` updated to match (Toxic rule + upgraded Sun: player die), at owner direction.
+
+## 2026-12-09 (Code Claude + owner — token icons installed)
+
+- Owner's token icons placed by filename, each with a `Glyph` resource in its family folder (not yet used by any code): `toxic/`, `mark/` (new +1dN mark), `anti_mark/` (canvas padded 107×36 → square so the badge doesn't draw it 3× wide), `stability/`, `puncture/`, `vuln/`, `volatility/`, `shield/`. Imports at svg scale 2. Glyph colours: Stability Green, Volatility Blue, Toxic System green, the elementless ones neutral (badges render white anyway; colour is for family surfaces).
+- `star.svg` (Lucky) and `droplet.svg` (Ignite) are identical to the shipped ones. Old `M` (Max, cut; also contains live text), `halo`, `Triangle`, `Icon Og`, `drawing-5`, `spiral` not installed.
+- Ethereal + growth-token icons (owner, from `Asset/SimpleIcons`): `ethereal/ethereal.svg` (source file was spelled `ethreal.svg`) and `replica/replica.svg` (Poly Switch / Cheap Replica growth token), glyph ids `ethereal` / `replica`, neutral colour. Gap list M7 updated.
+- Resonance (owner, same day): **two icons, one per form** — `resonance/resonance_dice.svg` (die form) and `resonance/resonance_slot.svg` (slot form), drawn as two halves of one figure, with glyphs `resonance_dice` / `resonance_slot` (Green). The interpreter pairs a die wearing the dice glyph with the slot wearing the slot glyph. Owner on Lucky vs Puncture: different enough to humans; no change. Temporary id clash: new `mark.tres` and the old mark's `mark_glyph.tres` both use id "mark" until gap item 0.2 deletes the old mark.
+
+## 2026-12-09 (Code Claude + owner — Riposte and Toxic ruled)
+
+- RULING (owner): **Riposte** = tiered mod, every 4 / 3 / 2 evades deal damage equal to current BASE. **Toxic** = monster-only token, deals damage equal to its pips (Sun places it, on player dice). Recorded in the launch roster (with open details + working readings: an "evade" = each deleted hit; Toxic damages once per round and bypasses anti) and added to the gap list as 2.11 / 2.12.
+- **Flag for Design (out-of-lane GDD edit):** GDD §5's line claiming Riposte was "implemented inside compute_outcome" was false; replaced with the 12-09 rulings. Design to review the wording.
+
+## 2026-12-09 (Code Claude — code gap list written)
+
+- `docs/code-gap-2026-12-09.md`: launch roster vs. code, read-only. §0 cheap corrections (cut Max and old mark, tier cap 3, no-expiry tokens, Lucky never consumed), 11 foundations (pattern colours, floor-at-own-min, base armor/evasion + pierce/accuracy, resolver ledger point, dice-valued tokens, cause-tagged deaths, commit write door, generator system, dice pipeline, stats, mode predicates), 10 token families with deps and sizes, content/tooling, a suggested order, ~25–30 sessions total.
+- Mismatches flagged: GDD §5 claims Riposte is built (it isn't, and it's not on the roster); Sun's "Toxic" is undefined; the dump's Parting Gift anchor still says "expires". Owner rulings needed listed in its §6.
+
+## 2026-12-09 (Code Claude + owner — launch roster filed)
+
+- Owner's 12-08 launch-roster rulings saved as `docs/launch-roster-2026-12-08.md` (the definite porting list; replaces "launch roster" as a pool). Headlines: all 10 token families ship (Max cut, None not shipped, player-side +1dN Mark added), Parting Gift reworked to fire on overwrite, ~60 suffixes, the trigger × target generator grammar, dice and stat mods. Open before the mark port: mark base N, pips meaning, re-roll timing, die/slot forms.
+- Owner confirmed (12-09): Lucky has no duration and is never consumed; every roll of its die is roll-twice-keep-higher until overwritten, and Parting Gift fires on that overwrite (code still consumes Lucky at commit: gap item). Catalogue heading "Resonance (Blue)" corrected to Green (Design-lane doc, flagged: one-word fix matching the 10-25 ruling).
+
+## 2026-12-08 (Code Claude + owner — mark dice all-RGB; ⚑ token-firing animation parked)
+
+- Mark dice stand-in colours now always one of each element: anti wears its mode's colour, base/mult take the other two in red-green-blue order (owner: "monster patterns should always consist of all rgb"). View only; real per-pattern elements still come with the rules port.
+- Run-log check: lucky fired 9× in the 12-08 run, 5 raised the die (twice 2 → 8 on the slime boss), 4 spent with no gain. Invisible on screen because it resolves at commit.
+- **⚑ Parked (owner): token-firing animation.** When a token acts, its die/slot does a ~0.3s pulse: scale up ~1.15× and back, a few degrees of tilt and back, a white flash on the frame (needs a small shader; modulate can't brighten the neon set). Triggers: lucky on the dice it rerolled at commit; mark/max at the commit publish (never on previews); ignite on the mark dice that burned. Needs one controller hook the old screen ignores. Token *placement* would get its own gentler animation. Also noted: a lucky die on BASE reads `+2+`; a small star might read better than the second `+` (owner's call).
+
+## 2026-12-08 (Code Claude + owner — fix: every die face showed 4)
+
+- First voyage run on the PC screen: all six dice showed the default "4" while Deal/Take were right. Cause: `die_view.gd` setter `set(value): value = value` (parameter shadows the property, so the face never updated). Fixed; gotcha added to CLAUDE.md.
+
+## 2026-12-08 (Code Claude + owner — voyage switched to the PC screen)
+
+- Owner: "not perfect but good enough." `voyage.gd` `COMBAT_SCENE` now loads `combat/pc/pc.tscn`; the old `CombatRework.tscn` stays as a one-line fallback. Full runs (frontier → fights → boss) now play on the new screen; next is the owner's run-through, then the GDD-vs-code gap list.
+
+## 2026-12-08 (Code Claude + owner — Branch 5 layout applied)
+
+- Owner's Branch 5 ("type scale + rhythm") adopted as the layout of record after a round on the wired PC screen sent him back to the drawing board. Mock + branch spec at `docs/combat-ui-mock-branch5/`; ui-spec §2 rewritten (layout only; branch mechanics lines still not canon).
+- `pc.tscn`: midfield is one centred block (columns 730/960/1190): mark dice y 442 → mark labels → Deal/Take preview (✕/✓ at the box ends) → player dice y 780 → labels; both dice rows at 0.87. Plates identical (440 wide, 32px text, 440×8 bar r4); mark plate at (1440, 40). Four type sizes (26/32/40/72). Chevrons at x 576/1280.
+- `die_view.tscn`: numeral 72, operator 40, `+1` badge 26px off the right edge.
+- Owner rulings: no TIER caption ("The Mark" only); default Godot font instead of Alegreya Sans. No controller code changed.
+- Midfield grouped: the 27 midfield nodes (both dice rows, labels, slot tokens, preview, ✕/✓, chevrons) are now children of a `Midfield` Control, nudged 40px right for optical centring (owner: "nudge it to the right just a bit"). Future nudges = one number (`Midfield` x); `%` lookups are unaffected by the reparent.
+- Owner ruling: monster art always stretched to exactly 280×464 (`MarkArt` stretch_mode keep-aspect → scale). Art not drawn at 280:464 will distort; author new monster art at that ratio.
+
+## 2026-12-07 (Code Claude + owner — PC screen wired to the controller)
+
+- `combat_rework.gd`: widget lookups moved from `@onready` into `_bind_view()`; `render()` split into `_resolve()` + `_push_view(r)`; `_resolve()` also returns the monster's per-hit/hits and the unreduced base/mult. No behaviour change on the old screen.
+- New `combat/pc/combat_pc.gd` (`CombatPC extends CombatRework`), attached to `pc.tscn` with `player_default.tres`. Paints dice (element art, `?` pending, `4+` lucky, selection ring, tokens), the mark's pattern dice, Deal/Take with reduced terms in red (Take 0 on a sure kill), HP bars + `20 → 14` text, round label, win/loss flash (held 1.2s). Input: click-click swap, chevrons rotate, ✕/✓, Space/Esc; a new move replaces the staged one.
+- `pc.tscn`: ✕/✓/chevrons are now flat Buttons, Deal/Take are RichTextLabels, three `TokenIcon` slot tokens replace the placeholder `M`. `DieView` gains `pressed`, a selection ring, and a real `TokenIcon`.
+- **Not verified in Godot yet** (written outside the editor). Voyage still loads the old scene; switch `COMBAT_SCENE` in `voyage.gd` after the owner plays a fight on `pc.tscn` (F6). Mark dice coloured by column/anti mode until patterns carry elements. Not built: mark glitch on kill, damage numbers.
+
+## 2026-12-07 (Code Claude + owner — Branch 3 "level, no tilt" layout applied)
+
+- Owner's Branch 3 spec adopted as the layout of record (ui-spec §2 rewritten). Mock HTML + the branch's own spec committed at `docs/combat-ui-mock-branch3/`. **Layout only**: its mechanics lines (lime 1–6, anti matching by colour) are prototype leftovers, not canon.
+- `pc.tscn` updated to match: level dice rows (player 0.9 scale at y 784, mark at y 720), slot shadows hidden, hunter at height 656, new `HandArt` layer (`assets/pc/hand.svg`, same 776×693 canvas as the hunter; translate 100,40 + scale 0.8 about the wrist), hunter plate moved to (40, 313) at 24/21px with a 420×8 bar, chevrons level, ✕/✓ and labels moved, new radial `Vignette` behind the stars (GradientTexture2D). Owner's starfield tuning kept.
+- Not built yet, waits for controller wiring: the mark glitch on kill, `20 → 14` HP text, red final-number-only reduced terms.
+- Mark plate size settled by the branch-3 HTML: no scale on the plate (box 1320,30 + padding 114/14 → content 1434,44, bar 446×9, right edge 1880). The spec's "0.85×" was stale: 446/525 = 0.85 against the previous Solo hunter plate, before Branch 3 shrank the hunter's to 420. Scene already matched; no change.
+
 ## 2026-11-30 — Easy and hard monster lists per floor
 
 - RULING (owner): deeper monsters are versions of shallower families, keep the signature, add one behavior per floor. GDD §6.

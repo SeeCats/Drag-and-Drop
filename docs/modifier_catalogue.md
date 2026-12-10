@@ -114,7 +114,7 @@ Ember Counter · Stoke · Backdraft · Afterburn · Marker · Bullseye · Swap M
 | Volatility early pop | pops at 5 / 4 / 3 pips | scalar t1..t3 | intake |
 | Volatility short fuse | placed with 1..3 pips | scalar t1..t3 | intake |
 
-### Resonance (Blue)
+### Resonance (Green, 10-25)
 | Name | Effect | Ladder | Status |
 |---|---|---|---|
 | Resonance pips | each token +2 / +4 / +6 pips, so a pair adds +4 / +8 / +12 to the detonation | scalar t1..t3 | intake, role pips (11-28) |

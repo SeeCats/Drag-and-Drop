@@ -4,7 +4,7 @@ class_name Voyage
 # Card tap STAGES a pick; Confirm commits it, Cancel clears it — the staging/commit grammar.
 # Node contract (unique names): %PoolLabel %LeakLabel %CardA %CardB %CardC %HpRing %DamagePreview %CancelButton %ConfirmButton
 
-const COMBAT_SCENE := "res://combat/CombatRework.tscn"
+const COMBAT_SCENE := "res://combat/pc/pc.tscn"   # the PC screen; the old one stays at res://combat/CombatRework.tscn
 const FLOOR_ONE := preload("res://voyage/floor_one.tres")
 
 @onready var _pool_label : RichTextLabel = %PoolLabel
@@ -36,8 +36,9 @@ func _ready() -> void:
 	if _check_cold_trail():
 		return
 	if RunState.pending_boon:
-		_boon_mode = true
 		_boon_list = RunState.draw_boons()
+		_boon_mode = not _boon_list.is_empty()   # every boon capped/held → no offer screen
+		RunState.pending_boon = _boon_mode
 	_offer_list = RunState.draw_frontier()
 	for i in _card_list.size():
 		_card_list[i].pressed.connect(_on_card_pressed.bind(i))
@@ -56,30 +57,6 @@ func _check_cold_trail() -> bool:
 	RunState.end_run()
 	get_tree().change_scene_to_file.call_deferred("res://ui/main_menu/main_menu.tscn")
 	return true
-
-
-## the Tab-toggled run-boons overlay (debug; menu-button surface later)
-var _mod_panel : ModReadoutPanel
-
-
-## Tab toggles the run-boons readout.
-func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
-		if _mod_panel == null:
-			_mod_panel = ModReadoutPanel.new()
-			add_child(_mod_panel)
-			_mod_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 40)
-		_mod_panel.toggle(_boon_readout())
-
-
-## One line per run-granted boon: id, drawn tier, tier-filled description (base kit not listed).
-func _boon_readout() -> String:
-	var lines : Array[String] = ["[b]run boons[/b] (base kit not listed)"]
-	if RunState.granted_list.is_empty():
-		lines.append("none yet")
-	for grant in RunState.granted_list:
-		lines.append("%s  t%d — %s" % [grant.effect.id, grant.tier, grant.effect.describe(grant.tier)])
-	return "\n".join(lines)
 
 
 ## Paints the pool, leak preview, cards, selection state, and the HP knob.
@@ -126,7 +103,7 @@ func _card_text(room: RoomResource) -> String:
 	# the leak is folded into every option's number (net framing); it is never shown raw.
 	# The boss card shows no info line at all — the hunt ends there, the economy doesn't matter.
 	if room.type != RoomResource.Type.BOSS:
-		lines.append("%+d info" % (room.info_payout - RunState.next_leak))
+		lines.append("%+d info" % (room.payout() - RunState.next_leak))
 	return "\n".join(lines)
 
 

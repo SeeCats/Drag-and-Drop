@@ -48,13 +48,21 @@ func draw_frontier() -> Array[RoomResource]:
 	var out : Array[RoomResource] = []
 	if boss_found() and boss_room:
 		out.append(boss_room)
+	var draw_list : Array[RoomResource] = fight_pool() + floor_data.rest_pool
 	while out.size() < 3:
-		var room : RoomResource = floor_data.room_pool.pick_random()
+		var room : RoomResource = draw_list.pick_random()
 		if room.type in [RoomResource.Type.MONSTER, RoomResource.Type.ELITE] and not floor_data.family_glyph_list.is_empty():
 			room = room.duplicate()
 			room.boon_glyph = floor_data.family_glyph_list.pick_random()
 		out.append(room)
 	return out
+
+
+## The fight rooms this frontier draws from: easy until hard_after rooms have passed, then hard (easy if hard is empty).
+func fight_pool() -> Array[RoomResource]:
+	if rooms_advanced >= floor_data.hard_after and not floor_data.hard_pool.is_empty():
+		return floor_data.hard_pool
+	return floor_data.easy_pool
 
 
 ## True when the pool has found the boss.
@@ -106,46 +114,46 @@ func trail_cold() -> bool:
 ## Adds a cleared room's payout to the pool; fights owe a boon offer.
 func report_clear() -> void:
 	if current_room:
-		pool += current_room.info_payout
+		pool += current_room.payout()
 		if current_room.type in [RoomResource.Type.MONSTER, RoomResource.Type.ELITE]:
 			pending_boon = true
 		RunLog.record_route({"cleared": current_room.room_name,
-			"payout": current_room.info_payout, "pool": pool})
+			"payout": current_room.payout(), "pool": pool})
 
 
-# Appliers/placers roll their offered tier (rare-high); interpreters keep the authored tier (tier is meaningless on them).
-## Three distinct boon offers ({effect, tier}) drawn from the floor's pool.
+# Tiers (GDD §7.5): a tiered mod (placer/applier) is offered at held tier + 1, starting at t1 and capped at TIER_CAP; at the cap it is never offered again. Interpreters have no tier and are offered only while not held.
+## Three distinct boon offers ({effect, tier}) from the floor's pool, at each mod's next tier.
 func draw_boons() -> Array:
-	var pool_copy : Array[Effect] = floor_data.boon_pool.duplicate()
-	pool_copy.shuffle()
-	var out : Array = []
-	for effect in pool_copy.slice(0, 3):
-		var tier : int = effect.tier
+	var eligible : Array = []
+	for effect in floor_data.boon_pool:
+		var held : int = held_tier(effect.id)
 		if effect is TokenApplier or effect is TokenPlacer:
-			tier = _roll_tier()
-		out.append({"effect": effect, "tier": tier})
-	return out
+			if held < TIER_CAP:
+				eligible.append({"effect": effect, "tier": held + 1})
+		elif held == 0:
+			eligible.append({"effect": effect, "tier": effect.tier})
+	eligible.shuffle()
+	return eligible.slice(0, 3)
 
 
-## the draw weights for tiers t1..t4 — higher is rarer
-const TIER_WEIGHT : Array[int] = [8, 4, 2, 1]
+## the highest tier a boon can reach (ruled 10-22)
+const TIER_CAP : int = 3
 
 
-## Rolls an offer's tier from the weight table.
-func _roll_tier() -> int:
-	var total : int = 0
-	for w in TIER_WEIGHT:
-		total += w
-	var pick : int = randi_range(1, total)
-	for t in TIER_WEIGHT.size():
-		pick -= TIER_WEIGHT[t]
-		if pick <= 0:
-			return t + 1
-	return 1
+## The tier this run holds a boon at (0 = not held).
+func held_tier(id: String) -> int:
+	for grant_entry in granted_list:
+		if grant_entry.effect.id == id:
+			return grant_entry.tier
+	return 0
 
 
-## Grants a boon at its drawn tier for the rest of the run.
+## Grants a boon for the rest of the run; a re-pick replaces the held entry at its new tier.
 func grant(effect: Effect, tier: int) -> void:
+	for grant_entry in granted_list:
+		if grant_entry.effect.id == effect.id:
+			granted_list.erase(grant_entry)
+			break
 	granted_list.append({"effect": effect, "tier": tier})
 	RunLog.record_route({"boon": effect.id, "tier": tier})
 

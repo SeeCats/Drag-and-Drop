@@ -1,36 +1,60 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://combat/pc/die_view.gd" id="1_view"]
 [ext_resource type="Script" path="res://combat/pc/bob.gd" id="2_bob"]
+[ext_resource type="PackedScene" path="res://combat/token/TokenIcon.tscn" id="3_token"]
 
 [sub_resource type="LabelSettings" id="ls_operator"]
-font_size = 41
+font_size = 40
 font_color = Color(1, 1, 1, 0.85)
 shadow_size = 12
 shadow_color = Color(0, 0, 0, 0.9)
 
 [sub_resource type="LabelSettings" id="ls_value"]
-font_size = 69
+font_size = 72
 font_color = Color(1, 1, 1, 1)
 shadow_size = 12
 shadow_color = Color(0, 0, 0, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="ring_box"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(1, 1, 1, 0.53)
+shadow_size = 30
 
 [node name="DieView" type="Control"]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 138.0
 offset_bottom = 138.0
+mouse_default_cursor_shape = 2
 script = ExtResource("1_view")
 
 [node name="Bob" type="Node2D" parent="."]
 script = ExtResource("2_bob")
 
+[node name="Ring" type="Panel" parent="Bob"]
+visible = false
+offset_right = 138.0
+offset_bottom = 138.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ring_box")
+
 [node name="DieTex" type="TextureRect" parent="Bob"]
+modulate = Color(1, 1, 1, 0.8)
 offset_left = 3.0
 offset_top = 3.0
 offset_right = 135.0
 offset_bottom = 135.0
-modulate = Color(1, 1, 1, 0.8)
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
@@ -38,6 +62,7 @@ stretch_mode = 5
 offset_top = 22.0
 offset_right = 138.0
 offset_bottom = 116.0
+mouse_filter = 2
 alignment = 1
 
 [node name="Op" type="Label" parent="Bob/Face"]
@@ -52,14 +77,11 @@ size_flags_vertical = 4
 label_settings = SubResource("ls_value")
 text = "4"
 
-[node name="Token" type="Label" parent="Bob"]
-offset_left = 116.0
-offset_top = 16.0
-offset_right = 170.0
-offset_bottom = 48.0
-theme_override_font_sizes/font_size = 26
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
-theme_override_constants/shadow_outline_size = 8
+[node name="Token" parent="Bob" instance=ExtResource("3_token")]
 visible = false
-text = "+1"
+offset_left = 164.0
+offset_top = 12.0
+offset_right = 230.0
+offset_bottom = 52.0
+mouse_filter = 2
+icon_size = 23

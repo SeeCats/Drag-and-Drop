@@ -21,28 +21,55 @@
   arithmetic shown, never gauges.
 - Die-tokens float beside the die (`+1`, 26px); slot-tokens sit by the slot caption (`M` letterform).
 
-## 2. Layout (positions from the mock)
+## 2. Layout — Branch 5 "type scale + rhythm" (layout of record since 2026-12-08)
+
+Source: owner's `ui-spec-branch5.md` + mock, committed at `docs/combat-ui-mock-branch5/`
+(supersedes Branch 3, kept at `docs/combat-ui-mock-branch3/`). **Layout only** — the branch's
+mechanics lines (lime 1–6, anti matching by colour) are prototype leftovers, NOT canon; rules live in
+the GDD. Owner rulings at adoption: **no TIER caption**, and the **default Godot font** stands in for
+Alegreya Sans (the spacing rule was tuned on Alegreya, so gaps may read slightly off).
+
+Layers, back → front: black void · vignette · stars (glow, then crisp) · hunter body, then hand ·
+mark art · HP plates · mark dice + labels · preview with ✕/✓ · chevrons, player dice + labels ·
+round label, resolution flash.
+
+**Type scale (four sizes only):** caption 26 (slot labels, round label, `M` token; uppercase,
+tracking 4) · body 32 (names, HP numbers, `+1` badge) · title 40 (Deal/Take, ✕ ✓ ‹ ›, dice operator
+glyphs, flash) · display 72 (dice numerals).
+
+**Midfield = one block** (columns x 730 / 960 / 1190, spacing 230, measured before the nudge), built as
+one `Midfield` group in `pc.tscn`. **Optical nudge: the group sits 40px right of canvas centre**
+(owner, 2026-12-08: the big hunter on the left makes a canvas-centred block read as left of middle);
+tune it with `Midfield`'s x offset only. Spacing rule: die → its
+label 8px; between groups 40px.
+
+| block | y | notes |
+|---|---|---|
+| mark dice | 382–502 (centre 442) | 138 box at 0.87 ≈ 120, same size as the player's |
+| mark labels | 510–536 | |
+| preview | 576–680 | box x 560–1360; Deal / Take 40px, 12px apart; ✕ at the left end, ✓ at the right end |
+| player dice | 720–840 (centre 780) | |
+| player labels | 848–874 | `M` slot-token beside its label |
 
 | element | where |
 |---|---|
-| hunter art | left 0, bottom 0, height 820 |
-| mark art | (1517, 150), width 280 |
-| hunter plate | (40, 100) 560×130: `Hunter` 30px + HP text 26px, #74b890; bar 525×10 |
-| mark plate | (1320, 30) 560×130: `The Mark` 26px + `tier N` italic 15px; bar 446×9 |
-| HP bars | track rgba(63,174,106,.12) r5, fill #3fae6a, projected loss #1d4a2f |
-| round label | (40, 40) 13px #5d6874 `Planning · Round N` |
-| player dice | 138px at (572,821) (791,841) (1010,861) — descending cascade; die art inset 3px |
-| player slot shadows | 160×32 at die x−11, die y+140 (element hue, .8 alpha) |
-| player captions | (566,998) (785,1018) (1004,1038), w150 center |
-| mark's pattern dice | 102px at (1398,649) (1569,669) (1740,689); shadows 118×24 at x−8, y+104 |
-| mark's captions | (1374,790) (1545,810) (1716,830) |
-| rotate chevrons | `‹` (500,836), `›` (1160,916) — 40px #8d97a3 hover #e6eaef, rotated 12° |
-| cancel ✕ / commit ✓ | (700,488) 30px #cf8a8a / (1160,484) 36px #54c47f (hovers #f0b9b9 / #c9ece6) |
-| preview equations | `Deal a × b = N` (710,470), `Take a × b = N` (710,530) — w500 center 32px, tracking 2 |
-| resolution flash | (670,180) w580 center, 34px/700, tracking 4 |
+| vignette | radial toward the mark: centre 74%/30%, r 70% · #0e1218 @0 → #080a0e @.5 → #030405 @1 |
+| hunter art / hand art | left 0, bottom 0, height 656; hand = same rect, translate (100, 40), scale 0.8 about (562, 576) |
+| mark art | (1517, 150), always stretched to exactly 280×464 regardless of the art's aspect (owner ruling 2026-12-08; author monster art at 280:464 to avoid distortion) |
+| HP plates | identical: 440 wide, name + HP number 32px on one line, bar 440×8 r4 10px below. Hunter (40, 313); Mark (1440, 40), right edge 1880 |
+| HP bars | track rgba(63,174,106,.12), fill #3fae6a, pending loss #1d4a2f; text `20/20`, or `20 → 14` while staged |
+| rotate chevrons | `‹` x 576, `›` x 1280, top 746, 64×68, centred on the player dice |
+| round label | (40, 40) caption 26 #5d6874 `Planning · Round N` (sentence case) |
+| resolution flash | centred, top 180, 40px |
+| `+1` die-token | 26px off the die's right edge, 12px down, 32px white |
+| reduced numbers | only the final number, red #cf6679 |
+| on a kill | no preview text — the mark glitches (not built yet) |
+| mods button | bottom-right corner on BOTH screens (combat + voyage): 160×56, right/bottom edges on the 40px margin → (1720, 984)–(1880, 1040), anchored bottom-right; text `Mods`, caption 26; height matches ✕ ✓. Click or Tab opens the run-mods panel (this run's boons: id, tier, description; base kit not listed), growing up-left from 16px above the button; body text 26. Never takes focus (Space stays commit). Owner, 2026-12-10 |
 
-Numerals: player 69px (operator prefix 41px at .85 alpha), mark 51px (operator 31px) — weight 400
-white, `text-shadow 0 0 12px rgba(0,0,0,.9)`, raised ~8px off die center. Captions 14px, tracking 4.
+Dice: numeral 72 (operator glyph 40 at .85), art opacity .8, bob 6px at 5–9.2s staggered, no rotation;
+picked die = 3px ring + 30px glow in its colour. Slot shadows hidden.
+Open (from the branch): label colour vs die colour mismatch, mark dice far from the Mark,
+✓ has less weight than the preview text, ✕ ✓ ‹ › under 44pt on a phone.
 
 ## 3. Color (working values; doctrine = art-direction-2026-09-06.md §4)
 
@@ -62,8 +89,8 @@ new scene replaces the played combat scene (legacy UI still reads Swatch's pure-
 ## 4. Type & motion
 
 - **Alegreya Sans**; numerals weight 400 — the operator carries the meaning, not boldness.
-- Idle bob: translateY 0→−6px ease-in-out; player dice 7.6–9.2s periods, mark's 5.1–6.2s, phases staggered.
-- Picked die: ring `0 0 0 3px <element>` + 30px glow. Staged swap: the lifted die spins fast (~2.2s).
+- Idle bob: translateY 0→−6px ease-in-out, periods 5–9.2s, phases staggered. Dice never rotate (Branch 3).
+- Picked die: ring `0 0 0 3px <element>` + 30px glow.
 - Brush-stroke frame/line SVG symbols sit in the mock defs for future panel decoration.
 
 ## 5. Interaction (canonical, from the mock's logic)

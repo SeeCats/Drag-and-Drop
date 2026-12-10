@@ -38,12 +38,12 @@ PMIN = [1, 1, 0, 0]
 MMIN = [1, 1, 0, 0]
 
 
-def resolve(pr, mr):
-    """Mirror of CurrentRoll.compute_outcome: anti both ways on copies, ledger totals."""
+def resolve(pr, mr, m_extra=()):
+    """Mirror of CurrentRoll.compute_outcome: anti both ways on copies, ledger totals; m_extra hits land after anti."""
     p, m = pr[:], mr[:]
     m[p[3]] = max(m[p[3]] - p[2], MMIN[p[3]])
     p[m[3]] = max(p[m[3]] - m[2], PMIN[m[3]])
-    return sum([p[0]] * p[1]), sum([m[0]] * m[1])
+    return sum([p[0]] * p[1]), sum([m[0]] * m[1]) + sum(m_extra)
 
 
 def rotate_shift(action):
@@ -62,7 +62,7 @@ def check_round(rd, problems, where):
                if e.get("trigger") in ("PROJECT_ROLL", "PROJECT_PATTERN") and "roll" in e), None)
     if pr is None:
         pr = [vals[0], vals[1], vals[2], els[2]]
-    raw_deal, raw_take = resolve(pr, rd["monster_roll"])
+    raw_deal, raw_take = resolve(pr, rd["monster_roll"], rd.get("monster_extra", []))
     m_died = rd["hp_after"]["monster"] == 0
     p_died = rd["hp_after"]["player"] == 0
     # Mid-round HP gains offset the apparent take: era-2 sparse "healed" key, or era-3

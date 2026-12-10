@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cmiqfm4r4lsrr" path="res://combat/token/token_icon.gd" id="1_icon"]
 [ext_resource type="Shader" uid="uid://bnjkqr2lfs41l" path="res://combat/token/token_glow.gdshader" id="2_glow"]
-[ext_resource type="Resource" uid="uid://cx81l3beqre8m" path="res://combat/effects/modifier/mark/mark_glyph.tres" id="2_pmqav"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/none/none.tres" id="2_pmqav"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pmqav"]
 shader = ExtResource("2_glow")

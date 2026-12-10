@@ -1,7 +1,7 @@
 extends PanelContainer
 class_name ModReadoutPanel
 
-# Tab-toggled debug overlay listing current mods; a proper menu-button surface replaces this later.
+# The run's mods list, opened by ModsButton (click or Tab).
 # Dumb view: callers hand it finished BBCode, it never reads game state.
 
 var _label : RichTextLabel
@@ -17,7 +17,9 @@ func _init() -> void:
 	_label = RichTextLabel.new()
 	_label.bbcode_enabled = true
 	_label.fit_content = true
-	_label.custom_minimum_size = Vector2(380, 0)
+	_label.custom_minimum_size = Vector2(560, 0)
+	_label.add_theme_font_size_override("normal_font_size", 26)
+	_label.add_theme_font_size_override("bold_font_size", 26)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_label)
 	hide()
