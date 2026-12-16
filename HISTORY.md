@@ -1,3 +1,57 @@
+## 2026-12-16 (Code Claude + owner — family rooms, in progress)
+
+- PROPOSAL (owner): a fight room shows its token family beforehand and its boon screen offers only that family's mods. Today the card's glyph (`RoomResource.boon_glyph`, rolled from floor_one's `family_glyph_list` = Lucky, Ignite) is shown but `draw_boons` ignores it.
+- RULING (owner): dice mods and stat mods are each their own family (12 families total). Still open: generator cards per screen, which family a hybrid suffix belongs to. Not built.
+
+## 2026-12-16 (Code Claude + owner — boon offers logged)
+
+- Owner: log the mod offers and what was taken, to check how often generators really show. `RunState.draw_boons` now appends `{"offer": [{id, tier}, ...]}` to the run's route (screen order; generator ids carry token, trigger, key and both targets); picks were already logged as `{"boon", "tier"}`; skips now log `{"boon_skipped": true}`. Validator unaffected (route is not checked). CLAUDE.md RunLog line updated.
+
+## 2026-12-16 (Code Claude — campfire max-HP fix, CLAUDE.md drift)
+
+- Fixed: the campfire healed toward and clamped at the BASE max (`player_data.max_hp`), ignoring max-HP mods, so resting above 20 HP cut you to 20. `voyage.gd` `_rest`, the campfire card's heal text and the voyage HP ring now use `RunState.player_max_hp()`.
+- CLAUDE.md: the effect-system paragraph described the deleted gate classes and clock/charge mods (`ActionClock`, `ChargePool`, `clock_blast`, `clock_doom`, `resonance_charges`, `cooldown_strike`, `surge`, `swap_blast`) as live; rewritten to the current layout, with `TokenPlacer` marked legacy (debug mod only). Added a gotcha: the dry tripwire does not watch board tokens, and several effects expire or edit tokens inside `effect()` behind their own `event.dry` guards. Scene-map `relics/` reference updated.
+
+## 2026-12-16 (Code Claude — handoff)
+
+- Code work moves to a new chat. Cold-start brief: `docs/handoff-code-2026-12-16.md`.
+
+## 2026-12-10 (Code Claude + owner — offer problem for Design)
+
+- OPEN, for Design (owner has a fix in mind): getting the suffix you want for a generator you already hold is too hard. Current draw (`BoonCatalog.eligible`, a stopgap): ~97 entries — 24 generator entries, 42 suffixes, 13 dice mods, 10 pips, 5 stats, 3 Stable — 3 picked uniformly, so one specific suffix shows in ~3% of offers, and most suffixes are dead for a given build (no generator for their family). Playtest 12-10 (cleared, 5 HP): owner took only generators (Vuln ×2, Volatility), so no suffix, Shield, Puncture or token-death path ran in play yet. Also flagged: the curated "penetrating → Volatility" generator places at commit, after that commit's pop, so a fresh Volatility always waits for the next penetrating commit.
+- PARKED (owner): a dev cheat mode to test each interaction directly (grant any mod / place any token / pick the monster, editor-only). Owner: "can wait".
+- Generator cards and the Mods panel now show `Effect.title()` ("Vuln generator"; other mods = id with spaces); the raw id stays in the log.
+
+## 2026-12-10 (Code Claude + owner — generator triggers fixed)
+
+- RULING (owner): every keyed swap variant (moved / displaced die × Red / Green / Blue, moved-from / sat-on × BASE / MULT / ANTI) is its own trigger, weighted equal to every other trigger; no unkeyed "any swap". Blocking / evading / penetrating are curated: Ignite / Vuln / Shield, Resonance / Stability / Puncture, Lucky / Volatility / Anti mark. 24 trigger options, picked uniformly (`BoonCatalog._trigger_options`).
+- Offer weight (owner): generator entries per draw = number of trigger options (24, was a fixed 6), so a generator card weighs like any other mod: ~25% per card, ~58% of offers show one. Offer logic as a whole is not designed yet (owner); this is a stopgap.
+- Fixed: swap slot keys read the wrong slot (moved die now checks where it came FROM; displaced die checks where it SAT). Open: trigger 1 (every N rerolls) still skipped; trigger 2 reads "a die rolls its own top face" pending owner's meaning; reserved generator offer slot undecided.
+
+## 2026-12-10 (Code Claude + owner — full mod pool, one pass, untested)
+
+- Owner asked for everything unblocked in one session and debugging in the next. Built: token death events, die-valued tokens (roll on landing + round start), the resolver's damage modifiers (shield, Vuln, Puncture, exposure, discharge/reflect, monster base armor/evasion vs pierce/accuracy), interpreters for Ignite (Red min + pips), Stability, Resonance, Volatility, Mark, Anti mark, Shield, Vuln, Puncture, ~45 suffixes on one template, token generators (every trigger × target, t1/t2), dice mods (innate upgrades, Add a 5, Insert 1-4-4, Random-pair, Conditional pool ×10 tokens), stat mods, and the code-built offer catalog. Old chance placers and appliers deleted. Validator mirrors the new resolver; ALL CLEAN on old runs. Details in CLAUDE.md ("Full mod pool").
+- RULINGS (owner): generator t3 not done; "every N" triggers and Riposte skipped; monster-empty checked at round start; Volatility re-rolls each round start; Shield token = host die value + pips into one round-long shield; Anti mark floors a chip at its minimum (1); no suffix caps. Launch roster updated (Design's doc, edited at owner direction — flagged).
+- Not built: Riposte, every-N triggers, generator t3, Anti mark breach, Stability on the commit swap reroll, Random-pair face display. Sims stale.
+
+## 2026-12-10 (Code Claude — floor-at-own-minimum)
+
+- `compute_outcome` takes `player_min`: the monster's anti never cuts a player factor below that column's die minimum (Red in a cut column floors at 2). Previews pass `_player_min_list()`; commit publishes it to `CurrentRoll.current_min_list` and logs `player_min` per round; the validator uses it. Monster floors unchanged (owner: strip may zero monster anti).
+
+## 2026-12-10 (Code Claude — Lucky never used up)
+
+- `LuckyEffect` rewritten (trigger POST_ROLL + COMMIT): a Lucky on a die or on its slot makes every roll of that die take extra draws (pips, min 1; die + slot stack) and keep the highest — the round-start roll (folded into the base record entry, so reroll counters don't count it) and the swap gamble's commit reroll (a `face_upgrade_list` proposal). Nothing expires it any more; the commit seam's token expiry is gone. Die faces show the plain value ("4+" removed). Not yet: Lucky on reroll ops from other effects (none exist yet).
+
+## 2026-12-10 (Code Claude + owner — rulings: generator grid, Mark)
+
+- RULING (owner): every generator trigger × target combination is available for now (tiers: t1 random target, t2 aimed, t3 easier trigger).
+- RULING (owner): Mark pips = a 1dN roll, N starts at 4, mods raise N ("+2 to max Mark pips"), re-rolled every round start. Filed in the launch roster (12-10 section) and the gap list's rulings table. Flagged (out of lane, Design's doc): launch roster edited by Code at owner direction. RULING (owner): for every token, a die token travels with its die and a slot token stays at its slot; both apply in the same column. RULING (owner): Conditional pool gets a Mark variant (10 variants).
+- RULING (owner): Vuln bulwark and Anti mark aegis grant shield amount (damage blocking), not Shield tokens; they are suffixes, not generators, so the token-event generator trigger is dropped.
+- RULING (owner): granted shield amount lasts only the round it is granted, by default.
+- RULING (owner): Vuln bulwark = +1/+2/+3 shield per doubled hit; Anti mark aegis = every round, shield = the Anti mark's dice value ×1/×2/×3. Launch roster updated.
+- RULINGS (owner): Anti mark's value is a die roll re-rolled every round (start die open, working 1d4); Toxic damage type = Green; growth token grows at commit (the other two growth guesses unconfirmed); floor-at-own-minimum is player-side only, strip may cut monster ANTI to 0 (code already does this).
+- GDD §10 open pin 16 added at owner direction (out of lane, Design's section, flagged): modifiers that fire when a token lands are an unexplored design space.
+
 ## 2026-12-10 (Code Claude — §0 corrections 0.1–0.4)
 
 - **0.1** Max family deleted (`modifier/max/`), dropped from the boon pool; `_face_text` no longer special-cases it.

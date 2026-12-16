@@ -17,9 +17,25 @@ The definite list for porting. Source: the 11-28 launch ruling ("the current tok
 * **Riposte ships as a mod** (replaces the GDD's "every evade that deletes a hit strikes back" anchor): every 4 / 3 / 2 evades (t1 / t2 / t3), deal damage equal to the player's current BASE. A counter, so it previews as "next riposte in N". Open: what counts as one evade — each hit deleted by evasion, or each round committed with Green in ANTI (evasion mode). Working reading: each deleted hit, matching the old anchor.
 * **Toxic is a monster-only token**: deals damage to the player equal to its pips. Sun places it. It lands on player dice (which is why Parting Gift can fire on it, 12-08). Open: when it deals damage (working reading: once per round while alive, like Ignite on the monster side) and whether anti reduces it (working reading: no, it bypasses anti like Ignite).
 
+## Owner rulings 12-10
+
+* **Generator grid: every trigger × target combination is available** for now (no curation per family yet). Tiers keep their meaning: t1 random target, t2 aimed, t3 easier trigger. Curated pairings can come later.
+* **Mark (player, +1dN):** its pips are a 1dN roll; **N starts at 4 (1d4)** and mods can raise it (e.g. "+2 to max Mark pips" → 1d6). **The roll is re-rolled every round start**, in full view. **Conditional pool gets a Mark variant** (owner 12-10: 10 variants, not 9).
+* **Vuln bulwark and Anti mark aegis grant shield, not Shield tokens** (owner 12-10): they add to the player's shield amount (the damage-blocking quantity, GDD §6), so they are suffixes, not generators. The token-event generator trigger is no longer needed.
+* **Shield amount lasts only the round it is granted (default)** (owner 12-10). Anything that should carry over must say so.
+* **Vuln bulwark:** +1 / +2 / +3 shield per hit Vuln doubles (owner 12-10).
+* **Anti mark aegis:** every round, gain shield equal to the Anti mark's dice value ×1 / ×2 / ×3 (owner 12-10).
+* **Anti mark rolls its value every round** (owner 12-10), like Mark: its pips are a die roll, re-rolled each round start. Open: its starting die size (working reading: 1d4, same as Mark).
+* **Toxic's damage type is Green** for now (owner 12-10).
+* **Growth token grows at commit** (owner 12-10), so a commit-time overwrite stops that round's growth. Still unconfirmed working readings: the +1 counts from next round; the growing colour is set on the mod, not carried by the token.
+* **Generator triggers (owner 12-10):** each keyed swap variant (moved / displaced die by colour; moved-from / sat-on slot) is its own trigger with equal weight to every other trigger; no unkeyed swap. Anti-mode triggers are curated: blocking → Ignite, Vuln, Shield; evading → Resonance, Stability, Puncture; penetrating → Lucky, Volatility, Anti mark.
+* **Build rulings (owner 12-10):** generator t3 is not done (t1 random, t2 aimed only); every "every N times" trigger is skipped for now, and so is Riposte; "monster has no tokens" is checked at round start; Volatility rolls when placed and re-rolls each round start (pops at commit while penetrating); each Shield token adds its host die's value + pips to the one shield amount, which lasts the round; Anti mark lowers a monster chip only to that chip's minimum (1 by default); no caps on Anti mark compound or Puncture temper.
+* **Floor-at-own-minimum covers the player's factors only** (owner 12-10: always the case). The player's strip can cut the monster's ANTI to 0.
+* **Token hosting (all tokens):** a token on a die travels with the die (swap, rotate); a token on a slot stays at its slot. A die token and a slot token in the same column both apply.
+
 ## Open (owner to rule before the mark port)
 
-* Mark: base N (crit draft ladder was +1 → +1d2 → +1d4 by tier); what pips mean for it; whether the die re-rolls each round or stays at its creation roll; die-hosted and slot-hosted forms (crit draft: die mark travels with the die, slot mark stays; both apply additively when aligned); whether Conditional pool gets a Mark variant (10 variants instead of 9).
+* Mark (base N, pips, re-roll timing and hosting ruled 12-10, see above): Conditional pool gets a Mark variant (10 variants instead of 9).
 
 ## Tokens (10)
 
@@ -44,7 +60,7 @@ Trigger × target × token, tiers t1 random target / t2 aimed / t3 easier trigge
 
 * Triggers: every 5/4/3 rerolls · highest roll at round start · swap and swapped, keyed by color or slot · rotate · fight start · monster has no tokens · while blocking / evading / penetrating (curated pairings) · attacking with fire / lightning / cold · BASE highest at commit · MULT highest at commit.
 * Targets: random position, random die, random slot, occupied, random empty (die/slot) · aimed: BASE/MULT/ANTI, RED/GREEN/BLUE, monster BASE/MULT/ANTI, lowest/highest die, lowest/highest slot.
-* Vuln bulwark and Anti mark aegis move here as generators (trigger = token event); the token-event trigger shape needs the owner's ruling.
+* ~~Vuln bulwark and Anti mark aegis move here as generators~~ withdrawn 12-10: they grant shield amount, not Shield tokens (see Owner rulings 12-10).
 
 ## Dice and stat mods
 

@@ -78,7 +78,7 @@ func _render() -> void:
 	_pass_card.text = "SKIP\ntake nothing" if _boon_mode else "PASS\nlet these leads go\nredraw the trail\n%+d info" % -RunState.next_leak
 	_pass_card.modulate = Color(1, 1, 1, 1.0 if _selected == -1 or _selected == PASS else 0.45)
 	_confirm_button.disabled = _selected == -1
-	var max_hp : int = RunState.player_data.max_hp
+	var max_hp : int = RunState.player_max_hp()   # stat mods included
 	_hp_ring.set_hp_range(RunState.player_hp, 0, 0, max_hp)
 	_knob_face.text = "[center][font_size=13]HP[/font_size][/center]\n[center][font_size=30]%d[/font_size][/center]\n[center][font_size=13]/ %d[/font_size][/center]" % [RunState.player_hp, max_hp]
 
@@ -99,7 +99,7 @@ func _card_text(room: RoomResource) -> String:
 			threat += " ×%d lives" % room.monster.life_count
 		lines.append(threat)
 	if room.type == RoomResource.Type.CAMPFIRE:
-		lines.append("heal +%d hp" % int(RunState.player_data.max_hp * CAMPFIRE_HEAL))
+		lines.append("heal +%d hp" % int(RunState.player_max_hp() * CAMPFIRE_HEAL))
 	# the leak is folded into every option's number (net framing); it is never shown raw.
 	# The boss card shows no info line at all — the hunt ends there, the economy doesn't matter.
 	if room.type != RoomResource.Type.BOSS:
@@ -128,7 +128,7 @@ func _set_card(card: Button, card_text: String, left: Texture2D, right: Texture2
 
 ## One boon card's face: id, drawn tier, tier-filled description.
 func _boon_text(offer: Dictionary) -> String:
-	return "%s  (t%d)\n%s" % [offer.effect.id, offer.tier, offer.effect.describe(offer.tier)]
+	return "%s  (t%d)\n%s" % [offer.effect.title(), offer.tier, offer.effect.describe(offer.tier)]
 
 
 ## Commits the staged pick: pay the leak, enter the room (or pass and redraw).
@@ -138,6 +138,8 @@ func _on_confirm() -> void:
 	if _boon_mode:
 		if _selected != PASS and _selected < _boon_list.size():
 			RunState.grant(_boon_list[_selected].effect, _boon_list[_selected].tier)
+		else:
+			RunLog.record_route({"boon_skipped": true})   # a skip leaves a trace, so a missing pick isn't mistaken for a lost line
 		RunState.pending_boon = false
 		_boon_mode = false
 		_selected = -1
@@ -166,7 +168,8 @@ func _on_confirm() -> void:
 # Campfire v1: heal ~30% of max, collect the room's payout, redraw the frontier in place.
 ## Resolves a no-fight room and offers the next frontier.
 func _rest() -> void:
-	RunState.player_hp = mini(RunState.player_hp + int(RunState.player_data.max_hp * CAMPFIRE_HEAL), RunState.player_data.max_hp)
+	var max_hp : int = RunState.player_max_hp()   # stat mods included; the base max would cut HP above it
+	RunState.player_hp = mini(RunState.player_hp + int(max_hp * CAMPFIRE_HEAL), max_hp)
 	RunState.report_clear()
 	if _check_cold_trail():
 		return

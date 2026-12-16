@@ -42,10 +42,10 @@ func match_tier_write(write: TokenWrite) -> void:
 	match tier_type:
 		TierType.PIPS:
 			index = clampi(tier, 0, pip_list.size() - 1)
-			write.pips = pip_list[index]
+			write.pips += pip_list[index]   # suffix pips add to the family's base
 		TierType.DICE_SIZE:
 			index = clampi(tier, 0, size_list.size() - 1)
-			write.pips_dice_size = size_list[index]
+			write.die_size_bonus += size_list[index]   # "+N to max pips" grows the token's die
 		TierType.DURATION:
 			index = clampi(tier, 0, duration_list.size() - 1)
 			write.duration = duration_list[index]

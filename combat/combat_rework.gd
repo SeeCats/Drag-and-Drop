@@ -121,15 +121,8 @@ func _push_dice() -> void:
 		_slot_list[i].set_element(_run_dice_list[i].element)
 
 
-# Lucky shows the upside ("4+").
-## The face string for a die, decorated by its own and its slot's tokens.
-func _face_text(i: int, die: DiceResource) -> String:
-	var ids : Array[String] = []
-	for token in [die.current_token, _player_slot_token_list[i]]:
-		if token and token.glyph:
-			ids.append(token.glyph.id)
-	if "lucky" in ids:
-		return "%d+" % die.current_value
+## The face string for a die.
+func _face_text(_i: int, die: DiceResource) -> String:
 	return str(die.current_value)
 
 ## push the token on player
@@ -166,6 +159,7 @@ func _preview_commit() -> CommitEvent:
 	ev.trigger = Effect.Trigger.COMMIT
 	ev.action = _turn_action
 	_stamp_board(ev)
+	ev.monster_hp = _monster.hp.current_hp if is_instance_valid(_monster) and _monster.hp else 0
 	ev.dry = true   # dry-dispatch law: stateful effects must not gain/spend/tick from a preview
 	_fx.dispatch(ev)   # silent: previews would spam the trace
 	return ev
@@ -243,6 +237,10 @@ func _on_state_changed(from, to) -> void:
 		_fx.tick_statuses()   # status durations are FSM-clocked: one planning phase spent
 	if to == CombatState.State.PLAYER_PLANNING:
 		move_done = false
+		_round_open = false
+		_fight_round += 1
+		_rebuild_dice_faces()   # dice mods (incl. conditional ones read at round start) reshape the faces first
+		_roll_board_tokens()    # die-valued tokens re-roll at round start
 		roll_dice()          # fresh hand each round (face_value_list reroll; element_list persist), then snapshot it
 		_land_monster_placements()   # after the roll seam, so a monster token overwrites the player's on that cell
 		_fire_monster_seam(Effect.Trigger.MONSTER_LAND)
@@ -251,6 +249,7 @@ func _on_state_changed(from, to) -> void:
 		_turn_action = {"type": "pass"}   # default; a swap/rotate overwrites it
 		RunLog.begin_round(_dice_snapshot(), CurrentRoll.current_monster_pattern.duplicate(),
 			_player.hp.current_hp, _monster.hp.current_hp)
+		_round_open = true
 		for entry in _pending_round_events:
 			RunLog.record_event(entry)   # roll-seam events fired before the round opened
 		_pending_round_events.clear()
@@ -351,6 +350,10 @@ func commit() -> void:
 	_fire_commit_event()   # BEFORE the publish: lucky upgrades must land on the dice first; reactions fire on COMMIT, not staging, so Cancel can't farm them
 	render()
 	CurrentRoll.current_player_pattern = _project(_face_values(), _elements(), true)   # publish through the projection seam
+	CurrentRoll.current_min_list = _player_min_list()   # floor-at-own-minimum for this round's resolve
+	RunLog.record_player_min(CurrentRoll.current_min_list.duplicate())
+	CurrentRoll.current_ledger_mods = _ledger_mods()
+	RunLog.record_ledger_mods(CurrentRoll.current_ledger_mods.duplicate(true))
 	_publish_monster_pattern()
 	RunLog.record_monster_roll(CurrentRoll.current_monster_pattern.duplicate(), CurrentRoll.current_monster_extra_list.duplicate())   # what actually resolves
 	_fire_monster_seam(Effect.Trigger.MONSTER_COMMIT)   # after the publish: commit-time growth counts from next round
@@ -365,15 +368,10 @@ func _fire_commit_event() -> void:
 	ev.trigger = Effect.Trigger.COMMIT
 	ev.action = _turn_action
 	_stamp_board(ev)
+	ev.monster_hp = _monster.hp.current_hp if is_instance_valid(_monster) and _monster.hp else 0
 	_fx.dispatch(ev, effect_trace)
 	for upgrade in ev.face_upgrade_list:
-		var die : DiceResource = _run_dice_list[upgrade.slot]
-		die.current_value = upgrade.value
-		# spent at commit — the consumed death (cause-tagging pending); slot luck consumes the slot's token
-		if upgrade.get("from_slot", false):
-			_player_slot_token_list[upgrade.slot].expire()
-		else:
-			die.current_token.expire()
+		_run_dice_list[upgrade.slot].current_value = upgrade.value   # Lucky is never spent (owner 12-09)
 	var landed : Array = []
 	if not ev.token_write_list.is_empty():
 		ev.trigger = Effect.Trigger.STAGED_WRITES   # appliers tune commit writes the same way they tune roll writes
@@ -409,6 +407,13 @@ var _fx : EffectHost = EffectHost.new()
 
 ## one swap/rotate per turn (owner-side; TrayInput asks)
 var move_done : bool = false                    
+
+## rounds played in the current fight (1 = the fight's first round; generators' fight-start trigger)
+var _fight_round : int = 0
+## true from begin_round until the round's result is logged (token-death logs route by it)
+var _round_open : bool = false
+## this fight's Random-pair face picks (mod id → face indices); cleared when a fight starts
+var _pair_picks : Dictionary = {}
 
 ## seam events fired before begin_round; flushed after it
 var _pending_round_events : Array = []           
@@ -458,6 +463,7 @@ func roll_dice(plain: bool = false) -> void:
 		return
 	var ev := RollEvent.new()
 	_stamp_board(ev)
+	ev.first_round = _fight_round == 1
 	for _i in _run_dice_list.size():
 		ev.base_mask.append(true)
 	ev.trigger = Effect.Trigger.PRE_ROLL
@@ -504,12 +510,79 @@ func _apply_token_write_list(event: GameEvent)->void:
 			TokenWrite.Row.MONSTER:
 				cell = _monster_token_list[write.index]
 		if not cell.is_empty():
-			pass # a live token is being replaced
+			_fire_token_death(cell, write)   # reactions may change the incoming write before it lands
 		cell.glyph = write.glyph
-		if write.pips_dice_size > 0:
-			write.pips = randi_range(1,write.pips_dice_size)
-		cell.pips = write.pips
-		cell.duration = write.duration 
+		cell.duration = write.duration
+		cell.bonus_mult = write.bonus_mult
+		cell.lucky = write.lucky
+		var die_size : int = write.glyph.die_size + write.die_size_bonus if write.glyph.die_size > 0 else 0
+		cell.die_size = die_size
+		if die_size > 0:
+			cell.bonus_pips = write.pips + write.bonus_pips   # suffix pips ride on top of every roll
+			cell.pips = _roll_token(die_size, 1 if cell.lucky else 0) + cell.bonus_pips
+		else:
+			cell.bonus_pips = 0
+			cell.pips = write.glyph.base_pips + write.pips + write.bonus_pips
+		write.pips = cell.pips   # the log reads the landed value
+
+
+# Overwrite rule (owner 11-12): reactions change the incoming write or pay damage; they never add a token.
+## Fires the TOKEN_DEATH reactions for a token about to be overwritten, then applies their damage.
+func _fire_token_death(old: Token, write: TokenWrite) -> void:
+	var ev := TokenDeathEvent.new()
+	ev.trigger = Effect.Trigger.TOKEN_DEATH
+	_stamp_board(ev)
+	ev.row = write.row
+	ev.index = write.index
+	ev.old_glyph = old.glyph
+	ev.old_pips = old.pips
+	ev.write = write
+	_fx.dispatch(ev, effect_trace)
+	var delta : int = 0
+	if ev.monster_damage > 0 and is_instance_valid(_monster) and _monster.hp:
+		var before : int = _monster.hp.current_hp
+		_monster.hp.take_damage(ev.monster_damage)
+		delta = _monster.hp.current_hp - before
+		if _monster.hp.current_hp <= 0:
+			CombatState.check_boundary.call_deferred()
+	if ev.acted.is_empty():
+		return
+	var entry : Dictionary = {"trigger": "TOKEN_DEATH", "acted": ev.acted, "old": old.glyph.id, "new": write.glyph.id, "delta_monster_hp": delta}
+	if _round_open:
+		RunLog.record_event(entry)   # commit-time overwrite: inside the round
+	else:
+		entry["between_rounds"] = true   # round-start overwrite: lands before this round's hp_before
+		_pending_round_events.append(entry)
+
+
+## One die-valued token roll: the best of 1 + extra draws on 1..die_size.
+func _roll_token(die_size: int, extra: int, floor_raise: int = 0) -> int:
+	var best : int = 0
+	for _i in 1 + extra:
+		best = maxi(best, randi_range(mini(1 + floor_raise, die_size), die_size))
+	return best
+
+
+# Round start: every die-valued token re-rolls in full view; TOKEN_ROLL effects raise floors, add luck, or hold the old value.
+## Re-rolls the board's die-valued tokens (Mark, Anti mark, Volatility).
+func _roll_board_tokens() -> void:
+	var ev := TokenRollEvent.new()
+	ev.trigger = Effect.Trigger.TOKEN_ROLL
+	_stamp_board(ev)
+	for row in [TokenWrite.Row.DICE, TokenWrite.Row.SLOT, TokenWrite.Row.MONSTER]:
+		var tokens : Array[Token] = ev.row_tokens(row)
+		for i in tokens.size():
+			if tokens[i].die_size > 0:
+				ev.entry_list.append({"token": tokens[i], "row": row, "index": i, "floor_raise": 0,
+					"extra_lucky": 1 if tokens[i].lucky else 0, "keep_if_lower": false})
+	if ev.entry_list.is_empty():
+		return
+	_fx.dispatch(ev, effect_trace)
+	for entry in ev.entry_list:
+		var token : Token = entry.token
+		var rolled : int = _roll_token(token.die_size, entry.extra_lucky, entry.floor_raise) + token.bonus_pips
+		if not (entry.keep_if_lower and rolled < token.pips):
+			token.pips = rolled
 
 
 ## Puts this round's monster tokens on the board through the write door and buffers a log entry.
@@ -593,6 +666,34 @@ func _face_values() -> Array:
 	return out
 
 
+# Conditional pool reads the board as the round starts (after last round's tokens, before this round's placements).
+## Rebuilds every run die's faces from the held dice mods (GDD §4 stages); no-op without dice mods.
+func _rebuild_dice_faces() -> void:
+	var mod_list : Array = RunState.dice_mod_list()
+	if mod_list.is_empty():
+		return
+	var board := GameEvent.new()
+	_stamp_board(board)
+	var condition_met := func(mod: DiceModEffect) -> bool:
+		if mod.condition_enemy:
+			return board.count_glyph(TokenWrite.Row.MONSTER, mod.condition_glyph) > 0
+		return board.player_has(mod.condition_glyph) or (mod.condition_glyph_b != null and board.player_has(mod.condition_glyph_b))
+	for die in _run_dice_list:
+		die.face_list = DiceModEffect.build_faces(die.element, mod_list, condition_met, _pair_picks)
+		if die.roll_type is RollTypeLucky:
+			die.roll_type = die.roll_type.duplicate()   # never touch the authored resource
+			die.roll_type.lucky_count = DiceModEffect.blue_lucky_count(mod_list)
+
+
+## Floor-at-own-minimum: each column's die minimum (BASE, MULT, ANTI), plus 0 for the anti-type slot.
+func _player_min_list() -> Array:
+	var out : Array = []
+	for die in _run_dice_list:
+		out.append(die.face_list.min() if not die.face_list.is_empty() else 1)
+	out.append(0)
+	return out
+
+
 ## the dice row's elements, as a copy
 func _elements() -> Array:
 	var out : Array = []
@@ -610,6 +711,8 @@ func _stamp_board(event: GameEvent):
 
 ## Spawns the room's monster (voyage runs) or the gauntlet's next (legacy); data set before it enters the tree.
 func _spawn_monster() -> void:
+	_fight_round = 0
+	_pair_picks = {}
 	_monster = preload("res://character/monster/Monster.tscn").instantiate() as Monster
 	if RunState.active and RunState.current_room and RunState.current_room.monster:
 		_monster.data = RunState.current_room.monster
@@ -691,7 +794,7 @@ func _spawn_player() -> void:
 	_player = preload("res://character/Player.tscn").instantiate() as PlayerCharacter
 	add_child(_player)
 	if RunState.active:
-		_player.hp.max_hp = RunState.player_data.max_hp
+		_player.hp.max_hp = RunState.player_max_hp()   # stat mods included
 		_player.hp.current_hp = RunState.player_hp
 	_player.hp.hp_changed.connect(_on_player_hp_changed)   # live ring drain during resolve
 
@@ -764,7 +867,25 @@ func _project_monster() -> MonsterProjectEvent:
 		ev.value_list[i] += _monster.color_bonus.get(ev.color_list[i], 0)
 	_stamp_board(ev)
 	_monster.fx.dispatch(ev)
+	_fx.dispatch(ev)   # the player's tokens on the monster's chips (Anti mark) change its numbers too
+	for i in ev.value_list.size():
+		if ev.chip_cut[i] > 0:
+			ev.value_list[i] = maxi(ev.value_list[i] - ev.chip_cut[i], mini(1, ev.value_list[i]))   # Anti mark floors at the chip's minimum (1)
 	return ev
+
+
+# Shield walls read the dice as they stand (a pending swap's face is not folded in).
+## The board's damage modifiers for the resolver, plus the monster's base armor / evasion after pierce / accuracy.
+func _ledger_mods() -> Dictionary:
+	var ev := LedgerEvent.new()
+	ev.trigger = Effect.Trigger.LEDGER
+	_stamp_board(ev)
+	_fx.dispatch(ev)
+	if is_instance_valid(_monster) and _monster.data:
+		var bonus : Vector2i = RunState.floor_monster_bonus()
+		ev.armor = maxi(_monster.data.base_armor + bonus.x - RunState.stat_total(StatEffect.Kind.PIERCE), 0)
+		ev.evasion = maxi(_monster.data.base_evasion + bonus.y - RunState.stat_total(StatEffect.Kind.ACCURACY), 0)
+	return ev.to_dictionary()
 
 
 ## Publishes the projected monster roll + extra hits for the FSM to resolve (planning entry + commit; the only writer).
@@ -782,6 +903,7 @@ func _resolve() -> Dictionary:
 	var trials : Array = _run_dice_list[slot].possible_face_list(_run_dice_list[slot].current_value) if slot != -1 else [-1]
 	var projected : MonsterProjectEvent = _project_monster()
 	var monster_pattern : Array = projected.to_pattern()
+	var mods : Dictionary = _ledger_mods()
 	var deal : Array[int] = []
 	var take : Array[int] = []
 	var per_hit : Array[int] = []
@@ -795,7 +917,7 @@ func _resolve() -> Dictionary:
 		if slot != -1:
 			vals[slot] = v
 		var pattern : Array = _project(vals, _elements())   # projection seam: previews see roll-modifying effects
-		var o : Dictionary = CurrentRoll.compute_outcome(pattern, monster_pattern, projected.extra_hit_list)
+		var o : Dictionary = CurrentRoll.compute_outcome(pattern, monster_pattern, projected.extra_hit_list, _player_min_list(), mods)
 		deal.append(o.player.total)
 		take.append(o.monster.total)
 		per_hit.append(o.player.per_hit)

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MarkEffect" format=3]
+
+[ext_resource type="Script" path="res://combat/effects/modifier/mark/mark_effect.gd" id="1_script"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/mark/mark.tres" id="2_glyph"]
+
+[resource]
+script = ExtResource("1_script")
+mark_glyph = ExtResource("2_glyph")
+id = "mark_effect"
+base_mod = true
+description = "mark interpreter (always on)"
+trigger_list = 32

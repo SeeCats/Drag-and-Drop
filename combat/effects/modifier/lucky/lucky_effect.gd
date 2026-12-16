@@ -1,41 +1,69 @@
 extends Effect
 class_name LuckyEffect
 
-# At commit, each dice wearing a lucky token takes its chances at a bigger face (upward only).
-# Proposes {slot, value} onto the event; combat_rework's commit seam applies the upgrade and consumes the token.
-# Dry previews propose nothing: the DEAL preview shows the guaranteed floor, the upgrade is pure upside.
+# A Lucky (on a die, or on the slot the die sits in) makes every roll of that die roll extra times and keep the highest.
+# Never consumed: it stays until overwritten (owner 12-09). Each Lucky = 1 extra roll + its pips (Lucky pips suffix).
+# POST_ROLL folds the extra rolls into the round-start roll's record; COMMIT does the same for the swap gamble's reroll.
 
-## the lucky family's glyph; tokens wearing it grant chances
+## the lucky family's glyph
 @export var lucky_glyph : Glyph
 
 
-## Rolls each lucky-marked dice's and lucky slot's chances and proposes the winners.
+## POST_ROLL: re-rolls the lucky positions' fresh faces; COMMIT: proposes the same for the swap gamble's rerolled die.
 func effect(event: GameEvent) -> bool:
-	var commit_event := event as CommitEvent
-	if commit_event == null or event.dry:
+	if event.dry:
 		return false
+	if event is RollEvent:
+		return _lift_roll(event as RollEvent)
+	if event is CommitEvent:
+		return _lift_gamble(event as CommitEvent)
+	return false
+
+
+# The extra draws replace the base entry's result (same roll, not a new reroll), so reroll counters never see Lucky.
+## Applies the extra rolls to each lucky position the base roll refreshed.
+func _lift_roll(roll_event: RollEvent) -> bool:
 	var acted := false
-	for i in event.dice_list.size():
-		var die_token : Token = event.dice_list[i].current_token
-		if die_token.glyph == lucky_glyph:
-			_propose(commit_event, i, die_token.pips, false)
-			acted = true
-		var slot_token : Token = event.player_slot_token_list[i]
-		if slot_token.glyph == lucky_glyph:   # slot luck rerolls whatever die was routed in
-			_propose(commit_event, i, slot_token.pips, true)
-			acted = true
+	for entry in roll_event.rerolled:
+		if entry.source != "base":
+			continue
+		var extra : int = _extra_rolls(roll_event, entry.slot)
+		if extra == 0:
+			continue
+		var die : DiceResource = roll_event.dice_list[entry.slot]
+		die.current_value = _best_of(die, die.current_value, extra)
+		entry.new = die.current_value
+		acted = true
 	return acted
 
 
-## Rolls one position's chances and appends the {slot, value, rolled} proposal.
-func _propose(commit_event: CommitEvent, i: int, pips: int, from_slot: bool) -> void:
-	var dice : DiceResource = commit_event.dice_list[i]
-	var best : int = dice.current_value
-	var rolled_list : Array[int] = []
-	# Which token number carries lucky xN (pips vs duration) is an open Design ruling; pips assumed for now.
-	for _chance in maxi(pips, 1):
-		var candidate : int = RollType.lucky_sample(dice.face_list, best)
-		rolled_list.append(candidate)   # the raw draw, logged even when it loses
-		best = maxi(best, candidate)
-	# A failed chance is still SPENT: the proposal carries the (possibly unchanged) value so the seam consumes the token either way.
-	commit_event.face_upgrade_list.append({"slot": i, "value": best, "rolled": rolled_list, "from_slot": from_slot})
+## Proposes a keep-highest upgrade for the die the swap gamble rerolled at commit.
+func _lift_gamble(commit_event: CommitEvent) -> bool:
+	if commit_event.action.get("type") != "swap":
+		return false
+	var slot : int = commit_event.action.get("to", -1)
+	var extra : int = _extra_rolls(commit_event, slot)
+	if slot < 0 or extra == 0:
+		return false
+	var die : DiceResource = commit_event.dice_list[slot]
+	commit_event.face_upgrade_list.append({"slot": slot, "value": _best_of(die, die.current_value, extra)})
+	return true
+
+
+## Extra rolls at one column: each Lucky there gives 1 + its pips; 0 when neither die nor slot is lucky.
+func _extra_rolls(event: GameEvent, slot: int) -> int:
+	if slot < 0 or slot >= event.dice_list.size():
+		return 0
+	var extra : int = 0
+	for token in [event.dice_list[slot].current_token, event.player_slot_token_list[slot]]:
+		if token.glyph == lucky_glyph:
+			extra += 1 + token.pips   # base Lucky = one extra roll; Lucky pips add 1 / 2 / 3 more
+	return extra
+
+
+## The best of the current face and `extra` more draws from the die's own faces.
+func _best_of(die: DiceResource, current: int, extra: int) -> int:
+	var best : int = current
+	for _i in extra:
+		best = maxi(best, RollType.lucky_sample(die.face_list, best))
+	return best

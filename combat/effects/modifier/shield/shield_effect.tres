@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ShieldEffect" format=3]
+
+[ext_resource type="Script" path="res://combat/effects/modifier/shield/shield_effect.gd" id="1_script"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/shield/shield.tres" id="2_glyph"]
+
+[resource]
+script = ExtResource("1_script")
+shield_glyph = ExtResource("2_glyph")
+id = "shield_effect"
+base_mod = true
+description = "shield interpreter (always on)"
+trigger_list = 4096

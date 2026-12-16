@@ -33,10 +33,10 @@ func start_run(floor_resource: FloorResource) -> void:
 	pool = floor_data.dossier
 	floor_value = 0
 	rooms_advanced = 0
-	player_hp = player_data.max_hp
+	granted_list = []
+	player_hp = player_max_hp()
 	current_room = null
 	boss_room = floor_data.boss_pool.pick_random() if not floor_data.boss_pool.is_empty() else null
-	granted_list = []
 	_roll_leak()
 	_roll_floor_rise()
 	RunLog.begin_run(player_hp, [])
@@ -114,48 +114,94 @@ func trail_cold() -> bool:
 ## Adds a cleared room's payout to the pool; fights owe a boon offer.
 func report_clear() -> void:
 	if current_room:
-		pool += current_room.payout()
+		pool += floori(current_room.payout() * (100 + stat_total(StatEffect.Kind.CONNECTION)) / 100.0)   # Connection gained up, rounded down
 		if current_room.type in [RoomResource.Type.MONSTER, RoomResource.Type.ELITE]:
 			pending_boon = true
 		RunLog.record_route({"cleared": current_room.room_name,
 			"payout": current_room.payout(), "pool": pool})
 
 
-# Tiers (GDD §7.5): a tiered mod (placer/applier) is offered at held tier + 1, starting at t1 and capped at TIER_CAP; at the cap it is never offered again. Interpreters have no tier and are offered only while not held.
-## Three distinct boon offers ({effect, tier}) from the floor's pool, at each mod's next tier.
+# Tiers (GDD §7.5): held tier + 1, capped per boon (3; binary suffixes 1; generators 2 until t3 exists); stacking stats repeat at t1.
+## Up to three distinct boon offers ({effect, tier}) from the full catalog (BoonCatalog); logs the offer to the run's route.
 func draw_boons() -> Array:
-	var eligible : Array = []
-	for effect in floor_data.boon_pool:
-		var held : int = held_tier(effect.id)
-		if effect is TokenApplier or effect is TokenPlacer:
-			if held < TIER_CAP:
-				eligible.append({"effect": effect, "tier": held + 1})
-		elif held == 0:
-			eligible.append({"effect": effect, "tier": effect.tier})
+	var eligible : Array = BoonCatalog.eligible(held_entry)
 	eligible.shuffle()
-	return eligible.slice(0, 3)
+	var out : Array = []
+	var seen : Dictionary = {}
+	for offer in eligible:
+		if seen.has(offer.effect.id):
+			continue
+		seen[offer.effect.id] = true
+		out.append(offer)
+		if out.size() == 3:
+			break
+	if not out.is_empty():
+		RunLog.record_route({"offer": out.map(func(o): return {"id": o.effect.id, "tier": o.tier})})   # the cards shown, in screen order
+	return out
 
 
 ## the highest tier a boon can reach (ruled 10-22)
 const TIER_CAP : int = 3
 
 
-## The tier this run holds a boon at (0 = not held).
-func held_tier(id: String) -> int:
+## The held {effect, tier} entry for a boon id, or null.
+func held_entry(id: String):
 	for grant_entry in granted_list:
 		if grant_entry.effect.id == id:
-			return grant_entry.tier
-	return 0
+			return grant_entry
+	return null
 
 
-## Grants a boon for the rest of the run; a re-pick replaces the held entry at its new tier.
+## The tier this run holds a boon at (0 = not held).
+func held_tier(id: String) -> int:
+	var entry = held_entry(id)
+	return entry.tier if entry else 0
+
+
+# Stacking stats append a new entry per pick; everything else replaces the held entry at its new tier.
+## Grants a boon for the rest of the run; max-HP gains raise current HP by the same amount.
 func grant(effect: Effect, tier: int) -> void:
-	for grant_entry in granted_list:
-		if grant_entry.effect.id == effect.id:
-			granted_list.erase(grant_entry)
-			break
+	var max_before : int = player_max_hp()
+	var stacks : bool = effect is StatEffect and (effect as StatEffect).stacks()
+	if not stacks:
+		var old = held_entry(effect.id)
+		if old:
+			granted_list.erase(old)
+	effect.tier = tier
 	granted_list.append({"effect": effect, "tier": tier})
+	player_hp += maxi(player_max_hp() - max_before, 0)
 	RunLog.record_route({"boon": effect.id, "tier": tier})
+
+
+## The run's total of a stat: stacking kinds sum every pick, percent kinds take the highest held.
+func stat_total(kind: StatEffect.Kind) -> int:
+	var total : int = 0
+	for grant_entry in granted_list:
+		var s : StatEffect = grant_entry.effect as StatEffect
+		if s == null or s.kind != kind:
+			continue
+		total = total + s.amount() if s.stacks() else maxi(total, s.amount())
+	return total
+
+
+## Max integrity after the flat and percent stat mods.
+func player_max_hp() -> int:
+	var flat : int = player_data.max_hp + stat_total(StatEffect.Kind.MAX_HP_FLAT)
+	return floori(flat * (100 + stat_total(StatEffect.Kind.MAX_HP_PERCENT)) / 100.0)
+
+
+## This floor's addition to every monster's base armor (x) and base evasion (y).
+func floor_monster_bonus() -> Vector2i:
+	return Vector2i(floor_data.monster_armor_bonus, floor_data.monster_evasion_bonus) if floor_data else Vector2i.ZERO
+
+
+## The held dice mods (DiceModEffect), for the controller's face rebuild.
+func dice_mod_list() -> Array:
+	var out : Array = []
+	for grant_entry in granted_list:
+		if grant_entry.effect is DiceModEffect:
+			out.append(grant_entry.effect)
+	return out
 
 
 ## Closes the run.

@@ -18,3 +18,8 @@ class_name Glyph
 
 ## containers may render a pips number inside; strokes/transforms never do
 @export var container : bool = true
+
+## pips a fresh token of this family starts with (Vuln, Puncture, Stability: 1)
+@export var base_pips : int = 0
+## > 0: the token's value is a die of this size, rolled when placed and re-rolled each round start (Mark, Anti mark: 4; Volatility: 6)
+@export var die_size : int = 0

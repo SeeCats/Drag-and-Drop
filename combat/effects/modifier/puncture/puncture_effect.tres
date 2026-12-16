@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PunctureEffect" format=3]
+
+[ext_resource type="Script" path="res://combat/effects/modifier/puncture/puncture_effect.gd" id="1_script"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/puncture/puncture.tres" id="2_glyph"]
+
+[resource]
+script = ExtResource("1_script")
+puncture_glyph = ExtResource("2_glyph")
+id = "puncture_effect"
+base_mod = true
+description = "puncture interpreter (always on)"
+trigger_list = 4096

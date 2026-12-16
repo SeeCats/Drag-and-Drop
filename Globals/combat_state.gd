@@ -103,7 +103,7 @@ func _on_round_start() -> void:
 func _on_turn_resolving() -> void:
 	await get_tree().create_timer(beat).timeout
 	_outcome = CurrentRoll.compute_outcome(CurrentRoll.current_player_pattern, CurrentRoll.current_monster_pattern,
-		CurrentRoll.current_monster_extra_list)
+		CurrentRoll.current_monster_extra_list, [], CurrentRoll.current_ledger_mods)
 	_advance(State.PLAYER_ATTACK)
 
 

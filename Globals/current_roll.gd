@@ -11,7 +11,7 @@ var current_monster_pattern = [3, 3, 1, 0]
 ## this round's extra monster hits (after anti), published with current_monster_pattern
 var current_monster_extra_list : Array[int] = []
 
-# Anti floors per factor (base/mult floor at 1, anti strips to 0).
+# Anti floors per factor. Player: published by the controller at commit = each column's die minimum (floor-at-own-minimum). Monster: base/mult floor at 1, anti strips to 0 (owner 12-10).
 var current_min_list = [1, 1, 0, 0]
 var current_monster_min_list = [1, 1, 0, 0]
 
@@ -42,28 +42,76 @@ func get_pattern_from_dice(face_value_list: Array, element_list: Array) -> Array
 
 
 # Applies anti both ways on COPIES, returns per-side numbers.
+## the board's damage modifiers the FSM resolves with (published by the controller at commit; LedgerEvent.to_dictionary shape)
+var current_ledger_mods : Dictionary = {}
+
+
+# player_min = the floor-at-own-minimum list (each player factor's die minimum); empty = the published current_min_list.
+# mods = the board's damage modifiers (LedgerEvent.to_dictionary); missing keys read as none.
 ## Pure, side-effect-free outcome for both sides; monster_extra hits join the monster's ledger after anti.
-func compute_outcome(player_pattern: Array, monster_pattern: Array, monster_extra: Array = []) -> Dictionary:
+func compute_outcome(player_pattern: Array, monster_pattern: Array, monster_extra: Array = [], player_min: Array = [], mods: Dictionary = {}) -> Dictionary:
+	var floor_list : Array = player_min if not player_min.is_empty() else current_min_list
 	var p := player_pattern.duplicate()
 	var m := monster_pattern.duplicate()
-	
-	# player's anti cuts the monster's roll at the player's anti_type
+
+	# monster base armor / evasion always cut the player's BASE / MULT (after pierce / accuracy), obeying the floor
+	p[RollIndex.BASE] = max(p[RollIndex.BASE] - int(mods.get("armor", 0)), mini(floor_list[RollIndex.BASE], p[RollIndex.BASE]))
+	p[RollIndex.MULT] = max(p[RollIndex.MULT] - int(mods.get("evasion", 0)), mini(floor_list[RollIndex.MULT], p[RollIndex.MULT]))
+
+	# player's anti cuts the monster's roll at the player's anti_type (doubled on a chip with Vuln exposure)
 	var p_at: int = p[RollIndex.ANTI_TYPE]
-	m[p_at] = max(m[p_at] - p[RollIndex.ANTI], current_monster_min_list[p_at])
-	
+	var cut : int = p[RollIndex.ANTI] * (2 if p_at in mods.get("exposure", []) else 1)
+	m[p_at] = max(m[p_at] - cut, current_monster_min_list[p_at])
+
 	# monster's (now-updated) anti cuts the player's roll at the monster's anti_type
 	var m_at: int = m[RollIndex.ANTI_TYPE]
-	p[m_at] = max(p[m_at] - m[RollIndex.ANTI], current_min_list[m_at])
-	return { "player": _side(p, player_pattern), "monster": _side(m, monster_pattern, monster_extra) }
+	p[m_at] = max(p[m_at] - m[RollIndex.ANTI], mini(floor_list[m_at], p[m_at]))   # never below the die's own minimum (GDD §3.4)
+
+	var player_hits : Dictionary = _player_hits(p, mods)
+	var monster_ledger : Array[int] = []
+	for _i in m[RollIndex.MULT]:
+		monster_ledger.append(m[RollIndex.BASE])
+	monster_ledger.append_array(monster_extra)
+	var shield_left : int = int(mods.get("shield", 0)) + player_hits.doubled * int(mods.get("bulwark", 0))
+	var absorbed : int = 0
+	var kept : Array[int] = []
+	for amount in monster_ledger:
+		var take : int = mini(amount, shield_left)
+		shield_left -= take
+		absorbed += take
+		if amount - take > 0:
+			kept.append(amount - take)
+	var payback : Array[int] = []   # Shield discharge / reflect, paid as extra player hits
+	if int(mods.get("discharge_mult", 0)) > 0 and shield_left > 0:
+		payback.append(shield_left * int(mods.discharge_mult))
+	if int(mods.get("reflect_percent", 0)) > 0 and absorbed > 0:
+		payback.append(floori(absorbed * int(mods.reflect_percent) / 100.0))
+	var player_ledger : Array[int] = player_hits.ledger
+	player_ledger.append_array(payback)
+	var player_side : Dictionary = _side(player_ledger, p, player_pattern, payback.size())
+	var monster_side : Dictionary = _side(kept, m, monster_pattern, monster_extra.size())
+	monster_side["shielded"] = absorbed
+	return { "player": player_side, "monster": monster_side }
 
 
-# Entries are uniform (base repeated mult times) until effects exist to vary them; total derives from the ledger, and per_hit/hits stay as derived fields for the existing readers.
-## Builds one side's outcome around its damage ledger. The ledger is the ordered list of damage instances this attack will apply.
-func _side(reduced: Array, initial: Array, extra: Array = []) -> Dictionary:
+# Puncture adds to every landed hit (twice on the first puncture_echo hits); the first vuln_charges hits are then doubled.
+## The player's hit list after Puncture and Vuln, and how many hits Vuln doubled.
+func _player_hits(p: Array, mods: Dictionary) -> Dictionary:
 	var ledger : Array[int] = []
-	for _i in reduced[RollIndex.MULT]:
-		ledger.append(reduced[RollIndex.BASE])
-	ledger.append_array(extra)
+	var doubled : int = 0
+	var puncture : int = int(mods.get("puncture", 0))
+	for i in p[RollIndex.MULT]:
+		var amount : int = p[RollIndex.BASE] + puncture * (2 if i < int(mods.get("puncture_echo", 0)) else 1)
+		if i < int(mods.get("vuln_charges", 0)):
+			amount *= 2
+			doubled += 1
+		ledger.append(amount)
+	return {"ledger": ledger, "doubled": doubled}
+
+
+# total derives from the ledger; per_hit / hits / blocked / misses stay as derived fields for the existing readers.
+## Builds one side's outcome around its damage ledger (the ordered list of damage instances this attack will apply).
+func _side(ledger: Array[int], reduced: Array, initial: Array, extra_count: int) -> Dictionary:
 	var total : int = 0
 	for amount in ledger:
 		total += amount
@@ -74,5 +122,5 @@ func _side(reduced: Array, initial: Array, extra: Array = []) -> Dictionary:
 		"total": total,
 		"blocked": initial[RollIndex.BASE] - reduced[RollIndex.BASE],
 		"misses": initial[RollIndex.MULT] - reduced[RollIndex.MULT],
-		"extra_count": extra.size(),
+		"extra_count": extra_count,
 	}

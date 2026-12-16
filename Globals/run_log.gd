@@ -87,6 +87,20 @@ func begin_round(start_dice: Array, monster_pattern: Array, hp_player: int, hp_m
 	})
 
 
+## Stores the floor-at-own-minimum list the round resolves with (each player column's die minimum).
+func record_player_min(min_list: Array) -> void:
+	var r = _current_round()
+	if r != null:
+		r["player_min"] = min_list
+
+
+## Stores the board's damage modifiers the round resolves with (shield, Vuln, Puncture, exposure, armor / evasion).
+func record_ledger_mods(mods: Dictionary) -> void:
+	var r = _current_round()
+	if r != null:
+		r["ledger_mods"] = mods
+
+
 ## Overwrites the open round's monster roll with what resolves (commit-time projection) + its extra hits.
 func record_monster_roll(monster_pattern: Array, extra_hit_list: Array) -> void:
 	var r = _current_round()

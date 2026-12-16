@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="VulnEffect" format=3]
+
+[ext_resource type="Script" path="res://combat/effects/modifier/vuln/vuln_effect.gd" id="1_script"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/vuln/vuln.tres" id="2_glyph"]
+
+[resource]
+script = ExtResource("1_script")
+vuln_glyph = ExtResource("2_glyph")
+id = "vuln_effect"
+base_mod = true
+description = "vuln interpreter (always on)"
+trigger_list = 4096

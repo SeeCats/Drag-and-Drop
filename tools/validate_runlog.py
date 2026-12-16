@@ -38,12 +38,36 @@ PMIN = [1, 1, 0, 0]
 MMIN = [1, 1, 0, 0]
 
 
-def resolve(pr, mr, m_extra=()):
-    """Mirror of CurrentRoll.compute_outcome: anti both ways on copies, ledger totals; m_extra hits land after anti."""
+def resolve(pr, mr, m_extra=(), pmin=None, mods=None):
+    """Mirror of CurrentRoll.compute_outcome: base armor/evasion, anti both ways, Puncture/Vuln, shield, payback."""
+    mods = mods or {}
     p, m = pr[:], mr[:]
-    m[p[3]] = max(m[p[3]] - p[2], MMIN[p[3]])
-    p[m[3]] = max(p[m[3]] - m[2], PMIN[m[3]])
-    return sum([p[0]] * p[1]), sum([m[0]] * m[1]) + sum(m_extra)
+    floor = pmin or PMIN
+    p[0] = max(p[0] - mods.get("armor", 0), min(floor[0], p[0]))
+    p[1] = max(p[1] - mods.get("evasion", 0), min(floor[1], p[1]))
+    cut = p[2] * (2 if p[3] in mods.get("exposure", []) else 1)
+    m[p[3]] = max(m[p[3]] - cut, MMIN[p[3]])
+    p[m[3]] = max(p[m[3]] - m[2], min(floor[m[3]], p[m[3]]))
+    player, doubled = [], 0
+    for i in range(p[1]):
+        amount = p[0] + mods.get("puncture", 0) * (2 if i < mods.get("puncture_echo", 0) else 1)
+        if i < mods.get("vuln_charges", 0):
+            amount *= 2
+            doubled += 1
+        player.append(amount)
+    shield = mods.get("shield", 0) + doubled * mods.get("bulwark", 0)
+    absorbed, take = 0, 0
+    for amount in [m[0]] * m[1] + list(m_extra):
+        got = min(amount, shield)
+        shield -= got
+        absorbed += got
+        take += amount - got
+    deal = sum(player)
+    if mods.get("discharge_mult", 0) and shield > 0:
+        deal += shield * mods["discharge_mult"]
+    if mods.get("reflect_percent", 0) and absorbed > 0:
+        deal += absorbed * mods["reflect_percent"] // 100
+    return deal, take
 
 
 def rotate_shift(action):
@@ -62,7 +86,7 @@ def check_round(rd, problems, where):
                if e.get("trigger") in ("PROJECT_ROLL", "PROJECT_PATTERN") and "roll" in e), None)
     if pr is None:
         pr = [vals[0], vals[1], vals[2], els[2]]
-    raw_deal, raw_take = resolve(pr, rd["monster_roll"], rd.get("monster_extra", []))
+    raw_deal, raw_take = resolve(pr, rd["monster_roll"], rd.get("monster_extra", []), rd.get("player_min"), rd.get("ledger_mods"))
     m_died = rd["hp_after"]["monster"] == 0
     p_died = rd["hp_after"]["player"] == 0
     # Mid-round HP gains offset the apparent take: era-2 sparse "healed" key, or era-3
@@ -75,6 +99,8 @@ def check_round(rd, problems, where):
         if ev.get("trigger") == "COMMIT":
             commit_php += ev.get("delta_player_hp", 0)
             deal_bonus += -ev.get("delta_monster_hp", 0)
+        elif ev.get("trigger") == "TOKEN_DEATH" and not ev.get("between_rounds"):
+            deal_bonus += -ev.get("delta_monster_hp", 0)   # commit-time overwrite payouts (Ignite backlash)
     healed += commit_php
     raw_deal += deal_bonus
 
@@ -155,7 +181,8 @@ def check_run(idx, run, problems):
                 # Era-3 ROLL events (round-start reroll procs) land BETWEEN the previous
                 # round's hp_after and this round's hp_before — fold their deltas in.
                 exp_m = prev["monster"] + sum(e.get("delta_monster_hp", 0)
-                                              for e in rd.get("events", []) if e.get("trigger") == "ROLL")
+                                              for e in rd.get("events", []) if e.get("trigger") == "ROLL"
+                                              or (e.get("trigger") == "TOKEN_DEATH" and e.get("between_rounds")))
                 exp_p = prev["player"] + sum(e.get("delta_player_hp", 0)
                                              for e in rd.get("events", []) if e.get("trigger") == "ROLL")
                 if rd["hp_before"] != {"player": exp_p, "monster": exp_m}:

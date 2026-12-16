@@ -9,3 +9,4 @@ id = "mark"
 texture = ExtResource("2_art")
 color = Color(0.87451, 0.87451, 0.87451, 1)
 container = false
+die_size = 4

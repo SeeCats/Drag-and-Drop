@@ -9,3 +9,4 @@ id = "volatility"
 texture = ExtResource("2_art")
 color = Color(0.105882, 0.760784, 0.792157, 1)
 container = false
+die_size = 6

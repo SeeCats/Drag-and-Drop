@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AntiMarkEffect" format=3]
+
+[ext_resource type="Script" path="res://combat/effects/modifier/anti_mark/anti_mark_effect.gd" id="1_script"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/anti_mark/anti_mark.tres" id="2_glyph"]
+
+[resource]
+script = ExtResource("1_script")
+anti_mark_glyph = ExtResource("2_glyph")
+id = "anti_mark_effect"
+base_mod = true
+description = "anti mark interpreter (always on)"
+trigger_list = 256

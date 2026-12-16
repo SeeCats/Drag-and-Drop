@@ -7,6 +7,8 @@ class_name RollEvent
 var base_mask : Array = []    # PRE_ROLL: which slots the base roll refreshes (bool per slot)
 var rerolled : Array = []     # instance record: {slot, element, old, new, source} — source "base" or "op"
 var monster_damage : int = 0  # REROLLED accumulator; the seam applies + logs the actual delta
+## true on the fight's first round (generators' fight-start trigger)
+var first_round : bool = false
 
 
 ## REROLLED element condition: at least one matching reroll must exist.

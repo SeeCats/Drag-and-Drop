@@ -9,6 +9,8 @@ var value_list : Array[int] = []
 var color_list : Array = []
 ## extra monster hits added after anti (so the player's anti can't cut them), e.g. one per Toxic
 var extra_hit_list : Array[int] = []
+## per chip: how much the player's tokens lower it (Anti mark); the controller applies it after dispatch, floored at 1
+var chip_cut : Array[int] = [0, 0, 0]
 
 
 ## Projection dispatches are born dry.

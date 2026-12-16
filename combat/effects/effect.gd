@@ -17,7 +17,10 @@ enum Trigger {
 	STAGED_WRITES, # modify staged token writes before they apply
 	MONSTER_LAND,  # monster host only: placements just landed; stage lasting monster state (MonsterSeamEvent, real)
 	MONSTER_PROJECT, # monster host only: live dice -> this round's numbers; modify the dice (MonsterProjectEvent, ALWAYS dry)
-	MONSTER_COMMIT # monster host only: the player committed (their commit writes are in); stage lasting monster state (MonsterSeamEvent, real)
+	MONSTER_COMMIT, # monster host only: the player committed (their commit writes are in); stage lasting monster state (MonsterSeamEvent, real)
+	TOKEN_DEATH,   # a token is about to be overwritten (TokenDeathEvent, real): change the incoming write, pay damage
+	TOKEN_ROLL,    # die-valued tokens are about to re-roll at round start (TokenRollEvent, real): raise floors, add luck, hold
+	LEDGER         # the board's damage modifiers for the resolver (LedgerEvent, ALWAYS dry): shield, Vuln, Puncture, exposure
 	}
 
 @export var id : String = ""                 # log tag; shows in run_log "events" + the trace
@@ -26,7 +29,7 @@ enum Trigger {
 # Which moments this effect listens to — a BITMASK so one effect (e.g. a charge relic) can tune to several.
 # Bit n = enum Trigger value n; event.matches tests (trigger_list & 1 << event.trigger).
 
-@export_flags("Pre Roll", "Post Roll", "Rerolled", "Move Gate", "Commit", "Project Pattern", "Staged Write", "Monster Land", "Monster Project", "Monster Commit")
+@export_flags("Pre Roll", "Post Roll", "Rerolled", "Move Gate", "Commit", "Project Pattern", "Staged Write", "Monster Land", "Monster Project", "Monster Commit", "Token Death", "Token Roll", "Ledger")
 ## An int that stores a collection of Trigger (one bit per Trigger value).
 var trigger_list : int = 0
 
@@ -54,6 +57,11 @@ var active : bool = true
 ## Live state as a short string (cooldown ticks, charges); "" = stateless.
 func state_readout() -> String:
 	return ""
+
+
+## Player-facing name (the id with spaces); the id itself stays for logs and tier lookup.
+func title() -> String:
+	return id.replace("_", " ")
 
 
 # Subclasses fill tier-scaled placeholders ({chance}, {value}) so offer cards state the drawn tier's numbers.

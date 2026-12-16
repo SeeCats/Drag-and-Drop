@@ -53,5 +53,5 @@ static func readout() -> String:
 	if RunState.granted_list.is_empty():
 		lines.append("none yet")
 	for grant in RunState.granted_list:
-		lines.append("%s  t%d — %s" % [grant.effect.id, grant.tier, grant.effect.describe(grant.tier)])
+		lines.append("%s  t%d — %s" % [grant.effect.title(), grant.tier, grant.effect.describe(grant.tier)])
 	return "\n".join(lines)
