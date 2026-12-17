@@ -904,12 +904,20 @@ func _resolve() -> Dictionary:
 	var projected : MonsterProjectEvent = _project_monster()
 	var monster_pattern : Array = projected.to_pattern()
 	var mods : Dictionary = _ledger_mods()
+	# Commit payouts are previewed once on the dice as they stand (a Volatility pop off a rerolling Blue is not folded in).
+	var commit : CommitEvent = _preview_commit()
+	var commit_ignite : int = commit.ignite_tick_list.reduce(func(sum, amount): return sum + amount, 0)
+	var commit_resonance : int = commit.detonation_list.reduce(func(sum, amount): return sum + amount, 0)
 	var deal : Array[int] = []
 	var take : Array[int] = []
 	var per_hit : Array[int] = []
 	var hits : Array[int] = []
 	var m_per_hit : Array[int] = []
 	var m_hits : Array[int] = []
+	var m_shield : Array[int] = []
+	var deal_vuln : Array[int] = []
+	var deal_puncture : Array[int] = []
+	var deal_payback : Array[int] = []
 	var raw_base : Array[int] = []
 	var raw_mult : Array[int] = []
 	for v in trials:
@@ -924,6 +932,10 @@ func _resolve() -> Dictionary:
 		hits.append(o.player.hits)
 		m_per_hit.append(o.monster.per_hit)
 		m_hits.append(o.monster.hits)
+		m_shield.append(o.monster.shielded)
+		deal_vuln.append(o.player.vuln_bonus)
+		deal_puncture.append(o.player.puncture_bonus)
+		deal_payback.append(o.player.payback)
 		raw_base.append(pattern[0])
 		raw_mult.append(pattern[1])
 	return {
@@ -936,6 +948,13 @@ func _resolve() -> Dictionary:
 		"raw_base": [raw_base.min(), raw_base.max()],
 		"raw_mult": [raw_mult.min(), raw_mult.max()],
 		"m_extra": projected.extra_hit_list.duplicate(),
+		"m_shield": [m_shield.min(), m_shield.max()],
+		"deal_vuln": [deal_vuln.min(), deal_vuln.max()],
+		"deal_puncture": [deal_puncture.min(), deal_puncture.max()],
+		"deal_payback": [deal_payback.min(), deal_payback.max()],
+		"commit_ignite": commit_ignite,
+		"commit_resonance": commit_resonance,
+		"commit_other": commit.monster_damage - commit_ignite - commit_resonance,
 	}
 
 

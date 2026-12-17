@@ -33,6 +33,19 @@ The definite list for porting. Source: the 11-28 launch ruling ("the current tok
 * **Floor-at-own-minimum covers the player's factors only** (owner 12-10: always the case). The player's strip can cut the monster's ANTI to 0.
 * **Token hosting (all tokens):** a token on a die travels with the die (swap, rotate); a token on a slot stays at its slot. A die token and a slot token in the same column both apply.
 
+## Owner rulings 12-17
+
+* **Hybrid mods unlock in offers** (owner 12-17, for now): a hybrid (a mod that reads two tokens, e.g. Ignite over Vuln, Lucky Volatility, Resonant flare) enters the offer pool only once the player holds, for each of its two tokens, a generator and a suffix. Example: Ignite over Vuln needs an ignite generator, a Vuln generator, an ignite suffix and a Vuln suffix (owner 12-17).
+* **Dice mods are grouped by die colour** (owner 12-17): Red, Green and Blue dice mods are separate reward groups. Owner reason: a player building a colour's token family (Red = ignite, Green = Resonance and Stability, Blue = Lucky and Volatility) should feel the pull when that colour's dice mod shows up, through the payload law (ignite reads Red's minimum, Resonance Green's maximum, Volatility Blue's current value). Offer weighting between groups is still undecided.
+
+## Owner rulings 12-16 / 12-17 (offers by family)
+
+* **Family rooms:** a fight room's card shows one family beforehand, and its boon screen offers only that family's mods.
+* **14 families:** the 10 token families, one dice family per colour (Red / Green / Blue: innate upgrade, Add a 5, Insert 1-4-4, Random-pair, Conditional pool for that colour), and one stat family. Icons: the die images for the dice families; a "%" placeholder for stats.
+* **Screen:** a token family shows 1 generator + 2 suffixes (pip mods count as suffixes); dice and stat families show 3 mods.
+* **Hybrid suffixes** (two token families) can show in either family's rooms.
+* Working default (Code, not objected): a family that runs dry shows fewer cards; empty slots are never filled from another family.
+
 ## Open (owner to rule before the mark port)
 
 * Mark (base N, pips, re-roll timing and hosting ruled 12-10, see above): Conditional pool gets a Mark variant (10 variants instead of 9).

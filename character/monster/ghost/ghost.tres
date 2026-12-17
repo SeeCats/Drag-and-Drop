@@ -3,73 +3,57 @@
 [ext_resource type="Script" uid="uid://k3dthoavmsp4" path="res://character/monster/monster_resource/monster_resource.gd" id="1_mres"]
 [ext_resource type="Script" uid="uid://c8kxp3x8jkr5q" path="res://character/monster/pattern/pattern.gd" id="2_ptn"]
 [ext_resource type="Texture2D" uid="uid://cyi0xfy7slu05" path="res://character/monster/ghost/ghost.png" id="7_00rrk"]
-[ext_resource type="Script" path="res://character/monster/pattern/pattern_placement.gd" id="8_plc"]
+[ext_resource type="Script" uid="uid://b0xq5ljat210o" path="res://character/monster/pattern/pattern_placement.gd" id="8_plc"]
 [ext_resource type="Resource" path="res://combat/effects/modifier/ethereal/ethereal.tres" id="9_eth"]
-[ext_resource type="Script" path="res://combat/effects/monster/ethereal_effect.gd" id="10_ethfx"]
+[ext_resource type="Script" uid="uid://tykrvysr475e" path="res://combat/effects/monster/ethereal_effect.gd" id="10_ethfx"]
 [ext_resource type="Script" uid="uid://cmntfc7j3ubfi" path="res://combat/effects/effect.gd" id="11_eff"]
-
-[sub_resource type="Resource" id="Ethereal_place"]
-script = ExtResource("8_plc")
-glyph = ExtResource("9_eth")
-pips = 1
-duration = 1
-row = 2
-index = 2
-random = false
-
-[sub_resource type="Resource" id="Pattern_1"]
-script = ExtResource("2_ptn")
-base = 6
-base_color = 1
-mult = 2
-mult_color = 2
-anti = 0
-anti_color = 0
-
-[sub_resource type="Resource" id="Pattern_2"]
-script = ExtResource("2_ptn")
-base = 2
-base_color = 1
-mult = 6
-mult_color = 2
-anti = 0
-anti_color = 0
-placement_list = Array[ExtResource("8_plc")]([SubResource("Ethereal_place")])
-
-[sub_resource type="Resource" id="Pattern_3"]
-script = ExtResource("2_ptn")
-base = 6
-base_color = 1
-mult = 2
-mult_color = 2
-anti = 0
-anti_color = 0
-placement_list = Array[ExtResource("8_plc")]([SubResource("Ethereal_place")])
-
-[sub_resource type="Resource" id="Pattern_4"]
-script = ExtResource("2_ptn")
-base = 2
-base_color = 1
-mult = 6
-mult_color = 2
-anti = 0
-anti_color = 0
 
 [sub_resource type="Resource" id="Ethereal_form"]
 script = ExtResource("2_ptn")
 base = 2
 base_color = 0
 mult = 3
-mult_color = 2
 anti = 6
 anti_color = 1
 
 [sub_resource type="Resource" id="Ethereal_fx"]
 script = ExtResource("10_ethfx")
-glyph = ExtResource("9_eth")
 override = SubResource("Ethereal_form")
 id = "ethereal"
 trigger_list = 256
+
+[sub_resource type="Resource" id="Pattern_1"]
+script = ExtResource("2_ptn")
+base = 6
+mult = 2
+anti = 0
+
+[sub_resource type="Resource" id="Ethereal_place"]
+script = ExtResource("8_plc")
+glyph = ExtResource("9_eth")
+duration = 1
+row = 2
+index = 2
+
+[sub_resource type="Resource" id="Pattern_2"]
+script = ExtResource("2_ptn")
+base = 2
+mult = 6
+anti = 0
+placement_list = Array[ExtResource("8_plc")]([SubResource("Ethereal_place")])
+
+[sub_resource type="Resource" id="Pattern_3"]
+script = ExtResource("2_ptn")
+base = 6
+mult = 2
+anti = 0
+placement_list = Array[ExtResource("8_plc")]([SubResource("Ethereal_place")])
+
+[sub_resource type="Resource" id="Pattern_4"]
+script = ExtResource("2_ptn")
+base = 2
+mult = 6
+anti = 0
 
 [resource]
 script = ExtResource("1_mres")

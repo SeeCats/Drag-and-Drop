@@ -1,7 +1,37 @@
-## 2026-12-16 (Code Claude + owner — family rooms, in progress)
+## 2026-12-17 (Code Claude + owner — generator card wording)
+
+- Owner: the swap wording was horrible. It was also wrong: SWAPPED + colour read "When a die is swapped a Red die", and SWAPPED + slot said "off BASE" while it fires when your picked-up die lands ON BASE. `GeneratorEffect.describe` now reads "when you swap the Red die" / "when you swap onto the Red die" / "when you swap a die off BASE" / "when you swap a die onto BASE" (`_swap_text`; the picked-up die is the one that rerolls). Targets read from `TARGET_TEXT` instead of enum names ("the Mark's MULT", "the slot under your lowest die"); token names via `_token_name` ("Resonance", "Anti mark"); "the monster" → "the Mark". Text only; trigger and target behaviour unchanged.
+
+## 2026-12-17 (Code Claude + owner — rolled-token values on badges, dice-mod path logged)
+
+- Owner: Mark showed no value. The log showed every Mark rolling (2, 4, 4, 1…) and `mark_effect` acting; the badge hid it because `TokenIcon` writes pips only for `symbol` glyphs and the 12-09 Mark glyph is texture-only. Now a glyph with `die_size > 0` (Mark, Anti mark, Volatility) draws its current roll after the texture. Other tokens' pips stay off the badge (owner deferred).
+- Owner asked how Blue Insert 1-4-4 path A went: it worked (Blue rolled 5 twice after the t2 pick; 5 exists only on path A), but the path had to be inferred from faces. Offer and pick entries now carry `"path"` for two-axis dice mods (`RunState._log_entry`).
+
+## 2026-12-17 (Code Claude + owner — commit payouts and bonuses on the PC equations)
+
+- Owner: "ignite doesn't seem to be working". The log showed every Ignite tick landing (2, 4, 3, 6, 6, 12); the PC screen's Deal line and the Mark's HP preview left out every commit payout (the old screen's "+N dmg" subtext never made it into `_push_equations`), breaking §0 preview exactness. Vuln's doubled hit was also unexplained ("Deal 1 × 3 = 4").
+- Built (owner: icons, not words): the Deal line adds each extra as amount + family glyph inline, in payment order: Vuln, Puncture, Shield payback, Ignite, Resonance, then any other commit payout as plain "+ N". The Take line's shield term is the Shield icon. Deal total, sure-kill check and HP preview include commit payouts. `compute_outcome` player side gains `vuln_bonus` / `puncture_bonus` / `payback`. Deviation from the plan: Ignite tempo / Fire flood / Marked ignite / Resonant flare and Resonance echo add to `monster_damage` without going through the tick / detonation lists, so they show in the plain "+ N", not beside the Ignite / Resonance icons. Helper `_plus` added beside the approved `_icon_term`. Known gap: commit payouts preview on current dice (Volatility off a rerolling Blue not folded).
+
+## 2026-12-17 (Code Claude + owner — token badge ∞, shield on the Take line)
+
+- Owner: the Shield badge looked wrong. `TokenIcon` no longer draws "∞" (every token is permanent by default since 12-10, so it showed on every pips-0 token); only a real duration shows, as ×N. Not done (owner: not needed now): showing pips on badges, badge size and corner on the PC screen.
+- Fixed: Shield-absorbed monster hits read as cut hits ("Take 1 × 0 = 0", in red). `compute_outcome` now reports the monster's `hits` as MULT after anti (absorption no longer removes hits from the count); `_resolve` returns `m_shield`; the PC Take line adds "− N shield" ("Take 1 × 1 − 2 shield = 0"). Totals and the FSM's ledger replay are unchanged.
+
+## 2026-12-17 (Code Claude + owner — no repeated rooms on a frontier)
+
+- RULING (owner): a frontier never shows the same room twice (two Alligators, two campfires). `RunState.draw_frontier` now shuffles fight pool + rest pool and pops, refilling only if a floor has fewer than 3 rooms. Each fight card still rolls its own family. GDD §7.3 as-built line updated ("draws with replacement" → never the same room twice); Code's as-built lane, noted for Design.
+
+## 2026-12-17 (Code Claude — hits count fix)
+
+- Fixed (owner spotted in play): the Take line read "4 × 2 + 2" against Scorching Sun while Green evasion had cut its MULT to 1. `CurrentRoll._side` reported `hits` as the whole ledger length, so Toxic's extra hit (and on the player side, Shield discharge / reflect payback) counted as a MULT hit, and the cut term was not shown red. Now `hits = ledger.size() - extra_count`. Totals were always right; only the hits term in the equations and slot subtexts was wrong. FSM, damage numbers and validator do not read `hits`.
+
+## 2026-12-17 (Code Claude + owner — family rooms built)
 
 - PROPOSAL (owner): a fight room shows its token family beforehand and its boon screen offers only that family's mods. Today the card's glyph (`RoomResource.boon_glyph`, rolled from floor_one's `family_glyph_list` = Lucky, Ignite) is shown but `draw_boons` ignores it.
-- RULING (owner): dice mods and stat mods are each their own family (12 families total). Still open: generator cards per screen, which family a hybrid suffix belongs to. Not built.
+- RULING (owner, revised 12-17): each dice colour is its own family (Red / Green / Blue dice mods: innate upgrade, Add a 5, Insert 1-4-4, Random-pair, Conditional pool for that colour), and stat mods are one family: 14 families total. Icons: the dice families use `assets/pc/die-magenta/lime/cyan.svg`; stats get a "%" placeholder (drawn as paths, since SVG text renders as nothing).
+- RULING (owner, 12-17): a token family's boon screen = 1 generator card (that token) + 2 suffix cards (that family's suffixes and pip mods). Dice and stat families have no generators.
+- RULING (owner, 12-17): a hybrid suffix (reads two token families, e.g. Ignite over Vuln) can show in either family's rooms. Default (Code, not objected): a family with fewer than 2 suffixes left shows the generator plus what remains; empty slots stay blank, never filled from another family.
+- BUILT: `BoonCatalog.family_offer` / `in_family` / `_family_generator`, `_random_generator(family_id)`, `eligible(held, include_generators)`; `RunState.draw_boons` uses the cleared room's `boon_glyph`; floor_one `family_glyph_list` = all 14; new glyphs `modifier/dice_family/{red,green,blue}_dice.tres` and `modifier/stat/stat.tres` + `percent.svg`; Marked ignite and Resonant flare gain "ignite" as their second glyph (family membership only). Offer log carries `"family"`. Untested in-editor (no Godot in the Code shell); validator ALL CLEAN. Launch roster updated with these rulings (Design's doc, edited at owner direction — flagged).
 
 ## 2026-12-16 (Code Claude + owner — boon offers logged)
 

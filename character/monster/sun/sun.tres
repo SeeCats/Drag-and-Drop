@@ -1,17 +1,16 @@
-[gd_resource type="Resource" script_class="MonsterResource" format=3]
+[gd_resource type="Resource" script_class="MonsterResource" format=3 uid="uid://cl388s3nsp5ex"]
 
+[ext_resource type="Script" uid="uid://cmntfc7j3ubfi" path="res://combat/effects/effect.gd" id="1_lt0ia"]
 [ext_resource type="Script" uid="uid://k3dthoavmsp4" path="res://character/monster/monster_resource/monster_resource.gd" id="1_mres"]
 [ext_resource type="Script" uid="uid://c8kxp3x8jkr5q" path="res://character/monster/pattern/pattern.gd" id="2_ptn"]
-[ext_resource type="Texture2D" path="res://character/monster/sun/sun.svg" id="4_art"]
+[ext_resource type="Script" uid="uid://b0xq5ljat210o" path="res://character/monster/pattern/pattern_placement.gd" id="3_tmo1g"]
+[ext_resource type="Texture2D" uid="uid://duiofcw2as2ei" path="res://character/monster/sun/sun.svg" id="4_art"]
 
 [sub_resource type="Resource" id="Pattern_1"]
 script = ExtResource("2_ptn")
 base = 4
-base_color = 1
 mult = 2
-mult_color = 2
 anti = 0
-anti_color = 0
 
 [resource]
 script = ExtResource("1_mres")

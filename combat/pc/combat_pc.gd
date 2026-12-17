@@ -16,6 +16,8 @@ const ELEMENT_HUE := {
 }
 const OPERATORS : Array[String] = ["+", "×", "−"]
 const REDUCED_HEX := "#cf6679"
+## inline glyph height on the equation lines (their font is 40)
+const EQUATION_ICON := 36
 const FLASH_WIN := Color("8fd9ad")
 const FLASH_LOSS := Color("cf8a8a")
 ## seconds the resolution flash stays up before the scene moves on
@@ -115,24 +117,49 @@ func _push_equations(r: Dictionary) -> void:
 	if not planning:
 		return
 	var deal_cut : bool = r.per_hit[1] < r.raw_base[1] or r.hits[1] < r.raw_mult[1]
-	_deal_eq.text = "[center]Deal %s × %s = %s[/center]" % [
+	var commit_total : int = r.commit_ignite + r.commit_resonance + r.commit_other
+	var bonus : String = ""   # in the order damage is paid: the attack's own extras, then commit payouts
+	bonus += _plus(_icon_term(r.deal_vuln, BoonCatalog.G["vuln"]))
+	bonus += _plus(_icon_term(r.deal_puncture, BoonCatalog.G["puncture"]))
+	bonus += _plus(_icon_term(r.deal_payback, BoonCatalog.G["shield"]))
+	bonus += _plus(_icon_term([r.commit_ignite, r.commit_ignite], BoonCatalog.G["ignite"]))
+	bonus += _plus(_icon_term([r.commit_resonance, r.commit_resonance], BoonCatalog.G["resonance_dice"]))
+	if r.commit_other > 0:
+		bonus += " + %d" % r.commit_other   # mixed commit payouts (Volatility pop, Vuln burn, suffixes): no single icon
+	_deal_eq.text = "[center]Deal %s × %s%s = %s[/center]" % [
 		_term(r.per_hit, r.per_hit[1] < r.raw_base[1]),
 		_term(r.hits, r.hits[1] < r.raw_mult[1]),
-		_term(r.deal, deal_cut)]
+		bonus,
+		_term([r.deal[0] + commit_total, r.deal[1] + commit_total], deal_cut)]
 	var pattern : Array = _monster_pattern()
 	var mhp : int = _monster.hp.current_hp if _monster and _monster.hp else _monster_hp
-	if r.deal[0] >= mhp:
+	if r.deal[0] + commit_total >= mhp:
 		_take_eq.text = "[center]Take 0[/center]"   # a sure kill skips the counter
 		return
 	var take_cut : bool = r.m_per_hit[1] < pattern[0] or r.m_hits[1] < pattern[1]
 	var extra : String = ""
 	for hit in r.m_extra:
 		extra += " + %d" % hit   # extra hits (Toxic) land after anti, never cut
+	var shield : String = _icon_term(r.m_shield, BoonCatalog.G["shield"])
+	if shield != "":
+		extra += " − " + shield   # absorbed after anti and extra hits
 	_take_eq.text = "[center]Take %s × %s%s = %s[/center]" % [
 		_term(r.m_per_hit, r.m_per_hit[1] < pattern[0]),
 		_term(r.m_hits, r.m_hits[1] < pattern[1]),
 		extra,
 		_term(r.take, take_cut)]
+
+
+## " + term", or "" for an empty term.
+func _plus(term: String) -> String:
+	return " + " + term if term != "" else ""
+
+
+## An amount followed by its family's glyph drawn inline ("2 [vuln icon]"); "" when the amount is always 0.
+func _icon_term(amount_range: Array, glyph: Glyph) -> String:
+	if amount_range[1] <= 0:
+		return ""
+	return "%s [img height=%d]%s[/img]" % [_range_str(amount_range[0], amount_range[1]), EQUATION_ICON, glyph.texture.resource_path]
 
 
 ## One equation term: "5" or "3~8", red when reduced.
@@ -157,11 +184,12 @@ func _push_hp(r: Dictionary) -> void:
 		_hunter_hp_text.text = "%d/%d" % [php, pmax]
 		_mark_hp_text.text = "%d/%d" % [mhp, mmax]
 		return
-	var kill : bool = r.deal[0] >= mhp
+	var commit_total : int = r.commit_ignite + r.commit_resonance + r.commit_other   # commit payouts land before the attack
+	var kill : bool = r.deal[0] + commit_total >= mhp
 	var p_lo : int = php if kill else maxi(php - r.take[1], 0)
 	var p_hi : int = php if kill else maxi(php - r.take[0], 0)
-	var m_lo : int = maxi(mhp - r.deal[1], 0)
-	var m_hi : int = maxi(mhp - r.deal[0], 0)
+	var m_lo : int = maxi(mhp - r.deal[1] - commit_total, 0)
+	var m_hi : int = maxi(mhp - r.deal[0] - commit_total, 0)
 	_hunter_loss.value = php
 	_hunter_fill.value = p_lo
 	_mark_loss.value = mhp

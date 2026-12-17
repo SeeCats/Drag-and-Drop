@@ -1,37 +1,30 @@
-[gd_resource type="Resource" script_class="MonsterResource" format=3]
+[gd_resource type="Resource" script_class="MonsterResource" format=3 uid="uid://bmuy0ra0vp7sv"]
 
 [ext_resource type="Script" uid="uid://k3dthoavmsp4" path="res://character/monster/monster_resource/monster_resource.gd" id="1_mres"]
 [ext_resource type="Script" uid="uid://c8kxp3x8jkr5q" path="res://character/monster/pattern/pattern.gd" id="2_ptn"]
-[ext_resource type="Texture2D" path="res://character/monster/sun/sun.svg" id="4_art"]
-[ext_resource type="Script" path="res://character/monster/pattern/pattern_placement.gd" id="5_plc"]
+[ext_resource type="Texture2D" uid="uid://duiofcw2as2ei" path="res://character/monster/sun/sun.svg" id="4_art"]
+[ext_resource type="Script" uid="uid://b0xq5ljat210o" path="res://character/monster/pattern/pattern_placement.gd" id="5_plc"]
 [ext_resource type="Resource" path="res://combat/effects/modifier/toxic/toxic.tres" id="6_toxic"]
-[ext_resource type="Script" path="res://combat/effects/monster/toxic_effect.gd" id="7_toxfx"]
+[ext_resource type="Script" uid="uid://bt5ybqglcoa74" path="res://combat/effects/monster/toxic_effect.gd" id="7_toxfx"]
 [ext_resource type="Script" uid="uid://cmntfc7j3ubfi" path="res://combat/effects/effect.gd" id="8_eff"]
+
+[sub_resource type="Resource" id="Toxic_fx"]
+script = ExtResource("7_toxfx")
+id = "toxic"
+trigger_list = 256
 
 [sub_resource type="Resource" id="Placement_1"]
 script = ExtResource("5_plc")
 glyph = ExtResource("6_toxic")
 pips = 2
-duration = -1
-row = 0
-index = 0
 random = true
 
 [sub_resource type="Resource" id="Pattern_1"]
 script = ExtResource("2_ptn")
 base = 4
-base_color = 1
 mult = 2
-mult_color = 2
 anti = 0
-anti_color = 0
 placement_list = Array[ExtResource("5_plc")]([SubResource("Placement_1")])
-
-[sub_resource type="Resource" id="Toxic_fx"]
-script = ExtResource("7_toxfx")
-glyph = ExtResource("6_toxic")
-id = "toxic"
-trigger_list = 256
 
 [resource]
 script = ExtResource("1_mres")

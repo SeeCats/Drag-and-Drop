@@ -11,6 +11,18 @@
 [ext_resource type="Script" uid="uid://d14d6b3tsbp1s" path="res://combat/token/glyph.gd" id="15_gs"]
 [ext_resource type="Resource" path="res://combat/effects/modifier/lucky/lucky.tres" id="17_gl"]
 [ext_resource type="Resource" uid="uid://pub0vo1hj2d" path="res://combat/effects/modifier/ignite/ignite.tres" id="18_gi"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/volatility/volatility.tres" id="40_volatility"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/vuln/vuln.tres" id="40_vuln"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/puncture/puncture.tres" id="40_puncture"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/anti_mark/anti_mark.tres" id="40_anti_mark"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/stability/stability.tres" id="40_stability"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/resonance/resonance_dice.tres" id="40_resonance"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/shield/shield.tres" id="40_shield"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/mark/mark.tres" id="40_mark"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/dice_family/red_dice.tres" id="40_red_dice"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/dice_family/green_dice.tres" id="40_green_dice"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/dice_family/blue_dice.tres" id="40_blue_dice"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/stat/stat.tres" id="40_stat"]
 [ext_resource type="Resource" uid="uid://da8hn4axg31qh" path="res://voyage/rooms/room_spiral.tres" id="24_rs"]
 [ext_resource type="Resource" path="res://voyage/rooms/room_sun.tres" id="25_ru"]
 [ext_resource type="Resource" path="res://voyage/rooms/room_sun_upgraded.tres" id="26_rsu"]
@@ -24,6 +36,6 @@ easy_pool = Array[ExtResource("2_room")]([ExtResource("3_a"), ExtResource("5_al"
 hard_pool = Array[ExtResource("2_room")]([ExtResource("26_rsu"), ExtResource("4_g"), ExtResource("27_poly"), ExtResource("28_chea"), ExtResource("29_alie")])
 rest_pool = Array[ExtResource("2_room")]([ExtResource("6_c")])
 boss_pool = Array[ExtResource("2_room")]([ExtResource("7_b"), ExtResource("24_rs")])
-family_glyph_list = Array[ExtResource("15_gs")]([ExtResource("17_gl"), ExtResource("18_gi")])
+family_glyph_list = Array[ExtResource("15_gs")]([ExtResource("17_gl"), ExtResource("18_gi"), ExtResource("40_volatility"), ExtResource("40_vuln"), ExtResource("40_puncture"), ExtResource("40_anti_mark"), ExtResource("40_stability"), ExtResource("40_resonance"), ExtResource("40_shield"), ExtResource("40_mark"), ExtResource("40_red_dice"), ExtResource("40_green_dice"), ExtResource("40_blue_dice"), ExtResource("40_stat")])
 threshold = 25
 dossier = 5

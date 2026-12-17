@@ -17,9 +17,15 @@ const G := {
 	"resonance_slot": preload("res://combat/effects/modifier/resonance/resonance_slot.tres"),
 	"shield": preload("res://combat/effects/modifier/shield/shield.tres"),
 	"mark": preload("res://combat/effects/modifier/mark/mark.tres"),
+	"red_dice": preload("res://combat/effects/modifier/dice_family/red_dice.tres"),
+	"green_dice": preload("res://combat/effects/modifier/dice_family/green_dice.tres"),
+	"blue_dice": preload("res://combat/effects/modifier/dice_family/blue_dice.tres"),
+	"stat": preload("res://combat/effects/modifier/stat/stat.tres"),
 }
 const ENEMY_FAMILIES : Array[String] = ["ignite", "volatility", "vuln", "puncture", "anti_mark"]
 const PLAYER_FAMILIES : Array[String] = ["lucky", "stability", "resonance_dice", "shield", "mark"]
+## dice-family glyph id → the die colour its mods reshape (owner 12-17: each colour is its own family)
+const DICE_FAMILY : Dictionary = {"red_dice": Rollables.Element.RED, "green_dice": Rollables.Element.GREEN, "blue_dice": Rollables.Element.BLUE}
 
 const T_POST : int = 1 << Effect.Trigger.POST_ROLL
 const T_COMMIT : int = 1 << Effect.Trigger.COMMIT
@@ -34,7 +40,7 @@ const T_LEDGER : int = 1 << Effect.Trigger.LEDGER
 const SUFFIXES : Array = [
 	["ignite_tempo", SuffixEffect.Kind.IGNITE_TEMPO, "ignite", "", [0, 1, 2, 3], T_COMMIT, 3, "while penetrating, Ignite ticks {value} extra times"],
 	["fire_flood", SuffixEffect.Kind.FIRE_FLOOD, "ignite", "", [0, 2, 3, 4], T_COMMIT, 3, "attacking with fire, Ignite deals as if at least {value} were up"],
-	["marked_ignite", SuffixEffect.Kind.MARKED_IGNITE, "mark", "", [0, 1, 1, 1], T_COMMIT, 1, "if your Red die carries a Mark, each Ignite tick also deals the Mark's value"],
+	["marked_ignite", SuffixEffect.Kind.MARKED_IGNITE, "mark", "ignite", [0, 1, 1, 1], T_COMMIT, 1, "if your Red die carries a Mark, each Ignite tick also deals the Mark's value"],
 	["ignite_backlash", SuffixEffect.Kind.IGNITE_BACKLASH, "ignite", "", [0, 1, 1, 1], T_DEATH, 1, "an Ignite that is overwritten deals its damage once more"],
 	["ignite_over_vuln", SuffixEffect.Kind.IGNITE_OVER_VULN, "ignite", "vuln", [0, 1, 1, 1], T_DEATH, 1, "an Ignite that overwrites a Vuln deals double damage"],
 	["volatility_floor", SuffixEffect.Kind.VOL_FLOOR, "volatility", "", [0, 1, 2, 3], T_TROLL, 3, "with two or more Volatilities up, their rolls' minimum rises by {value}"],
@@ -46,7 +52,7 @@ const SUFFIXES : Array = [
 	["resonance_spread", SuffixEffect.Kind.RES_SPREAD, "resonance_dice", "", [0, 33, 66, 100], T_COMMIT, 3, "swapping a Resonance die: {value}% chance it spreads to the swapped die"],
 	["resonance_clash", SuffixEffect.Kind.RES_CLASH, "resonance_dice", "", [0, 1, 1, 1], T_COMMIT, 1, "swapping two Resonance dice detonates them"],
 	["resonance_rotation", SuffixEffect.Kind.RES_ROTATION, "resonance_dice", "resonance_slot", [0, 1, 1, 1], T_COMMIT, 1, "rotating with two Resonance slots detonates them"],
-	["resonant_flare", SuffixEffect.Kind.RESONANT_FLARE, "resonance_dice", "", [0, 1, 1, 1], T_COMMIT, 1, "every Resonance detonation also makes each Ignite tick once"],
+	["resonant_flare", SuffixEffect.Kind.RESONANT_FLARE, "resonance_dice", "ignite", [0, 1, 1, 1], T_COMMIT, 1, "every Resonance detonation also makes each Ignite tick once"],
 	["charged_base", SuffixEffect.Kind.CHARGED_BASE, "resonance_dice", "resonance_slot", [0, 1, 2, 3], T_PATTERN, 3, "attacking with lightning, BASE +{value} per Resonance on your board"],
 	["parting_gift", SuffixEffect.Kind.PARTING_GIFT, "lucky", "", [0, 1, 1, 1], T_DEATH, 1, "a token that overwrites a Lucky rolls with Lucky for its whole life"],
 	["stable_floor", SuffixEffect.Kind.STABLE_FLOOR, "stability", "", [0, 1, 2, 3], T_POST, 3, "a die carrying Stability has its minimum raised by {value}"],
@@ -101,7 +107,7 @@ const STATS : Array = [
 
 
 ## Every boon not yet capped, at the tier it would be offered next ({effect, tier}); held = RunState.held_entry(id) lookup.
-static func eligible(held: Callable) -> Array:
+static func eligible(held: Callable, include_generators: bool = true) -> Array:
 	var out : Array = []
 	for row in SUFFIXES:
 		_offer_tiered(out, held, _suffix(row[0], row[1], row[2], row[3], row[4], row[5], row[7]), row[6])
@@ -130,8 +136,66 @@ static func eligible(held: Callable) -> Array:
 		else:
 			_offer_tiered(out, held, s, 3)
 	_offer_dice_mods(out, held)
-	_offer_generators(out, held)
+	if include_generators:
+		_offer_generators(out, held)
 	return out
+
+
+# Owner 12-17: a token family shows 1 generator + 2 of its suffixes / pip mods; a dice or stat family shows 3 of its mods.
+# A family that runs dry shows fewer cards; empty slots are never filled from another family.
+## The boon offer for a room's family ({effect, tier}), generator first.
+static func family_offer(family: Glyph, held: Callable) -> Array:
+	var card_list : Array = eligible(held, false).filter(func(offer): return in_family(offer.effect, family))
+	card_list.shuffle()
+	var token_family : bool = _family_id(family) in ENEMY_FAMILIES + PLAYER_FAMILIES
+	var out : Array = []
+	if token_family:
+		var generator = _family_generator(family, held)
+		if generator:
+			out.append(generator)
+	out.append_array(card_list.slice(0, 2 if token_family else 3))
+	return out
+
+
+# Hybrid suffixes belong to both of their glyphs' families (owner 12-17).
+## True when a boon card belongs to a room's family.
+static func in_family(effect: Effect, family: Glyph) -> bool:
+	var family_id : String = _family_id(family)
+	if effect is SuffixEffect:
+		var suffix := effect as SuffixEffect
+		return _family_id(suffix.glyph_a) == family_id or _family_id(suffix.glyph_b) == family_id
+	if effect is TokenApplier:
+		return _family_id((effect as TokenApplier).glyph) == family_id
+	if effect is GeneratorEffect:
+		return _family_id((effect as GeneratorEffect).glyph) == family_id
+	if effect is DiceModEffect:
+		return DICE_FAMILY.get(family_id, -1) == (effect as DiceModEffect).element
+	if effect is StatEffect:
+		return family_id == "stat"
+	return false
+
+
+## A glyph's family id; Resonance's slot form counts as its die form.
+static func _family_id(glyph: Glyph) -> String:
+	if glyph == null:
+		return ""
+	return "resonance_dice" if glyph.id == "resonance_slot" else glyph.id
+
+
+# A held t1 generator of the family and a fresh one are equally likely when both exist.
+## One generator card for a token family: a held t1 one at t2, or a fresh random one not already held.
+static func _family_generator(family: Glyph, held: Callable):
+	var family_id : String = _family_id(family)
+	var candidate_list : Array = []
+	for grant in RunState.granted_list:
+		if grant.effect is GeneratorEffect and grant.tier < 2 and _family_id(grant.effect.glyph) == family_id:
+			candidate_list.append({"effect": grant.effect, "tier": 2})
+	for _i in 8:   # a fresh roll can repeat a held id; a few retries are plenty
+		var generator := _random_generator(family_id)
+		if not held.call(generator.id):
+			candidate_list.append({"effect": generator, "tier": 1})
+			break
+	return candidate_list.pick_random() if not candidate_list.is_empty() else null
 
 
 ## Adds a tiered boon at held tier + 1 unless it is at its cap.
@@ -236,14 +300,20 @@ static func _trigger_options() -> Array:
 	return out
 
 
+# family_id "" = any token; a given family only rolls the anti-mode triggers curated for it.
 ## One random generator card: a trigger option (uniform), then a token (curated for anti-mode triggers), then targets.
-static func _random_generator() -> GeneratorEffect:
+static func _random_generator(family_id: String = "") -> GeneratorEffect:
 	var g := GeneratorEffect.new()
-	var option : Array = _trigger_options().pick_random()
+	var option_list : Array = _trigger_options()
+	if family_id != "":
+		option_list = option_list.filter(func(o): return not MODE_FAMILIES.has(o[0]) or family_id in MODE_FAMILIES[o[0]])
+	var option : Array = option_list.pick_random()
 	g.trigger = option[0]
 	g.key_by = option[1]
 	g.key_value = option[2]
-	var family : String = MODE_FAMILIES[g.trigger].pick_random() if MODE_FAMILIES.has(g.trigger) else (ENEMY_FAMILIES + PLAYER_FAMILIES).pick_random()
+	var family : String = family_id
+	if family == "":
+		family = MODE_FAMILIES[g.trigger].pick_random() if MODE_FAMILIES.has(g.trigger) else (ENEMY_FAMILIES + PLAYER_FAMILIES).pick_random()
 	var enemy : bool = family in ENEMY_FAMILIES
 	g.glyph = G[family]
 	g.slot_glyph = G["resonance_slot"] if family == "resonance_dice" else G[family]

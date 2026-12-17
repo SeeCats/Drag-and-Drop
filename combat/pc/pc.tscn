@@ -14,7 +14,7 @@
 [ext_resource type="Script" uid="uid://02p6cwkt1ogi" path="res://combat/pc/combat_pc.gd" id="20_ctrl"]
 [ext_resource type="Resource" uid="uid://b615mofa65ex5" path="res://character/player_character/player_default.tres" id="21_player"]
 [ext_resource type="PackedScene" uid="uid://c2riafo8odupg" path="res://combat/token/TokenIcon.tscn" id="22_token"]
-[ext_resource type="Script" path="res://combat/widgets/mods_button.gd" id="90_mods"]
+[ext_resource type="Script" uid="uid://dc3mwwf23yfv1" path="res://combat/widgets/mods_button.gd" id="90_mods"]
 
 [sub_resource type="Gradient" id="vignette_grad"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -363,7 +363,7 @@ offset_left = 794.0
 offset_top = 843.0
 offset_right = 854.0
 offset_bottom = 879.0
-text = "[center][font_size=27]+1[/font_size][/center]"
+text = ""
 icon_size = 19
 
 [node name="PSlotTok1" parent="Midfield" unique_id=827782343 instance=ExtResource("22_token")]
@@ -374,7 +374,7 @@ offset_left = 1024.0
 offset_top = 843.0
 offset_right = 1084.0
 offset_bottom = 879.0
-text = "[center][font_size=27]+1[/font_size][/center]"
+text = ""
 icon_size = 19
 
 [node name="PSlotTok2" parent="Midfield" unique_id=265730263 instance=ExtResource("22_token")]
@@ -385,7 +385,7 @@ offset_left = 1254.0
 offset_top = 843.0
 offset_right = 1314.0
 offset_bottom = 879.0
-text = "[center][font_size=27]+1[/font_size][/center]"
+text = ""
 icon_size = 19
 
 [node name="MSlot0" type="TextureRect" parent="Midfield" unique_id=1472266520]
@@ -600,7 +600,7 @@ theme_override_font_sizes/font_size = 40
 text = "Mark terminated"
 horizontal_alignment = 1
 
-[node name="ModsButton" type="Button" parent="."]
+[node name="ModsButton" type="Button" parent="." unique_id=941285886]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0

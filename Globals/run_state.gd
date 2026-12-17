@@ -43,14 +43,18 @@ func start_run(floor_resource: FloorResource) -> void:
 
 
 # Fight cards are duplicated so each DRAW advertises its own random boon tree (monsters are not tree-bound).
-## The three frontier offers; the boss card forces in at threshold.
+# No room shows twice on one frontier (owner 12-17); a floor with fewer than 3 rooms repeats rather than show an empty card.
+## The three frontier offers, all different rooms; the boss card forces in at threshold.
 func draw_frontier() -> Array[RoomResource]:
 	var out : Array[RoomResource] = []
 	if boss_found() and boss_room:
 		out.append(boss_room)
-	var draw_list : Array[RoomResource] = fight_pool() + floor_data.rest_pool
+	var draw_list : Array[RoomResource] = []
 	while out.size() < 3:
-		var room : RoomResource = draw_list.pick_random()
+		if draw_list.is_empty():
+			draw_list = fight_pool() + floor_data.rest_pool
+			draw_list.shuffle()
+		var room : RoomResource = draw_list.pop_back()
 		if room.type in [RoomResource.Type.MONSTER, RoomResource.Type.ELITE] and not floor_data.family_glyph_list.is_empty():
 			room = room.duplicate()
 			room.boon_glyph = floor_data.family_glyph_list.pick_random()
@@ -122,8 +126,15 @@ func report_clear() -> void:
 
 
 # Tiers (GDD §7.5): held tier + 1, capped per boon (3; binary suffixes 1; generators 2 until t3 exists); stacking stats repeat at t1.
-## Up to three distinct boon offers ({effect, tier}) from the full catalog (BoonCatalog); logs the offer to the run's route.
+# A cleared fight room's family glyph limits the offer to that family (owner 12-17); a room without one draws from the full catalog.
+## Up to three boon offers ({effect, tier}); logs the offer (and the family) to the run's route.
 func draw_boons() -> Array:
+	var family : Glyph = current_room.boon_glyph if current_room else null
+	if family:
+		var family_out : Array = BoonCatalog.family_offer(family, held_entry)
+		if not family_out.is_empty():
+			RunLog.record_route({"offer": family_out.map(func(o): return _log_entry(o.effect, o.tier)), "family": family.id})
+		return family_out
 	var eligible : Array = BoonCatalog.eligible(held_entry)
 	eligible.shuffle()
 	var out : Array = []
@@ -136,7 +147,7 @@ func draw_boons() -> Array:
 		if out.size() == 3:
 			break
 	if not out.is_empty():
-		RunLog.record_route({"offer": out.map(func(o): return {"id": o.effect.id, "tier": o.tier})})   # the cards shown, in screen order
+		RunLog.record_route({"offer": out.map(func(o): return _log_entry(o.effect, o.tier))})   # the cards shown, in screen order
 	return out
 
 
@@ -170,7 +181,18 @@ func grant(effect: Effect, tier: int) -> void:
 	effect.tier = tier
 	granted_list.append({"effect": effect, "tier": tier})
 	player_hp += maxi(player_max_hp() - max_before, 0)
-	RunLog.record_route({"boon": effect.id, "tier": tier})
+	var entry : Dictionary = _log_entry(effect, tier)
+	entry["boon"] = entry["id"]
+	entry.erase("id")
+	RunLog.record_route(entry)
+
+
+## A boon's log form: id and tier, plus the upgrade path for a two-axis dice mod ("AB").
+func _log_entry(effect: Effect, tier: int) -> Dictionary:
+	var entry : Dictionary = {"id": effect.id, "tier": tier}
+	if effect is DiceModEffect and not (effect as DiceModEffect).path_list.is_empty():
+		entry["path"] = "".join((effect as DiceModEffect).path_list)
+	return entry
 
 
 ## The run's total of a stat: stacking kinds sum every pick, percent kinds take the highest held.

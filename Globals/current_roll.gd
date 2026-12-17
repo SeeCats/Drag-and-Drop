@@ -89,24 +89,34 @@ func compute_outcome(player_pattern: Array, monster_pattern: Array, monster_extr
 	var player_ledger : Array[int] = player_hits.ledger
 	player_ledger.append_array(payback)
 	var player_side : Dictionary = _side(player_ledger, p, player_pattern, payback.size())
+	player_side["vuln_bonus"] = player_hits.vuln_bonus
+	player_side["puncture_bonus"] = player_hits.puncture_bonus
+	player_side["payback"] = payback.reduce(func(sum, amount): return sum + amount, 0)
 	var monster_side : Dictionary = _side(kept, m, monster_pattern, monster_extra.size())
 	monster_side["shielded"] = absorbed
+	monster_side["hits"] = m[RollIndex.MULT]   # hits after anti; shield absorbs damage, it does not remove hits
 	return { "player": player_side, "monster": monster_side }
 
 
 # Puncture adds to every landed hit (twice on the first puncture_echo hits); the first vuln_charges hits are then doubled.
-## The player's hit list after Puncture and Vuln, and how many hits Vuln doubled.
+# vuln_bonus counts the whole extra copy of a doubled hit (its Puncture included); puncture_bonus counts Puncture before doubling.
+## The player's hit list after Puncture and Vuln, how many hits Vuln doubled, and what each added.
 func _player_hits(p: Array, mods: Dictionary) -> Dictionary:
 	var ledger : Array[int] = []
 	var doubled : int = 0
+	var vuln_bonus : int = 0
+	var puncture_bonus : int = 0
 	var puncture : int = int(mods.get("puncture", 0))
 	for i in p[RollIndex.MULT]:
-		var amount : int = p[RollIndex.BASE] + puncture * (2 if i < int(mods.get("puncture_echo", 0)) else 1)
+		var hit_puncture : int = puncture * (2 if i < int(mods.get("puncture_echo", 0)) else 1)
+		var amount : int = p[RollIndex.BASE] + hit_puncture
+		puncture_bonus += hit_puncture
 		if i < int(mods.get("vuln_charges", 0)):
+			vuln_bonus += amount
 			amount *= 2
 			doubled += 1
 		ledger.append(amount)
-	return {"ledger": ledger, "doubled": doubled}
+	return {"ledger": ledger, "doubled": doubled, "vuln_bonus": vuln_bonus, "puncture_bonus": puncture_bonus}
 
 
 # total derives from the ledger; per_hit / hits / blocked / misses stay as derived fields for the existing readers.
@@ -118,7 +128,7 @@ func _side(ledger: Array[int], reduced: Array, initial: Array, extra_count: int)
 	return {
 		"ledger": ledger,
 		"per_hit": reduced[RollIndex.BASE],
-		"hits": ledger.size(),
+		"hits": ledger.size() - extra_count,   # real hits only: extra hits (Toxic) and payback (discharge / reflect) are not MULT
 		"total": total,
 		"blocked": initial[RollIndex.BASE] - reduced[RollIndex.BASE],
 		"misses": initial[RollIndex.MULT] - reduced[RollIndex.MULT],

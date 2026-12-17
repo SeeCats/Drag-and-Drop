@@ -5,7 +5,7 @@ class_name TokenIcon
 # Dumb view for one token, rendered as one rich-text line: [img] glyph + ×N duration.
 # Intensity does NOT render here (owner's StS-style ruling): what a token is WORTH is build-defined and displays on the build side, once — tokens only show the per-instance number, duration.
 # The controller pushes data in; this never reads game state.
-# Duration render rule: ≥1 shows "×N" (×1 included — owner's call), INFINITE shows "∞", 0 shows nothing (a dead token has no duration).
+# Duration render rule: ≥1 shows "×N" (×1 included — owner's call); INFINITE and 0 show nothing (owner 12-17: tokens are permanent by default, so "∞" was noise).
 # `pips` is DORMANT, kept pending Design's reconciliation with the crit draft's rolled-per-mark bonus dice; if that survives, pips returns as the rare exception display.
 
 ## duration sentinel: never expires (legal per the token law, e.g. boss self-marks)
@@ -26,7 +26,7 @@ const TEXT_MATCH : float = 1.4
 		pips = value
 		_rebuild()
 
-## rounds left; 0/1 hidden, INFINITE renders as ∞
+## rounds left; shown as ×N when ≥ 1, hidden for INFINITE
 @export var duration : int = 1 :
 	set(value):
 		duration = value
@@ -95,12 +95,11 @@ func _rebuild() -> void:
 		line = "%s%s" % [glyph.symbol, value_text]
 	else:
 		line = "[img height=%d]%s[/img]" % [icon_size, glyph.texture.resource_path]
+		if glyph.die_size > 0 and pips != 0:
+			line += str(pips)   # die-valued tokens (Mark, Anti mark, Volatility) show their current roll
 	# One number per token: pips-channel families (mark's "+2") never also show their locked ×1 duration.
-	if pips == 0:
-		if duration == INFINITE:
-			line += " ∞"
-		elif duration >= 1:
-			line += " ×%d" % duration
+	if pips == 0 and duration >= 1:
+		line += " ×%d" % duration
 	text = "[center][font_size=%d]%s[/font_size][/center]" % [text_size, line]
 	if _source_label:
 		_source_label.text = text   # the offscreen twin renders the same line for the silhouette blur

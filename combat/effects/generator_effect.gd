@@ -34,27 +34,47 @@ enum KeyBy { NONE, COLOR, SLOT }
 
 const TRIGGER_TEXT : Dictionary = {
 	Cue.FIGHT_START: "at fight start", Cue.ROUND_TOP: "when a die rolls its highest face",
-	Cue.MONSTER_EMPTY: "at round start, if the monster has no tokens", Cue.SWAP: "when you swap",
-	Cue.SWAPPED: "when a die is swapped", Cue.ROTATE: "when you rotate",
+	Cue.MONSTER_EMPTY: "at round start, if the Mark has no tokens", Cue.SWAP: "when you swap",
+	Cue.SWAPPED: "when you swap", Cue.ROTATE: "when you rotate",
 	Cue.BLOCKING: "when you commit blocking", Cue.EVADING: "when you commit evading",
 	Cue.PENETRATING: "when you commit penetrating", Cue.ATTACK_FIRE: "when you attack with fire",
 	Cue.ATTACK_LIGHTNING: "when you attack with lightning", Cue.ATTACK_COLD: "when you attack with cold",
 	Cue.BASE_HIGHEST: "when BASE holds your highest die", Cue.MULT_HIGHEST: "when MULT holds your highest die",
 }
+const TARGET_TEXT : Dictionary = {
+	Target.RANDOM_POSITION: "a random die or slot", Target.RANDOM_DIE: "a random die", Target.RANDOM_SLOT: "a random slot",
+	Target.OCCUPIED: "a die or slot that holds a token", Target.EMPTY_DIE: "an empty die", Target.EMPTY_SLOT: "an empty slot",
+	Target.SLOT_BASE: "your BASE slot", Target.SLOT_MULT: "your MULT slot", Target.SLOT_ANTI: "your ANTI slot",
+	Target.DIE_RED: "the Red die", Target.DIE_GREEN: "the Green die", Target.DIE_BLUE: "the Blue die",
+	Target.LOWEST_DIE: "your lowest die", Target.HIGHEST_DIE: "your highest die",
+	Target.LOWEST_SLOT: "the slot under your lowest die", Target.HIGHEST_SLOT: "the slot under your highest die",
+	Target.RANDOM_CHIP: "a random spot on the Mark", Target.OCCUPIED_CHIP: "a spot on the Mark that holds a token",
+	Target.EMPTY_CHIP: "an empty spot on the Mark", Target.CHIP_BASE: "the Mark's BASE",
+	Target.CHIP_MULT: "the Mark's MULT", Target.CHIP_ANTI: "the Mark's ANTI",
+}
 const ELEMENT_WORD : Array[String] = ["Red", "Green", "Blue"]
 const SLOT_WORD : Array[String] = ["BASE", "MULT", "ANTI"]
 
 
-## "<trigger>: place <token> on <target>" at the given tier.
+## "<Trigger>: place <token> on <target>" at the given tier.
 func describe(described_tier: int) -> String:
-	var phrase : String = TRIGGER_TEXT.get(trigger, "")
-	if key_by == KeyBy.COLOR:
-		phrase += " a %s die" % ELEMENT_WORD[key_value]
-	elif key_by == KeyBy.SLOT:
-		phrase += " from %s" % SLOT_WORD[key_value] if trigger == Cue.SWAP else " off %s" % SLOT_WORD[key_value]
+	var phrase : String = _swap_text() if trigger in [Cue.SWAP, Cue.SWAPPED] and key_by != KeyBy.NONE else TRIGGER_TEXT.get(trigger, "")
 	var target : Target = target_t2 if described_tier >= 2 else target_t1
-	var target_text : String = Target.keys()[target].to_lower().replace("_", " ")
-	return "%s: place %s on %s" % [phrase.capitalize() if phrase.is_empty() else phrase[0].to_upper() + phrase.substr(1), glyph.id.replace("_", " "), target_text]
+	return "%s: place %s on %s" % [phrase[0].to_upper() + phrase.substr(1), _token_name(), TARGET_TEXT.get(target, "")]
+
+
+# SWAP keys the die you picked up (the one that rerolls); SWAPPED keys where it lands (owner 12-17: on / off wording).
+## A keyed swap trigger in words: "when you swap the Red die", "... onto the Red die", "... a die off BASE", "... a die onto BASE".
+func _swap_text() -> String:
+	if key_by == KeyBy.COLOR:
+		return "when you swap the %s die" % ELEMENT_WORD[key_value] if trigger == Cue.SWAP else "when you swap onto the %s die" % ELEMENT_WORD[key_value]
+	return "when you swap a die off %s" % SLOT_WORD[key_value] if trigger == Cue.SWAP else "when you swap a die onto %s" % SLOT_WORD[key_value]
+
+
+## The token's player-facing name ("Resonance", "Anti mark").
+func _token_name() -> String:
+	var token_name : String = glyph.id.replace("_dice", "").replace("_", " ")
+	return token_name[0].to_upper() + token_name.substr(1)
 
 
 ## "<Token> generator" — the id is an internal combination key, never shown.
