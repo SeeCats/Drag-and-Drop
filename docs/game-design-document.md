@@ -94,6 +94,9 @@ One verb per turn, staged with live preview, revertible until Confirm. Commit re
 
 Strip is player-only. Monsters carry armor or evasion, never strip. This is an authoring rule, not a code rule: no monster pattern puts BLUE in its ANTI slot.
 
+**Defense rework (owner ruling 2026-12-18, replaces the table above when built).**
+A monster's dice are fixed by color: BASE Red, MULT Green, ANTI Blue. Its ANTI is always armor: it cuts the player's BASE. Monsters have no evasion from their ANTI die and no damage types. The player's ANTI die cuts the monster's die of the same color, which with fixed monster colors is the same as the table above (Red cuts BASE, Green cuts MULT, Blue strips ANTI). Monster base evasion stays: it cuts the player's MULT (owner 2026-12-18), and base accuracy counters it. Reasons (owner): the player always knows which of their slots gets cut (BASE), BASE and MULT become asymmetric, and the anti read is done by looking at the screen (match colors) with no table to remember.
+
 ### 3.4 Resolution
 Both sides hold `[base, mult, anti, anti_type]`. Player's anti reduces the monster's targeted factor; monster's anti reduces the player's; both attacks resolve as `base × mult`. Floors: no factor drops below 1; a player-side factor never drops below the minimum of its die's final array (the floor-at-own-min law — a die can only be reduced to what it could roll). Hits lost to a MULT cut show MISS; value lost to a BASE cut shows BLOCKED. No randomness in resolution.
 

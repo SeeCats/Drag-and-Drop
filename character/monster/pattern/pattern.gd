@@ -1,16 +1,12 @@
 extends Resource
 class_name Pattern
 
+## a monster's dice colours by slot: BASE Red, MULT Green, ANTI Blue (owner 12-18: fixed for every monster)
+const SLOT_COLOR_LIST : Array = [Rollables.Element.RED, Rollables.Element.GREEN, Rollables.Element.BLUE]
+
 @export var base : int = 3
-@export var base_color : Rollables.Element = Rollables.Element.GREEN
 @export var mult : int = 4
-@export var mult_color : Rollables.Element = Rollables.Element.BLUE
+## the monster's armor this round: it always cuts the player's BASE (owner 12-18)
 @export var anti : int = 3
-@export var anti_color : Rollables.Element = Rollables.Element.RED
 ## tokens this pattern puts on the board when its round starts
 @export var placement_list : Array[PatternPlacement] = []
-
-
-## The three dice colours in column order (base, mult, anti).
-func color_list() -> Array:
-	return [base_color, mult_color, anti_color]

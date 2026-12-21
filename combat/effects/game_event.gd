@@ -14,6 +14,8 @@ var dry : bool = false
 var acted : Array = []   
 ## token placements requested by effects.
 var token_write_list : Array[TokenWrite]= []
+## generators that fired with no valid cell: {source, target, fizzled} (log only)
+var fizzle_list : Array = []
 
 ## the player's slot_token_list for effects to read
 var player_slot_token_list : Array[Token] = []

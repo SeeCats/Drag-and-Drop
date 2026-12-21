@@ -38,6 +38,8 @@ var _mark_hp_text : Label
 var _round_label : Label
 var _flash : Label
 var _mark_art : TextureRect
+## icons of every token about to land (your commit placements + the monster's next-round placements); hover shows where
+var _incoming_box : HBoxContainer
 ## the first-clicked die waiting for a swap partner, or -1
 var _picked : int = -1
 ## rounds planned this fight, for the round label
@@ -46,9 +48,7 @@ var _round : int = 0
 
 ## Finds the PC widgets and hooks clicks, buttons, and chevrons.
 func _bind_view() -> void:
-	_player_dice = [%PDie0, %PDie1, %PDie2]
-	_mark_dice = [%MDie0, %MDie1, %MDie2]
-	_slot_token_icons = [%PSlotTok0, %PSlotTok1, %PSlotTok2]
+	_bind_dice()
 	_deal_eq = %DealEq
 	_take_eq = %TakeEq
 	_hunter_fill = %Fill
@@ -60,14 +60,32 @@ func _bind_view() -> void:
 	_round_label = %RoundLabel
 	_flash = %Flash
 	_mark_art = %MarkArt
-	for i in _player_dice.size():
-		_player_dice[i].pressed.connect(_on_die_pressed.bind(i))
-	for view in _mark_dice:
-		view.mouse_filter = Control.MOUSE_FILTER_IGNORE   # the mark's pattern is display only
+	_incoming_box = HBoxContainer.new()
+	_incoming_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_incoming_box.add_theme_constant_override("separation", 8)
+	_place_incoming_box()
 	%CancelX.pressed.connect(cancel)
 	%CommitV.pressed.connect(commit)
 	%ChevL.pressed.connect(_rotate_by.bind(2))   # ‹ = shift left one = right two
 	%ChevR.pressed.connect(_rotate_by.bind(1))
+
+
+## Finds the dice views and hooks their clicks (a screen with other dice widgets overrides this).
+func _bind_dice() -> void:
+	_player_dice = [%PDie0, %PDie1, %PDie2]
+	_mark_dice = [%MDie0, %MDie1, %MDie2]
+	_slot_token_icons = [%PSlotTok0, %PSlotTok1, %PSlotTok2]
+	for i in _player_dice.size():
+		_player_dice[i].pressed.connect(_on_die_pressed.bind(i))
+	for view in _mark_dice:
+		view.mouse_filter = Control.MOUSE_FILTER_IGNORE   # the mark's pattern is display only
+
+
+## Adds the incoming-token box just above the monster's dice (a screen with another layout overrides this).
+func _place_incoming_box() -> void:
+	_mark_dice[0].get_parent().add_child(_incoming_box)
+	_incoming_box.position = Vector2(_mark_dice[0].position.x, _mark_dice[0].position.y - 58)
+	_incoming_box.size = Vector2(_mark_dice[2].position.x + _mark_dice[2].size.x - _mark_dice[0].position.x, 40)
 
 
 ## Paints dice, the mark's pattern, the equations, HP, and the status lines.
@@ -77,6 +95,7 @@ func _push_view(r: Dictionary) -> void:
 	_push_equations(r)
 	_push_hp(r)
 	_push_status()
+	_push_incoming()
 
 
 ## Player dice: element art, operator by column, face text, selection ring, tokens.
@@ -148,6 +167,56 @@ func _push_equations(r: Dictionary) -> void:
 		_term(r.m_hits, r.m_hits[1] < pattern[1]),
 		extra,
 		_term(r.take, take_cut)]
+
+
+# Owner 12-17: one mixed row above the monster's dice; timing and destination live in the hover only.
+## Fills the incoming box: the staged move's placements (at commit), then the monster's placements for next round.
+func _push_incoming() -> void:
+	for child in _incoming_box.get_children():
+		_incoming_box.remove_child(child)
+		child.queue_free()
+	_incoming_box.visible = CombatState.current_state == CombatState.State.PLAYER_PLANNING
+	if not _incoming_box.visible:
+		return
+	var cell_text := func(row: TokenWrite.Row, index: int, random: bool) -> String:
+		var slot_word : String = ["BASE", "MULT", "ANTI"][clampi(index, 0, 2)]
+		match row:
+			TokenWrite.Row.DICE:
+				return "a random die of yours" if random else "your die on %s" % slot_word
+			TokenWrite.Row.SLOT:
+				return "a random slot of yours" if random else "your %s slot" % slot_word
+		return "a random monster spot" if random else "the monster's %s" % slot_word
+	var value_text := func(glyph: Glyph, pips: int, die_bonus: int) -> String:
+		if glyph.die_size > 0:
+			return " 1d%d%s" % [glyph.die_size + die_bonus, " + %d" % pips if pips > 0 else ""]
+		var total : int = glyph.base_pips + pips
+		return " %d" % total if total > 0 else ""
+	var entry_list : Array = []   # [glyph, hover line]
+	for write in _preview_placements():
+		var where : String = write.target_text if write.target_text != "" else cell_text.call(write.row, write.index, false)
+		entry_list.append([write.glyph, _incoming_text(write.glyph, value_text.call(write.glyph, write.pips + write.bonus_pips, write.die_size_bonus), "at commit", where)])
+	if _monster and _monster.current_pattern:   # current_pattern already points at next round during planning
+		for placement in _monster.current_pattern.placement_list:
+			if placement and placement.glyph:
+				entry_list.append([placement.glyph, _incoming_text(placement.glyph, value_text.call(placement.glyph, placement.pips, 0), "next round", cell_text.call(placement.row, placement.index, placement.random))])
+	for entry in entry_list:
+		var glyph : Glyph = entry[0]
+		if glyph.texture == null:
+			continue
+		var icon := TextureRect.new()
+		icon.texture = glyph.texture
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(32, 32)
+		icon.mouse_filter = Control.MOUSE_FILTER_STOP   # tooltips need the mouse
+		icon.tooltip_text = entry[1]
+		_incoming_box.add_child(icon)
+
+
+## One hover line for an incoming token: "Vuln 1 · lands at commit → the monster's MULT".
+func _incoming_text(glyph: Glyph, value_text: String, timing: String, where: String) -> String:
+	var token_name : String = glyph.id.replace("_dice", "").replace("_slot", "").replace("_", " ")
+	return "%s%s · lands %s → %s" % [token_name[0].to_upper() + token_name.substr(1), value_text, timing, where]
 
 
 ## " + term", or "" for an empty term.
@@ -224,6 +293,8 @@ func _push_status() -> void:
 func _on_die_pressed(i: int) -> void:
 	if CombatState.current_state != CombatState.State.PLAYER_PLANNING:
 		return
+	if move_done:
+		return   # owner 12-21: one move per turn; ✕ clears the staged move before another
 	if _picked == -1 or _picked == i:
 		_picked = i if _picked == -1 else -1
 		render()
@@ -233,15 +304,16 @@ func _on_die_pressed(i: int) -> void:
 	if not can_swap():
 		render()
 		return
-	if move_done:
-		cancel()
 	request_swap(source, i)
 
 
 # Rotations compose against the round-start hand: two › steps are one rotate of 2, three are no move.
-## Rotates the whole row right by k (1 = ›, 2 = ‹), replacing a staged swap.
+# A staged swap blocks the chevrons (owner 12-21: one move per turn); further chevron clicks only adjust a staged rotate.
+## Rotates the whole row right by k (1 = ›, 2 = ‹); does nothing while a swap is staged.
 func _rotate_by(k: int) -> void:
 	if CombatState.current_state != CombatState.State.PLAYER_PLANNING:
+		return
+	if _turn_action.get("type") == "swap":
 		return
 	var total : int = k
 	if _turn_action.get("type") == "rotate":

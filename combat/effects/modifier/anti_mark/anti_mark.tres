@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_glyph")
 id = "anti_mark"
+description = "Anti mark {pips} (1d{size}): this monster number is {pips} lower, never below 1. Rerolls each round."
 texture = ExtResource("2_art")
 color = Color(0.87451, 0.87451, 0.87451, 1)
 container = false

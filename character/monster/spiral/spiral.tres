@@ -34,6 +34,6 @@ anti_color = 1
 script = ExtResource("1_mres")
 monster_name = "Spiral"
 texture = ExtResource("7_art")
-max_hp = 24
+max_hp = 40
 life_count = 2
 pattern_list = Array[ExtResource("2_ptn")]([SubResource("Pattern_1"), SubResource("Pattern_2"), SubResource("Pattern_3"), SubResource("Pattern_4")])

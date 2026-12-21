@@ -110,7 +110,9 @@ const STATS : Array = [
 static func eligible(held: Callable, include_generators: bool = true) -> Array:
 	var out : Array = []
 	for row in SUFFIXES:
-		_offer_tiered(out, held, _suffix(row[0], row[1], row[2], row[3], row[4], row[5], row[7]), row[6])
+		var suffix := _suffix(row[0], row[1], row[2], row[3], row[4], row[5], row[7])
+		if _hybrid_unlocked(suffix):
+			_offer_tiered(out, held, suffix, row[6])
 	for row in STABLE_ANTI:
 		var e := _suffix(row[0], SuffixEffect.Kind.STABLE_ANTI, "stability", "", [0, 1, 2, 3], T_PATTERN, "while a Stability is on your board and you are %s, ANTI +{value}" % row[2])
 		e.mode = row[1]
@@ -173,6 +175,30 @@ static func in_family(effect: Effect, family: Glyph) -> bool:
 	if effect is StatEffect:
 		return family_id == "stat"
 	return false
+
+
+# Owner 12-17: a hybrid (a suffix reading two different token families) is offered only once the run holds,
+# for each of its two families, a generator and a suffix or pip mod. Same-family pairs (Charged base, Resonance rotation) are not hybrids.
+## True for a non-hybrid suffix, or a hybrid whose two families each have a held generator and a held suffix / pip mod.
+static func _hybrid_unlocked(suffix: SuffixEffect) -> bool:
+	var family_a : String = _family_id(suffix.glyph_a)
+	var family_b : String = _family_id(suffix.glyph_b)
+	if family_b == "" or family_a == family_b:
+		return true
+	for family_id in [family_a, family_b]:
+		var has_generator := false
+		var has_suffix := false
+		for grant in RunState.granted_list:
+			var held_effect : Effect = grant.effect
+			if held_effect is GeneratorEffect and _family_id((held_effect as GeneratorEffect).glyph) == family_id:
+				has_generator = true
+			elif held_effect is TokenApplier and _family_id((held_effect as TokenApplier).glyph) == family_id:
+				has_suffix = true
+			elif held_effect is SuffixEffect and (_family_id((held_effect as SuffixEffect).glyph_a) == family_id or _family_id((held_effect as SuffixEffect).glyph_b) == family_id):
+				has_suffix = true
+		if not (has_generator and has_suffix):
+			return false
+	return true
 
 
 ## A glyph's family id; Resonance's slot form counts as its die form.
@@ -320,10 +346,10 @@ static func _random_generator(family_id: String = "") -> GeneratorEffect:
 	g.enemy = enemy
 	var T := GeneratorEffect.Target
 	if enemy:
-		g.target_t1 = [T.RANDOM_CHIP, T.OCCUPIED_CHIP, T.EMPTY_CHIP].pick_random()
+		g.target_t1 = [T.RANDOM_CHIP, T.EMPTY_CHIP].pick_random()   # owner 12-17: t1 never aims at a cell holding a token
 		g.target_t2 = [T.CHIP_BASE, T.CHIP_MULT, T.CHIP_ANTI].pick_random()
 	else:
-		g.target_t1 = [T.RANDOM_POSITION, T.RANDOM_DIE, T.RANDOM_SLOT, T.OCCUPIED, T.EMPTY_DIE, T.EMPTY_SLOT].pick_random()
+		g.target_t1 = [T.RANDOM_POSITION, T.RANDOM_DIE, T.RANDOM_SLOT, T.EMPTY_DIE, T.EMPTY_SLOT].pick_random()
 		g.target_t2 = [T.SLOT_BASE, T.SLOT_MULT, T.SLOT_ANTI, T.DIE_RED, T.DIE_GREEN, T.DIE_BLUE, T.LOWEST_DIE, T.HIGHEST_DIE, T.LOWEST_SLOT, T.HIGHEST_SLOT].pick_random()
 	g.trigger_list = GeneratorEffect.trigger_bits(g.trigger)
 	g.id = "gen_%s_%s_%d_%d_%d_%d" % [family, GeneratorEffect.Cue.keys()[g.trigger].to_lower(), g.key_by, g.key_value, g.target_t1, g.target_t2]

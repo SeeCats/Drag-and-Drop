@@ -110,3 +110,5 @@ func apply_token(token: Token) ->void:
 	glyph = token.glyph
 	pips = token.pips
 	duration = token.duration
+	tooltip_text = token.glyph.describe_token(token) if token.glyph else ""
+	mouse_filter = Control.MOUSE_FILTER_STOP if tooltip_text != "" else Control.MOUSE_FILTER_IGNORE   # only a described token catches the mouse

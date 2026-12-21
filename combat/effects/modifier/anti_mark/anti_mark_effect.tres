@@ -9,4 +9,4 @@ anti_mark_glyph = ExtResource("2_glyph")
 id = "anti_mark_effect"
 base_mod = true
 description = "anti mark interpreter (always on)"
-trigger_list = 256
+trigger_list = 288

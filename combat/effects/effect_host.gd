@@ -37,7 +37,12 @@ func dispatch(event: GameEvent, trace: bool = false) -> GameEvent:
 		elif event.matches(e):
 			# Flag an error if guard fails
 			var guard : String = _state_fingerprint(e) if event.dry and OS.is_debug_build() else ""
-			if e.effect(event):
+			var writes_before : int = event.token_write_list.size()
+			var acted : bool = e.effect(event)
+			for k in range(writes_before, event.token_write_list.size()):
+				if event.token_write_list[k].source == "":
+					event.token_write_list[k].source = e.id   # log provenance; appliers that tune a write keep the original author
+			if acted:
 				event.acted.append({"relic": e.id, "trigger": Effect.Trigger.keys()[event.trigger]})
 				verdict = "ACTED"
 			else:

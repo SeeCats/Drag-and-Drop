@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_glyph")
 id = "vuln"
+description = "Vuln {pips}: your first {pips} hits each round deal double damage."
 texture = ExtResource("2_art")
 color = Color(0.87451, 0.87451, 0.87451, 1)
 container = false

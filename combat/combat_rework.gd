@@ -165,6 +165,17 @@ func _preview_commit() -> CommitEvent:
 	return ev
 
 
+# Random cells in the returned writes are a dry roll, not the commit's: show write.target_text, never the index, for those.
+## Dry-runs the commit seam for the staged move and returns the tokens it would place (appliers included).
+func _preview_placements() -> Array[TokenWrite]:
+	var ev : CommitEvent = _preview_commit()
+	if ev.token_write_list.is_empty():
+		return []
+	ev.trigger = Effect.Trigger.STAGED_WRITES
+	_fx.dispatch(ev)   # still dry: appliers stamp pips onto the writes
+	return ev.token_write_list
+
+
 ## Updates the slot subtexts: per-hit, hits, defense ("?" if anti pending).
 func _push_subtext(r: Dictionary) -> void:
 	_slot_list[0].set_subtext("%s/hit" % _range_str(r.per_hit[0], r.per_hit[1]))
@@ -372,27 +383,26 @@ func _fire_commit_event() -> void:
 	_fx.dispatch(ev, effect_trace)
 	for upgrade in ev.face_upgrade_list:
 		_run_dice_list[upgrade.slot].current_value = upgrade.value   # Lucky is never spent (owner 12-09)
-	var landed : Array = []
 	if not ev.token_write_list.is_empty():
 		ev.trigger = Effect.Trigger.STAGED_WRITES   # appliers tune commit writes the same way they tune roll writes
 		_fx.dispatch(ev, effect_trace)
 		_apply_token_write_list(ev)   # after the upgrades (so a fresh token isn't spent) and before both publishes (so an overwrite counts this round)
-		landed = _describe_writes(ev.token_write_list)   # after the apply: dice-sized pips are rolled there
 	if ev.acted.is_empty():
 		return
 	var entry : Dictionary = {"trigger": "COMMIT", "acted": ev.acted}
-	if not landed.is_empty():
-		entry["landed"] = landed
+	_log_writes(entry, ev)   # after the apply: dice-sized pips are rolled there
 	if not ev.face_upgrade_list.is_empty():
 		entry["face_upgrades"] = ev.face_upgrade_list.duplicate(true)
 	if ev.hp_delta != 0 and _player and _player.hp:
 		var before : int = _player.hp.current_hp
 		_player.hp.current_hp += ev.hp_delta
 		entry["delta_player_hp"] = _player.hp.current_hp - before
+		RunLog.record_damage("player", "commit", -ev.hp_delta)   # heals are negative: ignored
 	if ev.monster_damage > 0 and _monster and _monster.hp:
 		var m_before : int = _monster.hp.current_hp
 		_monster.hp.take_damage(ev.monster_damage)
 		entry["delta_monster_hp"] = _monster.hp.current_hp - m_before
+		RunLog.record_damage("monster", "commit", ev.monster_damage)
 	RunLog.record_event(entry)
 
 
@@ -477,25 +487,29 @@ func roll_dice(plain: bool = false) -> void:
 	_fx.dispatch(ev, effect_trace)
 	ev.trigger = Effect.Trigger.STAGED_WRITES
 	_fx.dispatch(ev, effect_trace)
-	_apply_roll_reactions(ev)
+	var roll_entry : Dictionary = _apply_roll_reactions(ev)
 	_apply_token_write_list(ev)
+	if not roll_entry.is_empty():
+		_log_writes(roll_entry, ev)   # the entry is already buffered; it fills in by reference
 	_reset_pending()
 	
 
 # Round-start chip damage goes straight to the monster's Hp; the FSM's death check catches a kill at the next state boundary.
 # Log events are buffered because begin_round hasn't opened the round yet.
-## Applies the roll seam's accumulators.
-func _apply_roll_reactions(ev: RollEvent) -> void:
+## Applies the roll seam's accumulators and returns the buffered log entry ({} when nothing acted).
+func _apply_roll_reactions(ev: RollEvent) -> Dictionary:
 	if ev.acted.is_empty():
-		return
+		return {}
 	var entry : Dictionary = {"trigger": "ROLL", "acted": ev.acted, "rerolled": ev.rerolled.duplicate(true)}
 	if ev.monster_damage > 0 and _monster and _monster.hp:
 		var before : int = _monster.hp.current_hp
 		_monster.hp.take_damage(ev.monster_damage)
 		entry["delta_monster_hp"] = _monster.hp.current_hp - before
+		RunLog.record_damage("monster", "round_start", ev.monster_damage, true)   # lands before this round opens
 		if _monster.hp.current_hp <= 0:
 			CombatState.check_boundary.call_deferred()   # chip-kill between boundaries: don't leave a dead round waiting for a commit
 	_pending_round_events.append(entry)
+	return entry
 
 
 ##  Applies an event's token writes to the board.
@@ -510,12 +524,13 @@ func _apply_token_write_list(event: GameEvent)->void:
 			TokenWrite.Row.MONSTER:
 				cell = _monster_token_list[write.index]
 		if not cell.is_empty():
+			write.replaced = cell.glyph.id
 			_fire_token_death(cell, write)   # reactions may change the incoming write before it lands
 		cell.glyph = write.glyph
 		cell.duration = write.duration
 		cell.bonus_mult = write.bonus_mult
 		cell.lucky = write.lucky
-		var die_size : int = write.glyph.die_size + write.die_size_bonus if write.glyph.die_size > 0 else 0
+		var die_size : int = write.glyph.die_size + write.die_size_bonus if write.glyph.die_size > 0 and not write.flat_value else 0
 		cell.die_size = die_size
 		if die_size > 0:
 			cell.bonus_pips = write.pips + write.bonus_pips   # suffix pips ride on top of every roll
@@ -543,6 +558,7 @@ func _fire_token_death(old: Token, write: TokenWrite) -> void:
 		var before : int = _monster.hp.current_hp
 		_monster.hp.take_damage(ev.monster_damage)
 		delta = _monster.hp.current_hp - before
+		RunLog.record_damage("monster", "token_death", ev.monster_damage, not _round_open)
 		if _monster.hp.current_hp <= 0:
 			CombatState.check_boundary.call_deferred()
 	if ev.acted.is_empty():
@@ -598,13 +614,33 @@ func _land_monster_placements() -> void:
 	_pending_round_events.append({"trigger": "MONSTER_PLACE", "landed": _describe_writes(ev.token_write_list)})
 
 
-## Log form of token writes: row, cell, glyph id, pips.
+# DICE-row writes also name the die, since a die token travels with its die on later swaps.
+## Log form of token writes after they land: cell, glyph, pips, plus provenance (source, target rule, random, die, replaced).
 func _describe_writes(write_list: Array[TokenWrite]) -> Array:
 	var out : Array = []
 	for write in write_list:
-		out.append({"row": TokenWrite.Row.keys()[write.row], "index": write.index,
-			"glyph": write.glyph.id, "pips": write.pips})
+		var entry : Dictionary = {"row": TokenWrite.Row.keys()[write.row], "index": write.index,
+			"glyph": write.glyph.id, "pips": write.pips}
+		if write.source != "":
+			entry["source"] = write.source
+		if write.target_rule != "":
+			entry["target"] = write.target_rule
+			entry["random"] = write.random
+		if write.row == TokenWrite.Row.DICE and write.index < _run_dice_list.size():
+			entry["die"] = Rollables.Element.keys()[_run_dice_list[write.index].element]
+		if write.replaced != "":
+			entry["replaced"] = write.replaced
+		out.append(entry)
 	return out
+
+
+## Adds an applied event's landings and fizzles to its log entry.
+func _log_writes(entry: Dictionary, ev: GameEvent) -> void:
+	var landed : Array = _describe_writes(ev.token_write_list)
+	if not landed.is_empty():
+		entry["landed"] = landed
+	if not ev.fizzle_list.is_empty():
+		entry["fizzled"] = ev.fizzle_list.duplicate(true)
 
 
 # LAND fires before begin_round opens the round, so its log entry is buffered; COMMIT logs straight into the open round.
@@ -624,6 +660,7 @@ func _fire_monster_seam(trigger: Effect.Trigger) -> void:
 	if ev.acted.is_empty():
 		return
 	var entry : Dictionary = {"trigger": Effect.Trigger.keys()[trigger], "acted": ev.acted, "color_bonus": _monster.color_bonus.duplicate()}
+	_log_writes(entry, ev)
 	if trigger == Effect.Trigger.MONSTER_LAND:
 		_pending_round_events.append(entry)
 	else:
@@ -720,7 +757,15 @@ func _spawn_monster() -> void:
 		_monster.data = Encounter.next_monster
 	add_child(_monster)
 	_monster.hp.hp_changed.connect(_on_monster_hp_changed)   # live ring drain during resolve
+	_monster.revived.connect(_on_monster_revived)
 	_push_monster_texture()   # show this monster's portrait in the scouter
+
+
+# A wipe is not an overwrite, so no TOKEN_DEATH reactions fire (same as the fight-end wipe); the player's board is kept.
+## Wipes the monster's tokens when it spends a life (GDD §6).
+func _on_monster_revived() -> void:
+	for token in _monster_token_list:
+		token.expire()
 
 
 ## Shows the current monster's portrait on the scouter.
@@ -859,7 +904,7 @@ func _project_monster() -> MonsterProjectEvent:
 	if not is_instance_valid(_monster) or not _monster.round_pattern:
 		var p : Array = CurrentRoll.current_monster_pattern
 		ev.value_list.assign([p[0], p[1], p[2]])
-		ev.color_list = [Rollables.Element.GREEN, Rollables.Element.BLUE, p[3]]
+		ev.color_list = Pattern.SLOT_COLOR_LIST.duplicate()
 		return ev
 	ev.value_list.assign(_monster.live_value_list)
 	ev.color_list = _monster.live_color_list.duplicate()
@@ -905,9 +950,9 @@ func _resolve() -> Dictionary:
 	var monster_pattern : Array = projected.to_pattern()
 	var mods : Dictionary = _ledger_mods()
 	# Commit payouts are previewed once on the dice as they stand (a Volatility pop off a rerolling Blue is not folded in).
-	var commit : CommitEvent = _preview_commit()
-	var commit_ignite : int = commit.ignite_tick_list.reduce(func(sum, amount): return sum + amount, 0)
-	var commit_resonance : int = commit.detonation_list.reduce(func(sum, amount): return sum + amount, 0)
+	var commit_event : CommitEvent = _preview_commit()
+	var commit_ignite : int = commit_event.ignite_tick_list.reduce(func(sum, amount): return sum + amount, 0)
+	var commit_resonance : int = commit_event.detonation_list.reduce(func(sum, amount): return sum + amount, 0)
 	var deal : Array[int] = []
 	var take : Array[int] = []
 	var per_hit : Array[int] = []
@@ -954,7 +999,7 @@ func _resolve() -> Dictionary:
 		"deal_payback": [deal_payback.min(), deal_payback.max()],
 		"commit_ignite": commit_ignite,
 		"commit_resonance": commit_resonance,
-		"commit_other": commit.monster_damage - commit_ignite - commit_resonance,
+		"commit_other": commit_event.monster_damage - commit_ignite - commit_resonance,
 	}
 
 

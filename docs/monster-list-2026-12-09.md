@@ -2,6 +2,8 @@
 
 Every monster on record: the six in the build, and the drafts and owner rulings from 2026-12-02 to 12-04. Pattern format: BASE×MULT, then anti value and type (armor cuts the player's BASE, evasion cuts the player's MULT). Build numbers read from `character/monster/*/*.tres` on 2026-12-09. Nothing here is simmed.
 
+**Defense rework (owner 2026-12-18, GDD §3.3):** monster dice are fixed by colour (BASE Red, MULT Green, ANTI Blue); ANTI is always armor; no evasion from the ANTI die; no damage types; base evasion stays. Every evasion round below becomes armor at the same value (owner 12-18). Elite Ghost's ethereal rounds now place an Anti mark −4 on the player's MULT instead of evasion 6. Poly Switch reworked 12-18: every even round it places a token on itself that is consumed to grant the monster a buff; the player can overwrite it at commit to deny the buff (owner 12-18: random chip; +1 to that chip's stat; stacks for the fight; pattern 4×2 armor 3 → 2×4 armor 3, HP about 40).
+
 ## Rules used for monsters (owner, 2026-12-02 to 12-04)
 
 **Monster token timing**
@@ -11,7 +13,7 @@ A monster's tokens land at round start, visible while planning, and overwrite th
 A monster's min is 1 by default.
 
 **Toxic (monster-only token)**
-Lands on a player die (owner 2026-12-09; was "player chip") and deals damage to the player equal to its pips. Ignores the player's anti. Erasing the player's token when it lands is intended. Anything can overwrite it. Open: damage type.
+Lands on a player die and deals damage to the player equal to its pips, once per round. Ignores the player's anti. Erasing the player's token when it lands is intended. Anything can overwrite it. No damage type (owner 2026-12-18).
 
 **Design intent first**
 Write what the monster should test, how much HP it should cost a competent player, how many rounds it lasts, and which builds find it easy or hard; derive the numbers from that.
@@ -36,13 +38,13 @@ Run the whole cast together once every monster is drafted.
 | Ghost | 20 | 1 | 2×5 armor 1 → 2×2 evasion 4 → 5×2 armor 1 → 2×2 armor 4 | retired from the easy list 12-09; Ghost stays as the elite |
 | Alien | 40 | 1 | 1×1 armor 3 → 1×1 evasion 3 | regular |
 | Sun | 24 | 1 | 4×2 no anti, repeats | rest fight; teaches race mode (§3.5) |
-| Slime | 25 | 2 | 4×3 armor 3 → 1×1 armor 4 → 3×5 evasion 3 → 2×2 evasion 4 → 6×6 no anti | boss |
-| Spiral | 24 | 2 | 2×6 armor 4 → 2×4 evasion 4 → 2×4 armor 3 → 2×3 evasion 3 | boss, alternate to Slime |
+| Slime | 40 (25 before 12-17) | 2 | 4×3 armor 3 → 1×1 armor 4 → 3×5 evasion 3 → 2×2 evasion 4 → 6×6 no anti | boss |
+| Spiral | 40 (24 before 12-17) | 2 | 2×6 armor 4 → 2×4 evasion 4 → 2×4 armor 3 → 2×3 evasion 3 | boss, alternate to Slime |
 
 ## Floor 1 lists (owner 2026-12-09)
 
 **Easy list:** Alligator, Alien, Sun (base versions).
-**Hard list:** the upgraded versions: Poly Switch, Cheap Replica, upgraded Alien, upgraded Sun.
+**Hard list:** the upgraded versions: Poly Switch, upgraded Alien, upgraded Sun. (Cheap Replica cut 12-18.)
 **Base Ghost retires** from the easy list; Ghost stays as the elite.
 **Timing:** hard monsters appear after the 5th room of the floor, counting every room (owner 2026-12-09). GDD §6 updated from "the first two fight rooms".
 
@@ -63,7 +65,7 @@ Flurry 2×4, Heavy 4×2 (an anti of 3 floors it), guarded rounds 2×2 unchanged,
 **Slime and Spiral**
 Spiral is the alternate boss to Slime, which is why it has two lives; it is not a test. Owner ruling: raise both bosses' HP above the elite's (Ghost, about 48). Patterns unchanged.
 
-Eyeballed, reading "more than an elite" as per life: Slime 60 per life, Spiral 52 per life. Spiral gets less because its anti of 3–4 every round cuts the player's damage by about a sixth against Slime's rotation. If the owner meant the total over both lives: Slime 30, Spiral 26 per life.
+Built 2026-12-17 (owner, from overkill in play): **40 per life for both**, i.e. 80 total, above the elite's 48 on the total reading and below it per life. Earlier draft, eyeballed, reading "more than an elite" as per life: Slime 60 per life, Spiral 52 per life. Spiral gets less because its anti of 3–4 every round cuts the player's damage by about a sixth against Slime's rotation. If the owner meant the total over both lives: Slime 30, Spiral 26 per life.
 
 Open: player max HP in the build is 20, and at these numbers a base-dice player likely dies to either boss. Sim before ruling.
 
@@ -77,7 +79,7 @@ Flickers between ethereal and physical, shown by a token. Ethereal rounds: Ghost
 **Poly Switch (renamed from Alligator; base = polymorphic malware, upgrade idea = metamorphic)**
 Teaches that the anti type changes the damage taken. Red always in ANTI, value 3. Green and Blue swap BASE and MULT every round, so the correct anti flips every round. Token: lands on its MULT at round start, colored Green; when Green returns to MULT and matches, Green +1 (permanent). The player can overwrite the token at commit to stop that round's growth, and loses their token at the next round start. Draft numbers: Green 4, Blue 2, HP about 40; three chip rounds, then a spike on round 4 (floor 2, +1 base armor). Red in BASE floors at 2.
 
-**Cheap Replica (mirror of Poly Switch, opposite colors)**
+**Cheap Replica (CUT 2026-12-18)**
 Green always in ANTI (evasion), value 3. Red and Blue swap BASE and MULT. Token on its BASE colored Red; Red +1 on each return to BASE. Draft numbers: Red 4, Blue 2, HP about 40. Red in MULT floors at 2.
 
 **Upgraded Alien**
@@ -94,7 +96,7 @@ Owner rejected a growth step for Poly Switch (its token growth replaces it); Gho
 ## Open
 - **Hello World (owner note 2026-12-09):** should be the very first monster of the game. Not designed yet.
 - Boss HP (sim).
-- Upgraded Sun's attack and HP; Toxic's damage type.
+- Upgraded Sun's attack and HP.
 - Upgraded Alien's HP.
 - Monster token positions: one or three (shared with the mod pricing pin).
 - Floors 2–4 rosters (new monsters; GDD §6 families paragraph revised 12-09).

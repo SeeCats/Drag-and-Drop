@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_glyph")
 id = "mark"
+description = "Mark {pips} (1d{size}): adds {pips} to this column. Rerolls each round."
 texture = ExtResource("2_art")
 color = Color(0.87451, 0.87451, 0.87451, 1)
 container = false

@@ -40,5 +40,6 @@ anti = 0
 [resource]
 script = ExtResource("1_mres")
 texture = ExtResource("7_brq6d")
+max_hp = 40
 life_count = 2
 pattern_list = Array[ExtResource("2_ptn")]([SubResource("Pattern_1"), SubResource("Pattern_2"), SubResource("Pattern_3"), SubResource("Pattern_4"), SubResource("Pattern_5")])

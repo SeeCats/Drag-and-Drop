@@ -19,3 +19,12 @@ var glyph : Glyph = Token.NONE
 var pips : int = 0
 ## rounds the token lasts; -1 (TokenIcon.INFINITE) = until overwritten or consumed (the default, GDD §5)
 var duration : int = -1
+## keep pips as written instead of rolling the glyph's die (Ghost's flat Anti mark 4)
+var flat_value : bool = false
+## where the write lands, in player words ("a random monster spot"); set by generators, read by the incoming preview
+var target_text : String = ""
+## log-only provenance (owner 12-21): the effect id that wrote it (stamped by EffectHost), the target rule, whether the cell was a roll, the glyph it overwrote
+var source : String = ""
+var target_rule : String = ""
+var random : bool = false
+var replaced : String = ""

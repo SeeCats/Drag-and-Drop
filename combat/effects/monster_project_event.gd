@@ -18,6 +18,7 @@ func _init() -> void:
 	dry = true
 
 
-## The resolver's array form; the anti mode is the ANTI die's colour.
+# The anti-type entry is RED because RED's cut target is the player's BASE; it is not the ANTI die's colour (that is Blue).
+## The resolver's array form; a monster's anti is always armor (owner 12-18).
 func to_pattern() -> Array:
-	return [value_list[0], value_list[1], value_list[2], color_list[2]]
+	return [value_list[0], value_list[1], value_list[2], Rollables.Element.RED]

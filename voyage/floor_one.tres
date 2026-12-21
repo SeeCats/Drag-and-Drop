@@ -27,13 +27,12 @@
 [ext_resource type="Resource" path="res://voyage/rooms/room_sun.tres" id="25_ru"]
 [ext_resource type="Resource" path="res://voyage/rooms/room_sun_upgraded.tres" id="26_rsu"]
 [ext_resource type="Resource" path="res://voyage/rooms/room_poly_switch.tres" id="27_poly"]
-[ext_resource type="Resource" path="res://voyage/rooms/room_cheap_replica.tres" id="28_chea"]
 [ext_resource type="Resource" path="res://voyage/rooms/room_alien_upgraded.tres" id="29_alie"]
 
 [resource]
 script = ExtResource("1_floor")
 easy_pool = Array[ExtResource("2_room")]([ExtResource("3_a"), ExtResource("5_al"), ExtResource("25_ru")])
-hard_pool = Array[ExtResource("2_room")]([ExtResource("26_rsu"), ExtResource("4_g"), ExtResource("27_poly"), ExtResource("28_chea"), ExtResource("29_alie")])
+hard_pool = Array[ExtResource("2_room")]([ExtResource("26_rsu"), ExtResource("4_g"), ExtResource("27_poly"), ExtResource("29_alie")])
 rest_pool = Array[ExtResource("2_room")]([ExtResource("6_c")])
 boss_pool = Array[ExtResource("2_room")]([ExtResource("7_b"), ExtResource("24_rs")])
 family_glyph_list = Array[ExtResource("15_gs")]([ExtResource("17_gl"), ExtResource("18_gi"), ExtResource("40_volatility"), ExtResource("40_vuln"), ExtResource("40_puncture"), ExtResource("40_anti_mark"), ExtResource("40_stability"), ExtResource("40_resonance"), ExtResource("40_shield"), ExtResource("40_mark"), ExtResource("40_red_dice"), ExtResource("40_green_dice"), ExtResource("40_blue_dice"), ExtResource("40_stat")])

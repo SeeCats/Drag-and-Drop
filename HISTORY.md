@@ -1,3 +1,80 @@
+## 2026-12-21 (Code Claude + owner — cut-number hover on the Party screen)
+
+- Owner: hovering a cut die number should read "8-4". RULING (owner): one total cut, no cause; the monster's numbers work the same way. `_cut_tip` in combat_party.gd, `set_number_tooltip` in crew_member.gd and monster_readout.gd. Untested in-editor.
+- CLAUDE.md: new paragraph "Cut-number hover" after the Party screen description.
+
+## 2026-12-21 (Code Claude + owner — raw damage tally per round)
+
+- Owner wants per-round damage readable without reading the logs by hand. `deal` / `take` are HP deltas, so they hide overkill, revive rounds and round-start ticks (my earlier claim that `deal` misses commit pops was wrong; it includes them). New round key `damage` with raw amounts by source (hits / commit / round_start / token_death) and a total, per target. Files: run_log.gd, combat_state.gd, combat_rework.gd. Validator clean.
+- CLAUDE.md: new paragraph "Raw damage tally" after the provenance paragraph.
+
+## 2026-12-21 (Code Claude + owner — token write provenance in the run log)
+
+- Owner: generators should log whether they fired, whether the spot was random and where the token finally landed. Every `landed` entry now has source / target / random / die / replaced; no-cell firings log as `fizzled`. ROLL and monster-seam entries gained `landed` (they had none: roll-time generator landings were never logged). Files: token_write.gd, game_event.gd, effect_host.gd, generator_effect.gd, pattern_placement.gd, combat_rework.gd. Validator clean (100 runs).
+- CLAUDE.md: new paragraph "Token write provenance in the log" under the commit-time writes section.
+
+## 2026-12-21 (Code Claude + owner — one move per turn on the PC / Party screens)
+
+- Owner: "I can swap multiple times". Cause: the Branch 3 rule let a new swap replace the staged one (`cancel()` then apply), but the clicked columns were read in the swapped arrangement and applied to the reverted one, so the second swap moved other dice than clicked (visible on the Party screen as girls walking unexpectedly). RULING (owner): one move per turn. `CombatPC._on_die_pressed` ignores clicks while a move is staged; `_rotate_by` does nothing while a swap is staged (chevrons still adjust a staged rotate). ✕ clears the staged move. Applies to both the PC and Party screens.
+
+## 2026-12-21 (Code Claude + owner — voyage switched to the Party screen)
+
+- `voyage.gd` `COMBAT_SCENE` → `combat/party/party.tscn` (owner). `pc.tscn` / `CombatRework.tscn` kept as one-line fallbacks. CLAUDE.md and the ui-spec note updated.
+
+## 2026-12-20 (Code Claude + owner — Branch 6 Party screen built)
+
+- Handoff `ui-spec-branch6.md` + mock filed in `docs/combat-ui-mock-branch6/` (spec, HTML, original monster placeholder; the other artist's `ref-*.png` excluded and git-ignored).
+- Owner placements (12-20): incoming-token box on top of the preview (centred x 960, y 866–906); Mods bottom-right; monster token subscripts like the crew's; flash centred in the open middle (y 456–504); 36px Deal-line icons.
+- BUILT (untested in-editor): `combat/party/party.tscn` + `CombatParty extends CombatPC`; `CrewMember`, `MonsterReadout` (code-built under `%Stage`); `CombatPC._bind_view` split into `_bind_dice()` / `_place_incoming_box()` (no behaviour change on the PC screen). Girls use the owner's `assets/girls/*.svg` (Aug base bodies, figure box measured by rendering: Maggie (272, 391, 81×183), Emma / Cindy (272, 395, 81×179), torso x ≈ 308). Font: project has no custom font, so Godot's default (lining figures) is used; spacing was tuned on Alegreya.
+- Not switched: `voyage.gd` still loads `pc.tscn` until the owner checks Branch 6 (F6 runs it standalone). Open from the spec: swaps without floor markers, verdict highlight on preview change. The mock's ARMOUR caption has a shield glyph; left out (it reads as the Shield token).
+
+## 2026-12-20 (Code Claude + owner — defense rework, monster changes, hybrid gate, Vuln before armor)
+
+- Inbox `2026.12.18_17.58_GDD.md` and `2026.12.20_20.01_GDD.md`, all four items built (untested in-editor; validator ALL CLEAN on 98 runs).
+- Defense rework: `Pattern.SLOT_COLOR_LIST` (BASE Red / MULT Green / ANTI Blue) replaces the per-pattern colour fields and `color_list()`; `Monster.update_pattern` lands fixed colours; `MonsterProjectEvent.to_pattern()` always sends armor (anti_type RED). Every evasion pattern is now armor at its value, no `.tres` migration (stale colour keys ignored on load). Ethereal override keeps its values only. Toxic had no damage type in code; nothing to do.
+- Monsters: Cheap Replica unlisted from floor_one (files kept). Poly Switch: growth placement only on its second pattern, random own spot; `GrowthEffect` reworked (no cell / colour: any growth token still up at MONSTER_COMMIT is consumed, its spot +1 for the fight). Elite Ghost: ethereal patterns also place a flat Anti mark 4 on the player's MULT slot, duration 1 (owner 12-20: 1 round, like Ethereal); `PatternPlacement.flat_value` → `TokenWrite.flat_value` skips the die roll; `AntiMarkEffect` gains PROJECT_PATTERN (trigger_list 288) to lower a player column under an Anti mark, floored at the die's minimum. Ghost's ethereal form 2×3 anti 6 is armor 6 by the rework.
+- Offers: `BoonCatalog._hybrid_unlocked` gates hybrid suffixes on a held generator + held suffix / pip mod for both families (Charged base / Resonance rotation are same-family, not hybrids).
+- Vuln before armor: `compute_outcome` keeps the pre-armor BASE; a doubled hit = normal hit + pre-armor BASE + its Puncture (2a − b; the floor holds since it is ≥ the floored normal hit). `LedgerEvent` logs `vuln_before_armor: true`; `validate_runlog.py` uses the new rule only on rounds carrying it.
+- Stale now: `tools/migrate_patterns_m1.py` (one-shot, references the deleted colour fields), `balance_sim.py` / `quick_sim_mods.py` (already stale). Glyph tooltip drops "(1d{size})" for a flat token; Anti mark's wording still says "monster number" on the player's side (minor).
+
+## 2026-12-18 (Design Claude + owner — Design → Code inbox, defense rework)
+
+- New `docs/inbox/` (owner 12-18): every instruction between Claude sessions is its own file named `YYYY.MM.DD_HH.MM_SENDER.md` (KST; GDD / Code / UI); recipients read theirs at session start and update item status. First file `2026.12.18_17.58_GDD.md`. CLAUDE.md Coordination gains the rule (Design editing CLAUDE.md at owner request — flagged for Code). `docs/inbox-code.md` is now a stub pointing here; delete it.
+- Rulings filed (GDD §3.3, launch roster "Owner rulings 12-17" and "12-18", monster list): monster dice fixed BASE Red / MULT Green / ANTI Blue, ANTI always armor, evasion rounds become armor, no monster damage types (Toxic none), base evasion stays on the floor schedule; Cheap Replica cut; Elite Ghost ethereal = Anti mark −4 on the player's MULT; Poly Switch even-round buff token; hybrid unlock rule; dice mods grouped by colour.
+
+## 2026-12-18 (Code Claude + owner — token hover)
+
+- Owner: hover a token to see what it does. `Glyph.description` (export, owner-approved wording) on the 14 token glyphs (10 player families incl. both Resonance forms, Toxic, Ethereal, growth); `Glyph.describe_token(token)` fills `{pips}` / `{size}` / `{extra}` and adds remaining duration; `TokenIcon.apply_token` sets `tooltip_text` and catches the mouse only when described. Limits: Growth's colour and live totals (Red's minimum, Shield's die value, Blue's value) are named, not computed. Untested in-editor.
+
+## 2026-12-17 (Code Claude + owner — boss HP 40 per life)
+
+- Owner: kills on bosses felt excessive. Log replay (full resolver damage vs HP left, 26 boss lives since 12-08): median 2.0× the HP needed (ordinary kills 1.5×), median overkill 10, 14/26 killed with ≥2×; the median killing round (~24) already matched a whole life (24–25), top quarter 45–64. RULING (owner): Slime and Spiral 40 HP per life (still 2 lives; Ghost elite is 48). `slime.tres` gains an explicit `max_hp = 40` (it was on the class default 25); `spiral.tres` 24 → 40. Unsimmed (sims stale). The boss ramp (GDD §6: self-buff tokens, telegraphed lethal) is still unbuilt.
+- `monster-list-2026-12-09.md` build table + boss note updated to 40 (another session's doc, edited at owner direction — flagged). Its earlier draft (Slime 60 / Spiral 52 per life, "above the elite per life") is kept as history; 40 per life is below Ghost's 48 per life, above it in total.
+
+## 2026-12-17 (Code Claude + owner — Shield parked)
+
+- PARKED (owner): Shield is probably too strong (runs 91, 96, 97: three of the last four boss clears ran through Shield walls vs Slime, walls up to 12–14 against Slime's 12). Approach undecided. Also noted for Design: run 95 went cold-trail at room 5 with 10 HP (a pass + a campfire paying 5 against a floor rise up to 10), so the floor curve vs non-fight rooms is a separate pressure from heal access.
+
+## 2026-12-17 (Code Claude + owner — revive wipes the monster's board)
+
+- Fixed (owner spotted vs Slime): a spent life left the monster's tokens up, against GDD §6 ("zeroing a life … wipes its whole board (player's board never wipes)"). `Monster.try_revive` now emits `revived`; `CombatRework._on_monster_revived` expires the three monster cells. A wipe fires no TOKEN_DEATH reactions, same as the fight-end wipe.
+- Open (not changed): the same GDD line says a life loss skips the boss's next pattern; code restarts the cycle at pattern one. Needs an owner ruling.
+
+## 2026-12-17 (Code Claude + owner — incoming-token box)
+
+- Owner: show in the preview which tokens a move will place. RULINGS (owner): a small box above the monster's dice shows every incoming token icon, hover shows where it goes; it includes the monster's next-round placements (option 3); one mixed row, timing only in the hover (UI provisional).
+- BUILT: `CombatPC._incoming_box` / `_push_incoming` / `_incoming_text`, `CombatRework._preview_placements`, `TokenWrite.target_text` (set by `GeneratorEffect._target_write`). ui-spec §2 row added (Code-maintained, owner-directed). Untested in-editor.
+- FLAG for Design: showing the monster's next-round placements is a partial next-pattern reveal; GDD §6 says "No permanent next-pattern label on the screen; a telegraph is a token placed on the monster's own chip". Owner ruled for it; the GDD line needs Design's update.
+- NOTE for Design (owner's runs 85, 89): both ended with the player at 4 HP fishing for a campfire; each pass costs a tick, late floor rises (1d2n) outpace fight payouts (8–9), and the campfire is the only heal (the §7.4 broker's integrity exchange is unbuilt). Run 89 healed and went cold-trail in the same step, 2 under the floor.
+
+## 2026-12-17 (Code Claude + owner — t1 generator targets)
+
+- RULING (owner): t1 generators never target "a cell that holds a token". `BoonCatalog._random_generator` t1 pools: monster = random / empty spot (Occupied chip dropped); player = random position / die / slot, empty die / slot (Occupied dropped). The Occupied targets stay in the enum (unused by offers). Generators already held keep their rolled target.
+
+## 2026-12-17 (Code Claude + owner — generator wording, second pass)
+
+- Owner: "swap a die off ANTI" was misleading (both dice move in a swap; the trigger keys only the picked, rerolling die), and "the Mark" clashed with the Mark token. Swap triggers now name the picked die: "when you pick the die on ANTI to swap", "when your picked die lands on ANTI", "when you pick the Red die to swap", "when your picked die lands on the Red die". Card text says "the monster" ("the monster's MULT", "a random monster spot", "if the monster has no tokens"). Text only.
+
 ## 2026-12-17 (Code Claude + owner — generator card wording)
 
 - Owner: the swap wording was horrible. It was also wrong: SWAPPED + colour read "When a die is swapped a Red die", and SWAPPED + slot said "off BASE" while it fires when your picked-up die lands ON BASE. `GeneratorEffect.describe` now reads "when you swap the Red die" / "when you swap onto the Red die" / "when you swap a die off BASE" / "when you swap a die onto BASE" (`_swap_text`; the picked-up die is the one that rerolls). Targets read from `TARGET_TEXT` instead of enum names ("the Mark's MULT", "the slot under your lowest die"); token names via `_token_name` ("Resonance", "Anti mark"); "the monster" → "the Mark". Text only; trigger and target behaviour unchanged.

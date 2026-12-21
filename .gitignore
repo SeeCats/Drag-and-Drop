@@ -7,3 +7,6 @@
 
 # Python bytecode (tools/)
 __pycache__/
+
+# Branch 6 mock placeholders by another artist: keep out of the public repo (ui-spec-branch6 §5)
+/docs/combat-ui-mock-branch6/placeholder-art/ref-*.png

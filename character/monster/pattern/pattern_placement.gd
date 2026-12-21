@@ -10,6 +10,8 @@ class_name PatternPlacement
 @export_range(0, 2) var index : int = 0
 ## pick any cell in the row when the token lands
 @export var random : bool = false
+## the token keeps these pips instead of rolling its glyph's die (Ghost's flat Anti mark 4)
+@export var flat_value : bool = false
 
 
 ## Builds the board write for this placement, rolling the cell now when it's random.
@@ -20,4 +22,8 @@ func to_write() -> TokenWrite:
 	write.duration = duration
 	write.row = row
 	write.index = randi_range(0, 2) if random else index
+	write.flat_value = flat_value
+	write.source = "monster_pattern"
+	write.target_rule = "RANDOM" if random else "FIXED"
+	write.random = random
 	return write

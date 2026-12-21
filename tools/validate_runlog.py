@@ -43,6 +43,7 @@ def resolve(pr, mr, m_extra=(), pmin=None, mods=None):
     mods = mods or {}
     p, m = pr[:], mr[:]
     floor = pmin or PMIN
+    base_before_armor = p[0]
     p[0] = max(p[0] - mods.get("armor", 0), min(floor[0], p[0]))
     p[1] = max(p[1] - mods.get("evasion", 0), min(floor[1], p[1]))
     cut = p[2] * (2 if p[3] in mods.get("exposure", []) else 1)
@@ -52,7 +53,10 @@ def resolve(pr, mr, m_extra=(), pmin=None, mods=None):
     for i in range(p[1]):
         amount = p[0] + mods.get("puncture", 0) * (2 if i < mods.get("puncture_echo", 0) else 1)
         if i < mods.get("vuln_charges", 0):
-            amount *= 2
+            if mods.get("vuln_before_armor"):
+                amount += base_before_armor + mods.get("puncture", 0) * (2 if i < mods.get("puncture_echo", 0) else 1)   # 2a - b (2026-12-20)
+            else:
+                amount *= 2   # older rounds: doubled after armor
             doubled += 1
         player.append(amount)
     shield = mods.get("shield", 0) + doubled * mods.get("bulwark", 0)

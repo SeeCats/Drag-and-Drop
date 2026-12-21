@@ -9,6 +9,8 @@ extends Node
 const PATH = "user://run_log.jsonl"
 
 var _run : Dictionary = {}
+## raw damage that landed before the next round opened (round-start ticks); begin_round takes it
+var _pending_damage : Dictionary = {}
 
 
 # Where players quit IS balance data; outcome stays "abandoned".
@@ -24,6 +26,7 @@ func _notification(what: int) -> void:
 # relics = active relic names, so analysis can segment runs by grant (empty = vanilla).
 ## Starts a fresh run record (discards any unfinished one).
 func begin_run(start_hp: int, relic_list: Array = []) -> void:
+	_pending_damage = {}
 	_run = {
 		"ts": Time.get_datetime_string_from_system(),
 		"start_hp": start_hp,
@@ -85,6 +88,9 @@ func begin_round(start_dice: Array, monster_pattern: Array, hp_player: int, hp_m
 		"deal": 0, "take": 0,
 		"hp_after": {"player": hp_player, "monster": hp_monster},
 	})
+	if not _pending_damage.is_empty():
+		f["rounds"].back()["damage"] = _pending_damage
+		_pending_damage = {}
 
 
 ## Stores the floor-at-own-minimum list the round resolves with (each player column's die minimum).
@@ -159,6 +165,23 @@ func record_result(hp_player: int, hp_monster: int) -> void:
 	r["hp_after"] = {"player": pa, "monster": ma}
 	r["deal"] = max(r["hp_before"]["monster"] - ma, 0)
 	r["take"] = max(r["hp_before"]["player"] - pa, 0)
+
+
+# deal / take are HP deltas (clamped, blind to overkill, revive refills and round-start ticks); this tally is the raw amount per source.
+# Shape: "damage": {"monster": {"hits": 12, "commit": 16, "total": 28}, "player": {...}}.
+## Adds raw damage to a round's tally; next_round = it landed before that round opened.
+func record_damage(target: String, source: String, amount: int, next_round: bool = false) -> void:
+	if amount <= 0:
+		return
+	var tally : Dictionary = _pending_damage
+	if not next_round:
+		var r = _current_round()
+		if r == null:
+			return
+		tally = r.get_or_add("damage", {})
+	var side : Dictionary = tally.get_or_add(target, {"total": 0})
+	side[source] = side.get(source, 0) + amount
+	side["total"] += amount
 
 
 ## Closes the open fight.

@@ -21,6 +21,8 @@
   arithmetic shown, never gauges.
 - Die-tokens float beside the die (`+1`, 26px); slot-tokens sit by the slot caption (`M` letterform).
 
+> **Branch 6 "Party" (2026-12-20):** built as `combat/party/party.tscn` from `docs/combat-ui-mock-branch6/ui-spec-branch6.md`, plus owner placements 12-20: incoming-token box centred on x 960 at y 866–906 (just above the verdict); Mods button bottom-right as below; monster token badges as white subscripts at each number's bottom-right; win / loss flash centred at y 456–504; Deal-line icons 36px. The voyage loads Branch 6 since 2026-12-21 (owner); Branch 5 below is kept as the fallback layout (`pc.tscn`).
+
 ## 2. Layout — Branch 5 "type scale + rhythm" (layout of record since 2026-12-08)
 
 Source: owner's `ui-spec-branch5.md` + mock, committed at `docs/combat-ui-mock-branch5/`
@@ -65,6 +67,7 @@ label 8px; between groups 40px.
 | reduced numbers | only the final number, red #cf6679 |
 | on a kill | no preview text — the mark glitches (not built yet) |
 | mods button | bottom-right corner on BOTH screens (combat + voyage): 160×56, right/bottom edges on the 40px margin → (1720, 984)–(1880, 1040), anchored bottom-right; text `Mods`, caption 26; height matches ✕ ✓. Click or Tab opens the run-mods panel (this run's boons: id, tier, description; base kit not listed), growing up-left from 16px above the button; body text 26. Never takes focus (Space stays commit). Owner, 2026-12-10 |
+| incoming tokens | planning only; one row of 32px white glyphs, 8px apart, centred over the mark dice, 58px above their top (box spans the three mark dice, 40 tall); hidden when empty. Holds every token about to land: the staged move's commit placements (from the commit dry run), then the monster's next-round placements. Hover = built-in tooltip `Vuln 1 · lands at commit → the monster's MULT` / `Toxic 2 · lands next round → a random die of yours`; random cells show their target text, never a dry-rolled cell (owner 2026-12-17: one mixed row, timing only in the hover; layout provisional) |
 
 Dice: numeral 72 (operator glyph 40 at .85), art opacity .8, bob 6px at 5–9.2s staggered, no rotation;
 picked die = 3px ring + 30px glow in its colour. Slot shadows hidden.

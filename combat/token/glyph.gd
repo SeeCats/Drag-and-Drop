@@ -23,3 +23,18 @@ class_name Glyph
 @export var base_pips : int = 0
 ## > 0: the token's value is a die of this size, rolled when placed and re-rolled each round start (Mark, Anti mark: 4; Volatility: 6)
 @export var die_size : int = 0
+
+## hover text for a token of this family; {pips} = its value, {size} = its die size, {extra} = 1 + pips (Lucky's extra rolls)
+@export_multiline var description : String = ""
+
+
+# token is a Token, left untyped: Token preloads a Glyph resource, so a typed reference here would make a load cycle.
+## Hover text for one token: the description with its numbers filled in, plus its remaining duration.
+func describe_token(token) -> String:
+	if description == "":
+		return ""
+	var template : String = description if token.die_size > 0 else description.replace(" (1d{size})", "")   # a flat-valued token has no die
+	var text : String = template.format({"pips": token.pips, "size": token.die_size, "extra": 1 + token.pips})
+	if token.duration >= 1:
+		text += " Lasts %d more rounds." % token.duration
+	return text

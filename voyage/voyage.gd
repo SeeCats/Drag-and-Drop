@@ -4,7 +4,7 @@ class_name Voyage
 # Card tap STAGES a pick; Confirm commits it, Cancel clears it — the staging/commit grammar.
 # Node contract (unique names): %PoolLabel %LeakLabel %CardA %CardB %CardC %HpRing %DamagePreview %CancelButton %ConfirmButton
 
-const COMBAT_SCENE := "res://combat/pc/pc.tscn"   # the PC screen; the old one stays at res://combat/CombatRework.tscn
+const COMBAT_SCENE := "res://combat/party/party.tscn"   # the Party screen (Branch 6, owner 12-21); fallbacks: res://combat/pc/pc.tscn, res://combat/CombatRework.tscn
 const FLOOR_ONE := preload("res://voyage/floor_one.tres")
 
 @onready var _pool_label : RichTextLabel = %PoolLabel

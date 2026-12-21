@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_glyph")
 id = "puncture"
+description = "Puncture {pips}: each of your landed hits deals {pips} more. Only the highest Puncture counts."
 texture = ExtResource("2_art")
 color = Color(0.87451, 0.87451, 0.87451, 1)
 container = false

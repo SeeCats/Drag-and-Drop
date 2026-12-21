@@ -46,6 +46,23 @@ The definite list for porting. Source: the 11-28 launch ruling ("the current tok
 * **Hybrid suffixes** (two token families) can show in either family's rooms.
 * Working default (Code, not objected): a family that runs dry shows fewer cards; empty slots are never filled from another family.
 
+## Owner rulings 12-18
+
+* **Defense rework** (GDD §3.3): a monster's dice are fixed by colour, BASE Red, MULT Green, ANTI Blue. Its ANTI is always armor (cuts the player's BASE); no evasion from its ANTI die. The player's ANTI die cuts the monster's die of the same colour, which with fixed colours equals the old table (Red cuts BASE, Green cuts MULT, Blue strips ANTI), so penetrating stays Blue in ANTI.
+* **Monsters have no damage types** (owner 12-18). Toxic's damage type is now none (owner 12-18, replaces Green from 12-10).
+* **Base evasion stays** (owner 12-18): monster base evasion cuts the player's MULT on the floor schedule (+1 floor 2, +2 floor 3, +3 floor 4; owner 12-18); base accuracy stays as its counter.
+* **Cheap Replica: cut** (owner 12-18).
+* **Elite Ghost:** on ethereal rounds it places an Anti mark of −4 on the player's MULT (owner 12-18), replacing evasion 6. A monster token on the player's side, so it follows monster token timing: lands at round start, the player can overwrite it at commit, and overwriting it removes the cut that round. The player's MULT floors at its die's minimum.
+* **Poly Switch reworked** (owner 12-18): every even round it places a token on itself that, if still there when it fires, is consumed and grants the monster a buff. Under monster token timing the player can overwrite the token at commit to deny the buff. Owner 12-18: the token lands on a random chip; the buff is +1 to the stat of the chip it lands on, so the player sees which stat will grow before committing; buffs stack for the rest of the fight. Pattern and HP carry over from the previous draft (owner 12-18): 4×2 armor 3 → 2×4 armor 3 alternating, HP about 40 (the old draft's values 4 and 2 swapping between BASE and MULT, now with fixed colours).
+* **Evasion rounds become armor** (owner 12-18): every monster pattern that had evasion keeps its value as armor (Alien, upgraded Alien, Slime, Spiral, every build pattern with anti_type evasion).
+* **Working readings confirmed** (owner 12-18): Parting Gift makes the incoming token roll with Lucky; the Anti mark's die starts at 1d4; Toxic deals its pips once per round and ignores the player's anti.
+* **Parked for later** (owner 12-18): Mark's power and card text; connection budget and merchant pricing; offer weighting; upgraded Sun's and upgraded Alien's numbers; boss HP; Hello World; floors 2–4 rosters.
+* **Code:** player side stays as the current element → slot mapping; monster side becomes fixed armor from a Blue ANTI die, with fixed colours per slot and no damage type. New: a monster-placed Anti mark on a player slot (Elite Ghost).
+
+## Owner rulings 12-20
+
+* **Vuln doubles before armor** (owner 12-20): a hit Vuln doubles is doubled first and then cut by armor, 2a − b, where it used to be cut first and then doubled, (a − b) × 2. Hits Vuln does not double stay a − b. Each doubled hit gains b. This gives the BASE side its own answer to armor (owner 12-18 asymmetry: monsters always cut BASE). Code item: `docs/inbox/2026.12.20_20.01_GDD.md`.
+
 ## Open (owner to rule before the mark port)
 
 * Mark (base N, pips, re-roll timing and hosting ruled 12-10, see above): Conditional pool gets a Mark variant (10 variants instead of 9).

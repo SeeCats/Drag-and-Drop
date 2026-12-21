@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_glyph")
 id = "ethereal"
+description = "Ethereal: while up, the monster fights with its ethereal numbers."
 texture = ExtResource("2_art")
 color = Color(0.87451, 0.87451, 0.87451, 1)
 container = false

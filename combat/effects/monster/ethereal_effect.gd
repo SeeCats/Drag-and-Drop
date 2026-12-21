@@ -13,7 +13,6 @@ func effect(event: GameEvent) -> bool:
 	for token in event.monster_token_list:
 		if token.glyph == glyph:
 			var project := event as MonsterProjectEvent
-			project.value_list.assign([override.base, override.mult, override.anti])
-			project.color_list = override.color_list()
+			project.value_list.assign([override.base, override.mult, override.anti])   # colours stay fixed by slot
 			return true
 	return false

@@ -104,6 +104,7 @@ func _on_turn_resolving() -> void:
 	await get_tree().create_timer(beat).timeout
 	_outcome = CurrentRoll.compute_outcome(CurrentRoll.current_player_pattern, CurrentRoll.current_monster_pattern,
 		CurrentRoll.current_monster_extra_list, [], CurrentRoll.current_ledger_mods)
+	RunLog.record_damage("monster", "hits", _outcome.player.total)   # the full ledger, overkill included (the replay stops at the kill)
 	_advance(State.PLAYER_ATTACK)
 
 
@@ -117,6 +118,7 @@ func _on_player_attack() -> void:
 ## Replays the monster's damage ledger onto the player.
 func _on_monster_attack() -> void:
 	await get_tree().create_timer(beat).timeout
+	RunLog.record_damage("player", "hits", _outcome.monster.total)   # only reached when the monster survived (kill-skip)
 	await _apply_attack(Combatants.player, _outcome.monster, GlobalSignal.monster_attacked, GlobalSignal.monster_missed)
 	_advance(State.ROUND_START)   # death (either side) caught in _advance
 

@@ -37,4 +37,5 @@ func _init() -> void:
 func to_dictionary() -> Dictionary:
 	return {"shield": wall + shield, "bulwark": bulwark, "vuln_charges": vuln_charges, "puncture": puncture,
 		"puncture_echo": puncture_echo, "exposure": exposure.duplicate(), "discharge_mult": discharge_mult,
-		"reflect_percent": reflect_percent, "armor": armor, "evasion": evasion}
+		"reflect_percent": reflect_percent, "armor": armor, "evasion": evasion,
+		"vuln_before_armor": true}   # rule marker for the run log: rounds without it were resolved with Vuln after armor

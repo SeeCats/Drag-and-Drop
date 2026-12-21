@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_glyph")
 id = "toxic"
+description = "Toxic {pips}: the monster hits you for {pips} extra each round, ignoring your anti."
 texture = ExtResource("2_art")
 color = Color(0.247059, 0.682353, 0.415686, 1)
 container = false

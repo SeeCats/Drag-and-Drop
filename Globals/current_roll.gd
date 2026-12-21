@@ -53,6 +53,7 @@ func compute_outcome(player_pattern: Array, monster_pattern: Array, monster_extr
 	var floor_list : Array = player_min if not player_min.is_empty() else current_min_list
 	var p := player_pattern.duplicate()
 	var m := monster_pattern.duplicate()
+	var base_before_armor : int = p[RollIndex.BASE]   # Vuln doubles the hit before armor (owner 12-20)
 
 	# monster base armor / evasion always cut the player's BASE / MULT (after pierce / accuracy), obeying the floor
 	p[RollIndex.BASE] = max(p[RollIndex.BASE] - int(mods.get("armor", 0)), mini(floor_list[RollIndex.BASE], p[RollIndex.BASE]))
@@ -67,7 +68,7 @@ func compute_outcome(player_pattern: Array, monster_pattern: Array, monster_extr
 	var m_at: int = m[RollIndex.ANTI_TYPE]
 	p[m_at] = max(p[m_at] - m[RollIndex.ANTI], mini(floor_list[m_at], p[m_at]))   # never below the die's own minimum (GDD §3.4)
 
-	var player_hits : Dictionary = _player_hits(p, mods)
+	var player_hits : Dictionary = _player_hits(p, mods, base_before_armor)
 	var monster_ledger : Array[int] = []
 	for _i in m[RollIndex.MULT]:
 		monster_ledger.append(m[RollIndex.BASE])
@@ -99,9 +100,10 @@ func compute_outcome(player_pattern: Array, monster_pattern: Array, monster_extr
 
 
 # Puncture adds to every landed hit (twice on the first puncture_echo hits); the first vuln_charges hits are then doubled.
-# vuln_bonus counts the whole extra copy of a doubled hit (its Puncture included); puncture_bonus counts Puncture before doubling.
+# Vuln doubles before armor (owner 12-20): a doubled hit is 2a - b (a = pre-armor BASE + Puncture, b = the armor actually cut), i.e. the normal hit plus a.
+# vuln_bonus counts that added a per doubled hit; puncture_bonus counts each hit's Puncture once.
 ## The player's hit list after Puncture and Vuln, how many hits Vuln doubled, and what each added.
-func _player_hits(p: Array, mods: Dictionary) -> Dictionary:
+func _player_hits(p: Array, mods: Dictionary, base_before_armor: int) -> Dictionary:
 	var ledger : Array[int] = []
 	var doubled : int = 0
 	var vuln_bonus : int = 0
@@ -112,8 +114,9 @@ func _player_hits(p: Array, mods: Dictionary) -> Dictionary:
 		var amount : int = p[RollIndex.BASE] + hit_puncture
 		puncture_bonus += hit_puncture
 		if i < int(mods.get("vuln_charges", 0)):
-			vuln_bonus += amount
-			amount *= 2
+			var before_armor : int = base_before_armor + hit_puncture
+			vuln_bonus += before_armor
+			amount += before_armor
 			doubled += 1
 		ledger.append(amount)
 	return {"ledger": ledger, "doubled": doubled, "vuln_bonus": vuln_bonus, "puncture_bonus": puncture_bonus}

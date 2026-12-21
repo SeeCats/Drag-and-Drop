@@ -34,7 +34,7 @@ enum KeyBy { NONE, COLOR, SLOT }
 
 const TRIGGER_TEXT : Dictionary = {
 	Cue.FIGHT_START: "at fight start", Cue.ROUND_TOP: "when a die rolls its highest face",
-	Cue.MONSTER_EMPTY: "at round start, if the Mark has no tokens", Cue.SWAP: "when you swap",
+	Cue.MONSTER_EMPTY: "at round start, if the monster has no tokens", Cue.SWAP: "when you swap",
 	Cue.SWAPPED: "when you swap", Cue.ROTATE: "when you rotate",
 	Cue.BLOCKING: "when you commit blocking", Cue.EVADING: "when you commit evading",
 	Cue.PENETRATING: "when you commit penetrating", Cue.ATTACK_FIRE: "when you attack with fire",
@@ -48,9 +48,9 @@ const TARGET_TEXT : Dictionary = {
 	Target.DIE_RED: "the Red die", Target.DIE_GREEN: "the Green die", Target.DIE_BLUE: "the Blue die",
 	Target.LOWEST_DIE: "your lowest die", Target.HIGHEST_DIE: "your highest die",
 	Target.LOWEST_SLOT: "the slot under your lowest die", Target.HIGHEST_SLOT: "the slot under your highest die",
-	Target.RANDOM_CHIP: "a random spot on the Mark", Target.OCCUPIED_CHIP: "a spot on the Mark that holds a token",
-	Target.EMPTY_CHIP: "an empty spot on the Mark", Target.CHIP_BASE: "the Mark's BASE",
-	Target.CHIP_MULT: "the Mark's MULT", Target.CHIP_ANTI: "the Mark's ANTI",
+	Target.RANDOM_CHIP: "a random monster spot", Target.OCCUPIED_CHIP: "a monster spot that holds a token",
+	Target.EMPTY_CHIP: "an empty monster spot", Target.CHIP_BASE: "the monster's BASE",
+	Target.CHIP_MULT: "the monster's MULT", Target.CHIP_ANTI: "the monster's ANTI",
 }
 const ELEMENT_WORD : Array[String] = ["Red", "Green", "Blue"]
 const SLOT_WORD : Array[String] = ["BASE", "MULT", "ANTI"]
@@ -63,12 +63,12 @@ func describe(described_tier: int) -> String:
 	return "%s: place %s on %s" % [phrase[0].to_upper() + phrase.substr(1), _token_name(), TARGET_TEXT.get(target, "")]
 
 
-# SWAP keys the die you picked up (the one that rerolls); SWAPPED keys where it lands (owner 12-17: on / off wording).
-## A keyed swap trigger in words: "when you swap the Red die", "... onto the Red die", "... a die off BASE", "... a die onto BASE".
+# Both dice move in a swap, so the text names the picked die (the first one chosen, which rerolls): SWAP keys where it came from or its colour, SWAPPED where it lands (owner 12-17).
+## A keyed swap trigger in words: "when you pick the Red die to swap", "when your picked die lands on ANTI".
 func _swap_text() -> String:
 	if key_by == KeyBy.COLOR:
-		return "when you swap the %s die" % ELEMENT_WORD[key_value] if trigger == Cue.SWAP else "when you swap onto the %s die" % ELEMENT_WORD[key_value]
-	return "when you swap a die off %s" % SLOT_WORD[key_value] if trigger == Cue.SWAP else "when you swap a die onto %s" % SLOT_WORD[key_value]
+		return "when you pick the %s die to swap" % ELEMENT_WORD[key_value] if trigger == Cue.SWAP else "when your picked die lands on the %s die" % ELEMENT_WORD[key_value]
+	return "when you pick the die on %s to swap" % SLOT_WORD[key_value] if trigger == Cue.SWAP else "when your picked die lands on %s" % SLOT_WORD[key_value]
 
 
 ## The token's player-facing name ("Resonance", "Anti mark").
@@ -90,10 +90,13 @@ static func trigger_bits(t: Cue) -> int:
 ## Places one token per firing of the trigger.
 func effect(event: GameEvent) -> bool:
 	var times : int = _fire_count(event)
+	var target : Target = target_t2 if tier >= 2 else target_t1
 	for _i in times:
-		var write : TokenWrite = _target_write(event, target_t2 if tier >= 2 else target_t1)
+		var write : TokenWrite = _target_write(event, target)
 		if write:
 			event.token_write_list.append(write)
+		else:
+			event.fizzle_list.append({"source": id, "target": Target.keys()[target], "fizzled": true})
 	return times > 0
 
 
@@ -157,33 +160,48 @@ func _fire_count(event: GameEvent) -> int:
 func _target_write(event: GameEvent, target: Target) -> TokenWrite:
 	var row : TokenWrite.Row = TokenWrite.Row.MONSTER
 	var index : int = -1
+	var choices : int = 1   # how many cells the rule could have picked; >1 means the spot was a roll
 	match target:
 		Target.RANDOM_CHIP:
 			index = randi_range(0, 2)
+			choices = 3
 		Target.OCCUPIED_CHIP:
-			index = _pick(_occupied(event, TokenWrite.Row.MONSTER))
+			var cells : Array[int] = _occupied(event, TokenWrite.Row.MONSTER)
+			choices = cells.size()
+			index = _pick(cells)
 		Target.EMPTY_CHIP:
-			index = _pick(event.find_empty_list(TokenWrite.Row.MONSTER))
+			var cells : Array[int] = event.find_empty_list(TokenWrite.Row.MONSTER)
+			choices = cells.size()
+			index = _pick(cells)
 		Target.CHIP_BASE, Target.CHIP_MULT, Target.CHIP_ANTI:
 			index = target - Target.CHIP_BASE
 		Target.RANDOM_POSITION:
 			row = [TokenWrite.Row.DICE, TokenWrite.Row.SLOT].pick_random()
 			index = randi_range(0, 2)
+			choices = 6
 		Target.RANDOM_DIE:
 			row = TokenWrite.Row.DICE
 			index = randi_range(0, 2)
+			choices = 3
 		Target.RANDOM_SLOT:
 			row = TokenWrite.Row.SLOT
 			index = randi_range(0, 2)
+			choices = 3
 		Target.OCCUPIED:
 			row = [TokenWrite.Row.DICE, TokenWrite.Row.SLOT].pick_random()
-			index = _pick(_occupied(event, row))
+			var cells : Array[int] = _occupied(event, row)
+			choices = 2 * cells.size()   # the row is a coin flip too
+			index = _pick(cells)
 		Target.EMPTY_DIE:
 			row = TokenWrite.Row.DICE
-			index = _pick(event.find_empty_list(row))
+			var cells : Array[int] = event.find_empty_list(row)
+			choices = cells.size()
+			index = _pick(cells)
 		Target.EMPTY_SLOT:
 			row = TokenWrite.Row.SLOT
-			index = _pick(event.find_empty_list(row))
+			var cells : Array[int] = event.find_empty_list(row)
+			choices = cells.size()
+			index = _pick(cells)
 		Target.SLOT_BASE, Target.SLOT_MULT, Target.SLOT_ANTI:
 			row = TokenWrite.Row.SLOT
 			index = target - Target.SLOT_BASE
@@ -199,6 +217,9 @@ func _target_write(event: GameEvent, target: Target) -> TokenWrite:
 	write.row = row
 	write.index = index
 	write.glyph = slot_glyph if row == TokenWrite.Row.SLOT and slot_glyph else glyph
+	write.target_text = TARGET_TEXT.get(target, "")   # the random cell above is rolled again at commit; previews show this text instead
+	write.target_rule = Target.keys()[target]
+	write.random = choices > 1
 	return write
 
 

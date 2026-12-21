@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_glyph")
 id = "replica"
+description = "Growth: at commit, if the matching die sits on this spot, that colour grows by 1 for the rest of the fight."
 texture = ExtResource("2_art")
 color = Color(0.87451, 0.87451, 0.87451, 1)
 container = false

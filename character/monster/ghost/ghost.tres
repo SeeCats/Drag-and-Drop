@@ -7,14 +7,13 @@
 [ext_resource type="Resource" path="res://combat/effects/modifier/ethereal/ethereal.tres" id="9_eth"]
 [ext_resource type="Script" uid="uid://tykrvysr475e" path="res://combat/effects/monster/ethereal_effect.gd" id="10_ethfx"]
 [ext_resource type="Script" uid="uid://cmntfc7j3ubfi" path="res://combat/effects/effect.gd" id="11_eff"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/anti_mark/anti_mark.tres" id="12_am"]
 
 [sub_resource type="Resource" id="Ethereal_form"]
 script = ExtResource("2_ptn")
 base = 2
-base_color = 0
 mult = 3
 anti = 6
-anti_color = 1
 
 [sub_resource type="Resource" id="Ethereal_fx"]
 script = ExtResource("10_ethfx")
@@ -35,19 +34,28 @@ duration = 1
 row = 2
 index = 2
 
+[sub_resource type="Resource" id="AntiMark_place"]
+script = ExtResource("8_plc")
+glyph = ExtResource("12_am")
+pips = 4
+duration = 1
+row = 1
+index = 1
+flat_value = true
+
 [sub_resource type="Resource" id="Pattern_2"]
 script = ExtResource("2_ptn")
 base = 2
 mult = 6
 anti = 0
-placement_list = Array[ExtResource("8_plc")]([SubResource("Ethereal_place")])
+placement_list = Array[ExtResource("8_plc")]([SubResource("Ethereal_place"), SubResource("AntiMark_place")])
 
 [sub_resource type="Resource" id="Pattern_3"]
 script = ExtResource("2_ptn")
 base = 6
 mult = 2
 anti = 0
-placement_list = Array[ExtResource("8_plc")]([SubResource("Ethereal_place")])
+placement_list = Array[ExtResource("8_plc")]([SubResource("Ethereal_place"), SubResource("AntiMark_place")])
 
 [sub_resource type="Resource" id="Pattern_4"]
 script = ExtResource("2_ptn")

@@ -1,6 +1,9 @@
 extends Character
 class_name Monster
 
+## a spare life was spent (HP refilled); the controller wipes the monster's tokens on it
+signal revived
+
 @export var monster_name : String = "Slime"
 @export var data : MonsterResource   # static authored data; the spawner sets it before add_child
 var current_round : int:
@@ -68,6 +71,7 @@ func try_revive() -> bool:
 	current_round = 0   # the next life fights from pattern one again
 	hp.label.set("monster_name", _display_name())
 	RunLog.record_revive()
+	revived.emit()
 	return true
 
 
@@ -83,6 +87,6 @@ func round_start():
 func update_pattern():
 	round_pattern = current_pattern
 	live_value_list.assign([current_pattern.base, current_pattern.mult, current_pattern.anti])
-	live_color_list = current_pattern.color_list()
+	live_color_list = Pattern.SLOT_COLOR_LIST.duplicate()
 	CurrentRoll.next_pattern = pattern_list[(current_round + 1) % pattern_list.size()]
 	GlobalSignal.updated_roll.emit()

@@ -1,0 +1,375 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/party/combat_party.gd" id="1_ctrl"]
+[ext_resource type="Script" path="res://combat/pc/starfield_pc.gd" id="2_stars"]
+[ext_resource type="Texture2D" path="res://assets/pc/monster2.svg" id="3_mark"]
+[ext_resource type="Resource" path="res://character/player_character/player_default.tres" id="4_player"]
+[ext_resource type="Script" path="res://combat/widgets/mods_button.gd" id="5_mods"]
+
+[sub_resource type="Gradient" id="vignette_grad"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.054902, 0.070588, 0.094118, 1, 0.031373, 0.039216, 0.054902, 1, 0.011765, 0.015686, 0.019608, 1)
+
+[sub_resource type="GradientTexture2D" id="vignette_tex"]
+gradient = SubResource("vignette_grad")
+width = 256
+height = 144
+fill = 1
+fill_from = Vector2(0.74, 0.3)
+fill_to = Vector2(1.44, 0.3)
+
+[sub_resource type="StyleBoxFlat" id="hp_track"]
+bg_color = Color(0.247059, 0.682353, 0.415686, 0.12)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxEmpty" id="hp_empty"]
+
+[sub_resource type="StyleBoxFlat" id="hp_loss"]
+bg_color = Color(0.113725, 0.290196, 0.184314, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="hp_fill"]
+bg_color = Color(0.247059, 0.682353, 0.415686, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="cancel_box"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.588235, 0.231373, 0.337255, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="commit_box"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.305882, 0.607843, 0.435294, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="CombatParty" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ctrl")
+player_data = ExtResource("4_player")
+
+[node name="Vignette" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("vignette_tex")
+expand_mode = 1
+
+[node name="Starfield" type="Node2D" parent="."]
+script = ExtResource("2_stars")
+speed_scale = 1.465
+combat_tint = true
+star_scale = 0.512
+bright_ratio = 0.091
+
+[node name="MarkArt" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1120.0
+offset_top = 300.0
+offset_right = 1680.0
+offset_bottom = 700.0
+mouse_filter = 2
+texture = ExtResource("3_mark")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stage" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RoundLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 540.0
+offset_bottom = 66.0
+theme_override_colors/font_color = Color(0.364706, 0.407843, 0.454902, 1)
+theme_override_font_sizes/font_size = 26
+text = "Planning · Round 1"
+
+[node name="ChevL" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 152.0
+offset_top = 208.0
+offset_right = 192.0
+offset_bottom = 272.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.552941, 0.592157, 0.639216, 1)
+theme_override_colors/font_pressed_color = Color(0.901961, 0.917647, 0.937255, 1)
+theme_override_colors/font_hover_color = Color(0.901961, 0.917647, 0.937255, 1)
+theme_override_font_sizes/font_size = 40
+text = "‹"
+flat = true
+
+[node name="ChevR" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 848.0
+offset_top = 208.0
+offset_right = 888.0
+offset_bottom = 272.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.552941, 0.592157, 0.639216, 1)
+theme_override_colors/font_pressed_color = Color(0.901961, 0.917647, 0.937255, 1)
+theme_override_colors/font_hover_color = Color(0.901961, 0.917647, 0.937255, 1)
+theme_override_font_sizes/font_size = 40
+text = "›"
+flat = true
+
+[node name="HunterTitle" type="Label" parent="."]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 812.0
+offset_right = 520.0
+offset_bottom = 840.0
+theme_override_colors/font_color = Color(0.454902, 0.721569, 0.564706, 0.8)
+theme_override_font_sizes/font_size = 26
+text = "Hunters"
+
+[node name="HunterHpText" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 520.0
+offset_top = 812.0
+offset_right = 740.0
+offset_bottom = 840.0
+theme_override_colors/font_color = Color(0.454902, 0.721569, 0.564706, 1)
+theme_override_font_sizes/font_size = 26
+text = "20/20"
+horizontal_alignment = 2
+
+[node name="HunterHpBar" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 846.0
+offset_right = 740.0
+offset_bottom = 852.0
+theme_override_styles/panel = SubResource("hp_track")
+
+[node name="Loss" type="ProgressBar" parent="HunterHpBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("hp_empty")
+theme_override_styles/fill = SubResource("hp_loss")
+max_value = 20.0
+value = 20.0
+show_percentage = false
+
+[node name="Fill" type="ProgressBar" parent="HunterHpBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("hp_empty")
+theme_override_styles/fill = SubResource("hp_fill")
+max_value = 20.0
+value = 20.0
+show_percentage = false
+
+[node name="MarkTitle" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1180.0
+offset_top = 812.0
+offset_right = 1400.0
+offset_bottom = 840.0
+theme_override_colors/font_color = Color(0.454902, 0.721569, 0.564706, 0.8)
+theme_override_font_sizes/font_size = 26
+text = "The Mark"
+
+[node name="MarkHpText" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1400.0
+offset_top = 812.0
+offset_right = 1620.0
+offset_bottom = 840.0
+theme_override_colors/font_color = Color(0.454902, 0.721569, 0.564706, 1)
+theme_override_font_sizes/font_size = 26
+text = "24/24"
+horizontal_alignment = 2
+
+[node name="MarkHpBar" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 1180.0
+offset_top = 846.0
+offset_right = 1620.0
+offset_bottom = 852.0
+theme_override_styles/panel = SubResource("hp_track")
+
+[node name="MLoss" type="ProgressBar" parent="MarkHpBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("hp_empty")
+theme_override_styles/fill = SubResource("hp_loss")
+max_value = 24.0
+value = 24.0
+show_percentage = false
+
+[node name="MFill" type="ProgressBar" parent="MarkHpBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("hp_empty")
+theme_override_styles/fill = SubResource("hp_fill")
+max_value = 24.0
+value = 24.0
+show_percentage = false
+
+[node name="DealEq" type="RichTextLabel" parent="."]
+unique_name_in_owner = true
+clip_contents = false
+layout_mode = 0
+offset_left = 754.0
+offset_top = 914.0
+offset_right = 1166.0
+offset_bottom = 960.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/normal_font_size = 40
+bbcode_enabled = true
+text = "[center]Deal 4 × 6 = 24[/center]"
+scroll_active = false
+autowrap_mode = 0
+
+[node name="TakeEq" type="RichTextLabel" parent="."]
+unique_name_in_owner = true
+clip_contents = false
+layout_mode = 0
+offset_left = 754.0
+offset_top = 972.0
+offset_right = 1166.0
+offset_bottom = 1018.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/normal_font_size = 40
+bbcode_enabled = true
+text = "[center]Take 2 × 3 = 6[/center]"
+scroll_active = false
+autowrap_mode = 0
+
+[node name="CancelX" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 682.0
+offset_top = 934.0
+offset_right = 746.0
+offset_bottom = 998.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.811765, 0.541176, 0.541176, 1)
+theme_override_colors/font_pressed_color = Color(0.941176, 0.72549, 0.72549, 1)
+theme_override_colors/font_hover_color = Color(0.941176, 0.72549, 0.72549, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("cancel_box")
+theme_override_styles/hover = SubResource("cancel_box")
+theme_override_styles/pressed = SubResource("cancel_box")
+text = "✕"
+
+[node name="CommitV" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1174.0
+offset_top = 934.0
+offset_right = 1238.0
+offset_bottom = 998.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.560784, 0.85098, 0.678431, 1)
+theme_override_colors/font_pressed_color = Color(0.788235, 0.92549, 0.901961, 1)
+theme_override_colors/font_hover_color = Color(0.788235, 0.92549, 0.901961, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("commit_box")
+theme_override_styles/hover = SubResource("commit_box")
+theme_override_styles/pressed = SubResource("commit_box")
+text = "✓"
+
+[node name="Flash" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 560.0
+offset_top = 456.0
+offset_right = 1360.0
+offset_bottom = 504.0
+theme_override_colors/font_color = Color(0.560784, 0.85098, 0.678431, 1)
+theme_override_font_sizes/font_size = 40
+text = "Mark terminated"
+horizontal_alignment = 1
+
+[node name="ModsButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -96.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+theme_override_font_sizes/font_size = 26
+text = "Mods"
+script = ExtResource("5_mods")

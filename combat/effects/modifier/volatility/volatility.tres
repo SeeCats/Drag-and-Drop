@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_glyph")
 id = "volatility"
+description = "Volatility {pips} (1d{size}): when you commit with Blue in ANTI, it pops for {pips} × Blue's value, then is gone. Rerolls each round."
 texture = ExtResource("2_art")
 color = Color(0.105882, 0.760784, 0.792157, 1)
 container = false

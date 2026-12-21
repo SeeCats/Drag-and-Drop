@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_glyph")
 id = "lucky"
+description = "Lucky: this die rolls {extra} more times and keeps the highest. Never used up."
 texture = ExtResource("2_art")
 color = Color(1, 0.85, 0.35, 1)
 container = false
