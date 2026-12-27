@@ -1,12 +1,12 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="Glyph" format=3 uid="uid://bh6q1l5hex3n6"]
 
-[ext_resource type="Script" path="res://combat/token/glyph.gd" id="1_glyph"]
-[ext_resource type="Texture2D" path="res://combat/effects/modifier/lucky/star.svg" id="2_art"]
+[ext_resource type="Script" uid="uid://d14d6b3tsbp1s" path="res://combat/token/glyph.gd" id="1_glyph"]
+[ext_resource type="Texture2D" uid="uid://5qk51gvymbyw" path="res://combat/effects/modifier/lucky/star.svg" id="2_art"]
 
 [resource]
 script = ExtResource("1_glyph")
 id = "lucky"
-description = "Lucky: this die rolls {extra} more times and keeps the highest. Never used up."
 texture = ExtResource("2_art")
 color = Color(1, 0.85, 0.35, 1)
 container = false
+description = "Lucky: best of {best}. The die here rolls {best} times and keeps the highest. Never used up."

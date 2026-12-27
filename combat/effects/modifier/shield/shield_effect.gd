@@ -3,6 +3,7 @@ class_name ShieldEffect
 
 # A Shield on a die or slot adds a wall of its host die's current value + its pips to the round's one shield amount.
 # A slot Shield's host is the die sitting in its column. The shield absorbs the monster's hits after anti and lasts the round.
+# Owner 12-22: a player Shield is consumable; it lands with duration 1 (`CombatRework._land_on`) and is removed at round end.
 
 @export var shield_glyph : Glyph
 

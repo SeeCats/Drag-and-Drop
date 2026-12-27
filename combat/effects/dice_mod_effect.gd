@@ -46,11 +46,7 @@ static func build_faces(die_element: int, mod_list: Array, condition_met: Callab
 		faces.assign(faces.filter(func(f): return f > innate))
 		if faces.is_empty():
 			faces.assign([innate + 1])
-	if die_element == Rollables.Element.GREEN:
-		var order : Array = range(faces.size())
-		order.sort_custom(func(a, b): return faces[a] > faces[b])
-		for k in mini(innate, faces.size()):
-			faces[order[k]] *= 2
+	# MAP (GDD §4 pipeline ADD → REMOVE → MAP → MULT): Random-pair's +N lands before Green's doubling (owner 12-25: [1,2,4,10], not [1,2,4,9]).
 	for mod in mod_list:
 		if mod.element == die_element and mod.kind == Kind.RANDOM_PAIR:
 			var bonus_faces : Array = mod._two_axis([1, 1])   # count = faces touched, value = the bonus
@@ -58,12 +54,18 @@ static func build_faces(die_element: int, mod_list: Array, condition_met: Callab
 			if picks.size() != bonus_faces.size():
 				picks = []
 				var pool : Array = range(faces.size())
-				pool.shuffle()
+				RunState.shuffle_with(pool, RunState.stream("dice"))
 				picks = pool.slice(0, mini(bonus_faces.size(), faces.size()))
 				pair_picks[mod.id] = picks
 			for i in picks.size():
 				if picks[i] < faces.size():
 					faces[picks[i]] += bonus_faces[i]
+	# MULT: Green doubles its highest face(s), after MAP.
+	if die_element == Rollables.Element.GREEN:
+		var order : Array = range(faces.size())
+		order.sort_custom(func(a, b): return faces[a] > faces[b])
+		for k in mini(innate, faces.size()):
+			faces[order[k]] *= 2
 	return faces
 
 

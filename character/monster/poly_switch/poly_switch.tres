@@ -13,16 +13,16 @@ script = ExtResource("6_grow")
 id = "growth"
 trigger_list = 512
 
+[sub_resource type="Resource" id="Pattern_1"]
+script = ExtResource("2_ptn")
+base = 4
+mult = 2
+
 [sub_resource type="Resource" id="Growth_place"]
 script = ExtResource("4_plc")
 glyph = ExtResource("5_rep")
 row = 2
 random = true
-
-[sub_resource type="Resource" id="Pattern_1"]
-script = ExtResource("2_ptn")
-base = 4
-mult = 2
 
 [sub_resource type="Resource" id="Pattern_2"]
 script = ExtResource("2_ptn")

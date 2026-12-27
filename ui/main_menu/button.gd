@@ -1,6 +1,10 @@
 extends Button
 
-# Play button. The voyage scene background-loads while the menu idles, so the click doesn't pay it.
+# GAME START. The voyage scene background-loads while the menu idles, so the click doesn't pay it.
+# Title screen mock 12-23: a slow breathe (opacity 0.75 ↔ 1 over 3.2 s); hover brightens border and text (styles in main_menu.tscn).
+
+## one full breathe cycle, seconds
+const BREATHE_TIME : float = 3.2
 
 const VOYAGE := "res://voyage/voyage.tscn"
 
@@ -8,6 +12,9 @@ const VOYAGE := "res://voyage/voyage.tscn"
 ## Starts warming the voyage scene behind the menu.
 func _ready() -> void:
 	ResourceLoader.load_threaded_request(VOYAGE)
+	var breathe := create_tween().set_loops()
+	breathe.tween_property(self, "modulate:a", 0.75, BREATHE_TIME / 2.0).set_trans(Tween.TRANS_SINE)
+	breathe.tween_property(self, "modulate:a", 1.0, BREATHE_TIME / 2.0).set_trans(Tween.TRANS_SINE)
 
 
 ## Switches to the (usually already loaded) voyage scene.

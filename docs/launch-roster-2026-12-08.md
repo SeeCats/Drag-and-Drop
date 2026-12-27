@@ -63,6 +63,56 @@ The definite list for porting. Source: the 11-28 launch ruling ("the current tok
 
 * **Vuln doubles before armor** (owner 12-20): a hit Vuln doubles is doubled first and then cut by armor, 2a − b, where it used to be cut first and then doubled, (a − b) × 2. Hits Vuln does not double stay a − b. Each doubled hit gains b. This gives the BASE side its own answer to armor (owner 12-18 asymmetry: monsters always cut BASE). Code item: `docs/inbox/2026.12.20_20.01_GDD.md`.
 
+## Owner rulings 12-21
+
+* **Resonance: both tokens deal damage** (owner 12-21): when a pair detonates, the die token and the slot token each deal Green's max plus their own pips, as two damage instances. A base pair now deals 16 on the base array (was 8). Pips add the same total as before. It is still one detonation (owner confirmed 12-21), so echo repeats it (both instances each time) and Resonant flare ticks ignite once per pair, not per token. Applies to Resonance clash and Resonance rotation too (owner 12-21): the two die tokens on a swap, or the two slot tokens on a rotate, each deal damage. Reason (owner): Resonance cost more than expected (two placements, pairing, and the arrangement it forces). Code item: `docs/inbox/2026.12.21_17.34_GDD.md`.
+
+* **Generators never read die values** (owner 12-21, GDD §5): retired triggers "a die is the highest roll at round start", "BASE highest at commit", "MULT highest at commit" (and the roll-proc shape); retired targets lowest / highest die and lowest / highest slot. Every remaining trigger is known when the move is staged, so generator previews are exact. Underdog's Blessing (Lucky lands on the lowest-rolled die) loses its form. Code item: `docs/inbox/2026.12.21_23.11_GDD.md`.
+
+* **Generator triggers tiered by rate** (owner 12-21; rates are for a player choosing uniformly among the 9 moves: pass, 2 rotates, 6 swaps): Ignite, Resonance and Volatility get the 33% triggers (the arrangement triggers: colour in ANTI, colour in BASE). Every other token gets the 22% triggers (the keyed swap triggers and rotate), except Shield, which moves to the 11% tier with Mark (owner 12-21). Mark and Shield get the 11% triggers: one exact move out of the 9 (owner 12-21: pass, a rotate, or a named swap such as Red with Green). By count: pass is 1/9; one rotate direction is 1/9 (rotate either way is 2/9); one ordered swap, "pick Red, drop on Green", is 1/9 (Red and Green either way round is 2/9). Ruled (owner 12-21): one direction only, so each Mark trigger is exactly 11%: pass, rotate in one named direction, or one ordered swap ("pick Red, drop on Green", the reverse does not count). Rotate in either direction stays a 22% trigger for the other tokens. Added 12-22 (owner): ordered swaps keyed by slot ("pick the die on BASE, drop on MULT"; 6 variants, each 1/9) join the ordered colour swaps ("pick Red, drop on Green"; 6 variants) in the 11% tier. This replaces the 12-10 curated anti-mode pairings (blocking → Ignite / Vuln / Shield and so on) and the "every trigger × target" grid for these tokens.
+
+## Owner rulings 12-22
+
+* **New generator trigger: colour in MULT** (owner 12-22): "MULT holds the Red / Green / Blue die" at commit, one variant per colour. An arrangement trigger, known when the move is staged, about 33% per round under random play, so it sits in the 33% tier with colour in BASE and colour in ANTI (Ignite, Resonance, Volatility). Colour matches token as in the other two arrangement triggers (owner confirmed 12-22): Red → Ignite, Green → Resonance, Blue → Volatility. Wording (owner 12-22): the 33% tier keeps its flavour verbs ("attack with fire", "block / evade / penetrate") because mods will be written on those verbs. Open: the verb for colour in MULT.
+* **One generator per token** (owner 12-22): a player holds at most one generator for each token type. Offers (owner 12-22): once you hold a token's generator, generator offers for that token always come as an upgrade to the one you hold (what the upgrades are is still being worked out, owner 12-21). Gear (owner 12-22, for now): if worn gear carries two generators for the same token, only the one in the earlier gear slot counts (owner 12-22).
+
+* **Anti mark aegis retired for now** (owner 12-22): "every round, gain shield equal to the Anti mark's die value ×1 / ×2 / ×3" leaves the launch roster. It granted shield every round with no token to spend.
+* **Shield wall retired for now** (owner 12-22): "with 3+ Shields, every die's minimum +1 / +2 / +3" leaves the launch roster. Context: Shield is too strong (a standing wall makes stalling free).
+* **Resonance generator upgrade: one die and one slot** (owner 12-22 evening, design, not for code yet): an upgrade that makes the Resonance generator place two tokens per firing, explicitly one on a random die and one on a random slot. Part of the owner's per-token rework of the target upgrade ("generate two tokens"); the general ×2 form for other tokens is not ruled.
+* **Resonance generators always target "random die or slot"** (owner 12-22): never "random die" only or "random slot" only. Reason: with one generator per token, a die-only or slot-only Resonance generator could never make a pair.
+* **Shield is consumable** (owner 12-22): a Shield gives its wall (host die value + pips) for one round, then it is consumed. Blocking over a fight now depends on how often the Shield generator fires. Shield discharge and reflect pay at most once per Shield. Open: whether monster-placed Shields follow the same rule.
+* **Conditional pool retired** (owner 12-22): "while [token] is up, add a face to this die" is too hard to make legible. If it comes back, it comes back as a token. The 12-22 direction to reuse fight start / "monster has no tokens" as conditions on dice mods loses its home with it (it relied on this card's lit/unlit display).
+* **"Reroll" means only the swap's reroll** (owner 12-22); the round-start roll is a "roll". Card text can say "When Red rerolls" / "When BASE rerolls". Lucky's wording (owner 12-22): "best of N". A Lucky token is "best of 2"; its pips upgrades read "best of 3 / 4 / 5". Lucky's extra rolls never count as rerolls.
+* **Displaced-colour swap triggers cut** (owner 12-22): "the displaced die is Red / Green / Blue" goes. "When Red rerolls" (you picked Red) stays as the 22% colour trigger; its ease upgrade "When Red is in a swap" covers the displaced case. The 22% tier is now 9 swap variants plus rotate.
+* **Ease upgrade** (owner 12-22, ruled 20:34): each generator trigger has one eased form, about double the chance under random play. One step only; ease stops there (33% tier tops out at 66%, no 100%). Code item: `docs/inbox/2026.12.22_20.34_GDD.md`.
+  * 33% → 66%: colour in ANTI → colour not in MULT; colour in BASE → colour not in ANTI; colour in MULT → colour not in BASE.
+  * 22% → 44%: "When Red rerolls" becomes "When Red is in a swap"; "When you swap out of BASE" and "When BASE rerolls" both become "When a swap touches BASE" (the two cards share one eased form, owner 12-22).
+  * 11% → 22%: ordered colour swap → that pair either way; ordered slot swap → that slot pair either way.
+  * Pass, rotate left and rotate right (each 11%) all upgrade to "When no die rerolls" (pass or any rotate, 3/9; owner 12-22). A triple, accepted: giving up the reroll is a cost in itself. "Rotate either way" leaves the 22% tier (owner 12-22), so every 22% trigger needs a swap. Consequence the owner wants: a Mark or Shield on a named swap (eases to 22%) can fire in the same round as the 22% tokens (Vuln, Stability, Puncture, Lucky, Anti mark); a Mark or Shield on pass or rotate (eases to 33%, "When no die rerolls") never can, and pairs with Ignite, Resonance and Volatility, whose arrangement triggers fire on any move.
+* **"Every N rerolls" retired permanently** (owner 12-22): a counter trigger would need its own UI to show the count, so it will not exist.
+* **Fight start and "monster has no tokens" triggers retired** (owner 12-22): neither fits the ease upgrade (their rate does not come from the player's move). Direction (owner 12-22): reuse both as conditions on buffs (dice and similar mods), e.g. "at fight start" or "while the monster has no tokens", not as generator triggers. No mods written yet.
+* **Pips move from suffixes to generators** (owner 12-22): the "+1 pips" suffixes are retired as suffixes and become an upgrade path for generators (the generator places its token with more pips). This gives the one-generator-per-token upgrade offers their first content. All nine pips suffixes move (owner 12-22); forms in the generator upgrades line below.
+
+* **Generator upgrades: three types** (owner 12-22): pips (the generator places its token with more pips), ease (the trigger fires more easily, e.g. an 11% trigger widened to 22%, parked idea from 12-21), and target (where it lands, the old t2 aim). Replaces the 10-20 ladder (t1 random target, t2 aimed, t3 easier trigger). An offer for a held generator is one of these three. Owner 12-22:
+  * The three types are separate: each has its own levels.
+  * Ease has no special cap for Mark and Shield: they can reach the 33% tier. It is an investment, and a near-100% rate for a committed player is accepted.
+  * Pips covers every token. Most read "+1 / +2 / +3 pips". Volatility reads as its pop die, 1d6 → 1d8 → 1d10 (1d6 is the base; the old suffix went to d12). Resonance reads +2 / +4 / +6 Resonance. Lucky reads as "best of N": the base token is best of 2, and its three upgrades are best of 3 / 4 / 5 (owner 12-22).
+  * Open: what target upgrades offer (owner still thinking).
+
+
+## Owner rulings 12-25
+
+* **Volatility nerf: pop die is 1d4 by default** (owner 12-25, was 1d6). Average pop roll 3.5 → 2.5; with Blue's average about 3.1, an average pop goes from about 11 to about 8. Pips path stays two upgrades (owner 12-25): 1d4 (base) → 1d6 → 1d8. Volatility floor unchanged for now (owner 12-25), though at t3 it makes the d4 a constant 4.
+
+## Owner rulings 12-26
+
+* **Hosting rework (owner 12-26, in progress, not for code yet):** die tokens are permanent; slot tokens are non-permanent (one round). The die and slot icons already differ, so the board shows which is which.
+* **Shield becomes slot only** (owner 12-26): no die-hosted Shield. Consistent with the 12-22 consumable ruling (one round of wall, then gone). Shield's wall still reads the die sitting in that slot.
+* **Resonance rework** (owner 12-26 / 12-27): the Resonance die token is permanent. Each round it makes a one-round slot Resonance on a random slot. When the Resonance die sits in the column of a slot Resonance at commit, it detonates: only the die token deals damage (Green's max + its pips, 8 on base dice), and the die token is consumed. Replaces the 12-21 both-tokens rule (16) and the 12-22 "random die or slot" target and "one die and one slot" upgrade idea: the generator now places the die token only. Pips upgrade is +2 / +4 / +6 per detonation. Working readings, to confirm: the slot copy appears at round start (so the player can plan the move); each Resonance die makes its own copy. Code item: `docs/inbox/2026.12.27_00.26_GDD.md`.
+* **Mark is no longer a token family** (owner 12-26): it appears only as a temporary bonus (a one-round slot token). No Mark generator family; the 11% tier is Shield alone. Mods that need a die Mark lose their basis: Mark pair (die + slot), Swap grows mark, Marked ignite (Mark on the Red die). Shield over mark and Anti mark siphon read a slot Mark, so they can still happen. Open: what places the temporary Mark (the 12-25 idea of buff generators, e.g. "while penetrating, a one-round +2 on BASE").
+* **All suffixes retired for now** (owner 12-26): every token-effect mod leaves the offer pool, hybrids and the damage-type mods (Fire flood, Cold front, Charged base) included. They return one at a time, each reworked to fit the new hosting (permanent die tokens, one-round slot tokens). What stays: generators with their pips and ease upgrades, dice mods, stat mods. Gear (owner 12-26, for now): a gear piece is any two mods. Riposte is retired permanently (owner 12-26), not part of the suffixes that return.
+* Open: monster chip tokens under this rework.
+
 ## Open (owner to rule before the mark port)
 
 * Mark (base N, pips, re-roll timing and hosting ruled 12-10, see above): Conditional pool gets a Mark variant (10 variants instead of 9).
@@ -78,7 +128,7 @@ Ignite · Volatility · Resonance · Lucky · Stability · Shield · Vuln · Pun
 * Resonance: pips, echo, spread, clash, rotation, Resonant flare, Charged base.
 * Lucky: pips, Parting Gift (overwrite form).
 * Stability: pips, Stable floor, Stable guard, Stable step, Stable pierce.
-* Shield: pips, pierce, wall, discharge, reflect, Shield over mark.
+* Shield: pierce, discharge, reflect, Shield over mark. (Pips moved to the generator 12-22; wall retired 12-22.)
 * Vuln: pips, weight, compound, convergence, exposure, burn.
 * Puncture: pips, stack, with Vuln, over Vuln, tempo, echo, temper (cap pending).
 * Anti mark: pips, focus, breach, compound (cap pending), bulwark, siphon.
@@ -88,13 +138,13 @@ Ignite · Volatility · Resonance · Lucky · Stability · Shield · Vuln · Pun
 
 Trigger × target × token, tiers t1 random target / t2 aimed / t3 easier trigger.
 
-* Triggers: every 5/4/3 rerolls · highest roll at round start · swap and swapped, keyed by color or slot · rotate · fight start · monster has no tokens · while blocking / evading / penetrating (curated pairings) · attacking with fire / lightning / cold · BASE highest at commit · MULT highest at commit.
-* Targets: random position, random die, random slot, occupied, random empty (die/slot) · aimed: BASE/MULT/ANTI, RED/GREEN/BLUE, monster BASE/MULT/ANTI, lowest/highest die, lowest/highest slot.
+* Triggers: swap and swapped, keyed by color or slot · rotate · while blocking / evading / penetrating (curated pairings) · attacking with fire / lightning / cold · MULT holds Red / Green / Blue (12-22). (Value-reading triggers retired 12-21.)
+* Targets: random position, random die, random slot, occupied, random empty (die/slot) · aimed: BASE/MULT/ANTI, RED/GREEN/BLUE, monster BASE/MULT/ANTI. (Lowest/highest targets retired 12-21.)
 * ~~Vuln bulwark and Anti mark aegis move here as generators~~ withdrawn 12-10: they grant shield amount, not Shield tokens (see Owner rulings 12-10).
 
 ## Dice and stat mods
 
-* Dice: Red / Green / Blue innate upgrades, Add a 5, Insert 1-4-4, Conditional pool (keyed per token), Random-pair bonus.
+* Dice: Red / Green / Blue innate upgrades, Add a 5, Insert 1-4-4, Random-pair bonus. (Conditional pool retired 12-22.)
 * Stats: Max HP flat (+5, no tier limit), Max HP percent (10/30/60%), base pierce, base accuracy (+1, no tier limit), Connection gained up (20/35/50%).
 
 ## Not shipping

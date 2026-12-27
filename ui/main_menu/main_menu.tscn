@@ -2,10 +2,54 @@
 
 [ext_resource type="Script" uid="uid://h64f6nqlfhtp" path="res://ui/main_menu/button.gd" id="1_4mlft"]
 [ext_resource type="Script" uid="uid://b0477q717ikuy" path="res://ui/main_menu/label.gd" id="2_tpugm"]
-[ext_resource type="Texture2D" uid="uid://bvy14xji1hjgy" path="res://assets/girls/cindy.svg" id="3_i5wg5"]
-[ext_resource type="Script" uid="uid://b8r2alqojriaj" path="res://combat/widgets/glow_texture_rect.gd" id="4_3c04x"]
-[ext_resource type="Texture2D" uid="uid://cxm556nv28xme" path="res://assets/girls/sunny.svg" id="5_3c04x"]
-[ext_resource type="Texture2D" uid="uid://d0l7xlajhnxkv" path="res://assets/girls/maggie.svg" id="6_joh67"]
+[ext_resource type="Script" uid="uid://bu4cpjt8ml5rv" path="res://combat/pc/starfield_pc.gd" id="3_stars"]
+[ext_resource type="Texture2D" uid="uid://dmmyypf5bpgqd" path="res://assets/pc/player-final.svg" id="4_hunter"]
+[ext_resource type="Texture2D" uid="uid://bc53av32y1b7" path="res://assets/pc/hand.svg" id="5_hand"]
+
+[sub_resource type="Gradient" id="vignette_grad"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.054902, 0.070588, 0.094118, 1, 0.031373, 0.039216, 0.054902, 1, 0.011765, 0.015686, 0.019608, 1)
+
+[sub_resource type="GradientTexture2D" id="vignette_tex"]
+gradient = SubResource("vignette_grad")
+width = 256
+height = 144
+fill = 1
+fill_from = Vector2(0.72, 0.3)
+fill_to = Vector2(1.42, 0.3)
+
+[sub_resource type="FontVariation" id="small_spacing"]
+spacing_glyph = 12
+
+[sub_resource type="FontVariation" id="big_spacing"]
+spacing_glyph = 6
+
+[sub_resource type="FontVariation" id="button_spacing"]
+spacing_glyph = 8
+
+[sub_resource type="Gradient" id="rule_grad"]
+colors = PackedColorArray(0.454902, 0.721569, 0.564706, 0, 0.454902, 0.721569, 0.564706, 0.8)
+
+[sub_resource type="GradientTexture2D" id="rule_tex"]
+gradient = SubResource("rule_grad")
+width = 560
+height = 2
+
+[sub_resource type="StyleBoxFlat" id="button_normal"]
+bg_color = Color(0.0196078, 0.0392157, 0.027451, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.305882, 0.607843, 0.435294, 1)
+
+[sub_resource type="StyleBoxFlat" id="button_hover"]
+bg_color = Color(0.0392157, 0.0784314, 0.054902, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.560784, 0.85098, 0.678431, 1)
 
 [node name="MainMenu" type="Control" unique_id=1538132526]
 layout_mode = 3
@@ -15,69 +59,100 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Button" type="Button" parent="." unique_id=788385722]
+[node name="Vignette" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("vignette_tex")
+expand_mode = 1
+
+[node name="Starfield" type="Node2D" parent="."]
+script = ExtResource("3_stars")
+speed_scale = 1.465
+star_scale = 0.512
+bright_ratio = 0.091
+
+[node name="Hunter" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 152.0
-offset_top = 831.0
-offset_right = 394.0
-offset_bottom = 869.0
-text = "new game
-"
-script = ExtResource("1_4mlft")
+offset_top = 260.0
+offset_right = 919.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("4_hunter")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Hand" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 125.0
+offset_top = 310.0
+offset_right = 1044.0
+offset_bottom = 1130.0
+scale = Vector2(0.8, 0.8)
+pivot_offset = Vector2(702, 720)
+mouse_filter = 2
+texture = ExtResource("5_hand")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleSmall" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0.85)
+layout_mode = 0
+offset_left = 1252.0
+offset_top = 200.0
+offset_right = 1852.0
+offset_bottom = 244.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.454902, 0.721569, 0.564706, 1)
+theme_override_fonts/font = SubResource("small_spacing")
+theme_override_font_sizes/font_size = 32
+text = "K CUP"
+horizontal_alignment = 2
 
 [node name="Label" type="Label" parent="." unique_id=279477049]
 layout_mode = 0
-offset_left = 22.0
-offset_top = 84.0
-offset_right = 517.0
-offset_bottom = 270.0
-theme_override_font_sizes/font_size = 64
-text = "K CUP HUNTERS"
-horizontal_alignment = 1
+offset_left = 646.0
+offset_top = 260.0
+offset_right = 1846.0
+offset_bottom = 392.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = SubResource("big_spacing")
+theme_override_font_sizes/font_size = 96
+text = "DAEMON HUNTER"
+horizontal_alignment = 2
 vertical_alignment = 1
 script = ExtResource("2_tpugm")
 
-[node name="GlowTextureRect" type="TextureRect" parent="." unique_id=381656141]
+[node name="Rule" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = -3.0
-offset_top = 438.0
-offset_right = 230.0
-offset_bottom = 738.0
-texture = ExtResource("3_i5wg5")
-expand_mode = 1
-script = ExtResource("4_3c04x")
-glow_color = Color(0.42745098, 1, 1, 1)
-glow_strength = 1.6
-glow_spread = 8.0
-glow_pad = 2.0
+offset_left = 1280.0
+offset_top = 416.0
+offset_right = 1840.0
+offset_bottom = 418.0
+mouse_filter = 2
+texture = SubResource("rule_tex")
 
-[node name="GlowTextureRect2" type="TextureRect" parent="." unique_id=1068242049]
+[node name="Button" type="Button" parent="." unique_id=788385722]
 layout_mode = 0
-offset_left = 292.0
-offset_top = 439.0
-offset_right = 525.0
-offset_bottom = 739.0
-texture = ExtResource("5_3c04x")
-expand_mode = 1
-flip_h = true
-script = ExtResource("4_3c04x")
-glow_color = Color(0.84110194, 0.9708819, 0, 1)
-glow_strength = 1.6
-glow_spread = 8.0
-glow_pad = 2.0
-
-[node name="GlowTextureRect3" type="TextureRect" parent="." unique_id=1622185384]
-layout_mode = 0
-offset_left = 90.0
-offset_top = 384.0
-offset_right = 377.0
-offset_bottom = 764.0
-texture = ExtResource("6_joh67")
-expand_mode = 1
-script = ExtResource("4_3c04x")
-glow_color = Color(0.99999887, 0.45036328, 0.7162586, 1)
-glow_strength = 1.6
-glow_spread = 8.0
-glow_pad = 2.0
+offset_left = 1520.0
+offset_top = 448.0
+offset_right = 1840.0
+offset_bottom = 520.0
+theme_override_colors/font_color = Color(0.560784, 0.85098, 0.678431, 1)
+theme_override_colors/font_hover_color = Color(0.807843, 0.952941, 0.866667, 1)
+theme_override_colors/font_pressed_color = Color(0.807843, 0.952941, 0.866667, 1)
+theme_override_fonts/font = SubResource("button_spacing")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("button_normal")
+theme_override_styles/hover = SubResource("button_hover")
+theme_override_styles/pressed = SubResource("button_hover")
+theme_override_styles/focus = SubResource("button_hover")
+text = "GAME START"
+script = ExtResource("1_4mlft")
 
 [connection signal="button_up" from="Button" to="Button" method="_on_button_up"]

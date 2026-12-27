@@ -1,9 +1,12 @@
 extends Effect
 class_name GeneratorEffect
 
-# One token generator card: trigger × target × token (launch roster; owner 12-10: every combination available).
-# t1 places on its random target, t2 on its aimed target (both rolled when the card is made). t3 is not built yet.
-# Every time the trigger fires it places one token; the roll seam / commit seam apply the writes.
+# One token generator card: trigger × target × token. Triggers are tiered by token (owner 12-21 / 12-22, inbox 2026.12.22_16.46):
+# Ignite / Resonance / Volatility read their colour's place (ANTI, BASE, MULT); Vuln / Stability / Puncture / Lucky / Anti mark the keyed
+# swaps and rotate; Mark / Shield one exact move. No trigger or target reads a die value (owner 12-21), so every landing is known when the move is staged.
+# Upgrades (owner 12-22, inbox 2026.12.22_20.34): tier = pips level (tier 1 base, up to tier 4); `eased` = the one-step ease upgrade
+# (each trigger's eased form fires about twice as often). Target upgrades are not designed; it always places on target_t1.
+# Retired cues (FIGHT_START, ROUND_TOP, MONSTER_EMPTY, BASE_HIGHEST, MULT_HIGHEST) and value targets stay in the enums so logged ids keep their numbers; nothing rolls them.
 
 enum Cue {
 	FIGHT_START, ROUND_TOP, MONSTER_EMPTY,
@@ -11,6 +14,7 @@ enum Cue {
 	BLOCKING, EVADING, PENETRATING,
 	ATTACK_FIRE, ATTACK_LIGHTNING, ATTACK_COLD,
 	BASE_HIGHEST, MULT_HIGHEST,
+	PASS, ROTATE_RIGHT, ROTATE_LEFT, SWAP_COLOR_PAIR, SWAP_SLOT_PAIR, MULT_COLOR,
 }
 enum Target {
 	RANDOM_POSITION, RANDOM_DIE, RANDOM_SLOT, OCCUPIED, EMPTY_DIE, EMPTY_SLOT,
@@ -29,7 +33,12 @@ enum KeyBy { NONE, COLOR, SLOT }
 ## SWAP / SWAPPED only: keyed by the die's colour or the slot, or any swap
 @export var key_by : KeyBy = KeyBy.NONE
 @export var key_value : int = 0
+## SWAP_COLOR_PAIR / SWAP_SLOT_PAIR: the drop side (the die colour or slot the picked die is dropped on); key_value is the picked side
+@export var key_value_b : int = 0
+## the ease upgrade: the trigger fires on its eased form (one step only)
+@export var eased : bool = false
 @export var target_t1 : Target = Target.RANDOM_POSITION
+## retired 12-22 (upgrades are pips only); kept so older generator data still loads
 @export var target_t2 : Target = Target.SLOT_BASE
 
 const TRIGGER_TEXT : Dictionary = {
@@ -40,7 +49,12 @@ const TRIGGER_TEXT : Dictionary = {
 	Cue.PENETRATING: "when you commit penetrating", Cue.ATTACK_FIRE: "when you attack with fire",
 	Cue.ATTACK_LIGHTNING: "when you attack with lightning", Cue.ATTACK_COLD: "when you attack with cold",
 	Cue.BASE_HIGHEST: "when BASE holds your highest die", Cue.MULT_HIGHEST: "when MULT holds your highest die",
+	Cue.PASS: "when you pass", Cue.ROTATE_RIGHT: "when you rotate right (›)", Cue.ROTATE_LEFT: "when you rotate left (‹)",
 }
+## pips added per tier (index = tier - 1), by token; the table's length is the token's highest tier.
+## Volatility grows its die instead, two upgrades only (owner 12-25): 1d4 → 1d6 → 1d8.
+const PIP_UPGRADE : Dictionary = {"resonance_dice": [0, 2, 4, 6], "volatility": [0, 2, 4]}
+const PIP_UPGRADE_DEFAULT : Array[int] = [0, 1, 2, 3]
 const TARGET_TEXT : Dictionary = {
 	Target.RANDOM_POSITION: "a random die or slot", Target.RANDOM_DIE: "a random die", Target.RANDOM_SLOT: "a random slot",
 	Target.OCCUPIED: "a die or slot that holds a token", Target.EMPTY_DIE: "an empty die", Target.EMPTY_SLOT: "an empty slot",
@@ -56,19 +70,83 @@ const ELEMENT_WORD : Array[String] = ["Red", "Green", "Blue"]
 const SLOT_WORD : Array[String] = ["BASE", "MULT", "ANTI"]
 
 
-## "<Trigger>: place <token> on <target>" at the given tier.
+## "<Trigger>: place <token> on <target>" at the given tier, plus its pips upgrade.
 func describe(described_tier: int) -> String:
-	var phrase : String = _swap_text() if trigger in [Cue.SWAP, Cue.SWAPPED] and key_by != KeyBy.NONE else TRIGGER_TEXT.get(trigger, "")
-	var target : Target = target_t2 if described_tier >= 2 else target_t1
-	return "%s: place %s on %s" % [phrase[0].to_upper() + phrase.substr(1), _token_name(), TARGET_TEXT.get(target, "")]
+	var phrase : String = _trigger_phrase()
+	var text : String = "%s: place %s on %s" % [phrase[0].to_upper() + phrase.substr(1), _token_name(), TARGET_TEXT.get(target_t1, "")]
+	var bonus : int = _pip_bonus(described_tier)
+	if glyph.id == "lucky":
+		text += " (best of %d)" % (2 + bonus)   # owner 12-22: Lucky reads "best of N"
+	elif bonus > 0:
+		text += " (1d%d)" % (glyph.die_size + bonus) if glyph.id == "volatility" else " (+%d pips)" % bonus
+	return text
+
+
+## The trigger in words (its eased form when eased).
+func _trigger_phrase() -> String:
+	if eased:
+		return _eased_phrase()
+	match trigger:
+		Cue.SWAP, Cue.SWAPPED:
+			return _swap_text() if key_by != KeyBy.NONE else TRIGGER_TEXT.get(trigger, "")
+		Cue.SWAP_COLOR_PAIR:
+			return "when you swap %s onto %s" % [ELEMENT_WORD[key_value], ELEMENT_WORD[key_value_b]]
+		Cue.SWAP_SLOT_PAIR:
+			return "when you swap %s onto %s" % [SLOT_WORD[key_value], SLOT_WORD[key_value_b]]
+		Cue.MULT_COLOR:
+			return "when %s is in MULT" % ELEMENT_WORD[key_value]   # placeholder verb (Design 12-22)
+	return TRIGGER_TEXT.get(trigger, "")
+
+
+## This token's highest generator tier (tier 1 + its pips upgrades).
+func max_tier() -> int:
+	return (PIP_UPGRADE.get(glyph.id, PIP_UPGRADE_DEFAULT) as Array).size()
+
+
+## Pips (Volatility: die size) added at a tier.
+func _pip_bonus(at_tier: int) -> int:
+	var table : Array = PIP_UPGRADE.get(glyph.id, PIP_UPGRADE_DEFAULT)
+	return table[clampi(at_tier - 1, 0, table.size() - 1)]
 
 
 # Both dice move in a swap, so the text names the picked die (the first one chosen, which rerolls): SWAP keys where it came from or its colour, SWAPPED where it lands (owner 12-17).
 ## A keyed swap trigger in words: "when you pick the Red die to swap", "when your picked die lands on ANTI".
 func _swap_text() -> String:
 	if key_by == KeyBy.COLOR:
-		return "when you pick the %s die to swap" % ELEMENT_WORD[key_value] if trigger == Cue.SWAP else "when your picked die lands on the %s die" % ELEMENT_WORD[key_value]
-	return "when you pick the die on %s to swap" % SLOT_WORD[key_value] if trigger == Cue.SWAP else "when your picked die lands on %s" % SLOT_WORD[key_value]
+		return "when %s rerolls" % ELEMENT_WORD[key_value] if trigger == Cue.SWAP else "when your picked die lands on the %s die" % ELEMENT_WORD[key_value]   # owner 12-22: "reroll" = the swap's reroll
+	return "when you swap out of %s" % SLOT_WORD[key_value] if trigger == Cue.SWAP else "when %s rerolls" % SLOT_WORD[key_value]
+
+
+# Owner 12-22 (launch roster "Ease upgrade"): 33% → about 66%, 22% → 44%, 11% → 22% (pass / rotates → 33%).
+## The eased trigger in words; the 33% forms are plain placeholders ("Red not in MULT").
+func _eased_phrase() -> String:
+	var colour : String = ELEMENT_WORD[key_value] if key_value < 3 else ""
+	match trigger:
+		Cue.BLOCKING, Cue.EVADING, Cue.PENETRATING:
+			return "when %s is not in MULT" % ELEMENT_WORD[_mode_colour()]
+		Cue.ATTACK_FIRE, Cue.ATTACK_LIGHTNING, Cue.ATTACK_COLD:
+			return "when %s is not in ANTI" % ELEMENT_WORD[_mode_colour()]
+		Cue.MULT_COLOR:
+			return "when %s is not in BASE" % colour
+		Cue.SWAP, Cue.SWAPPED:
+			return "when %s is in a swap" % colour if key_by == KeyBy.COLOR else "when a swap touches %s" % SLOT_WORD[key_value]
+		Cue.SWAP_COLOR_PAIR:
+			return "when you swap %s and %s, either way" % [ELEMENT_WORD[key_value], ELEMENT_WORD[key_value_b]]
+		Cue.SWAP_SLOT_PAIR:
+			return "when you swap between %s and %s, either way" % [SLOT_WORD[key_value], SLOT_WORD[key_value_b]]
+		Cue.PASS, Cue.ROTATE_RIGHT, Cue.ROTATE_LEFT:
+			return "when no die rerolls (pass or rotate)"
+	return TRIGGER_TEXT.get(trigger, "")
+
+
+## The colour an ANTI-mode or attack trigger names (blocking / fire = Red, evading / lightning = Green, penetrating / cold = Blue).
+func _mode_colour() -> int:
+	match trigger:
+		Cue.BLOCKING, Cue.ATTACK_FIRE:
+			return Rollables.Element.RED
+		Cue.EVADING, Cue.ATTACK_LIGHTNING:
+			return Rollables.Element.GREEN
+	return Rollables.Element.BLUE
 
 
 ## The token's player-facing name ("Resonance", "Anti mark").
@@ -89,11 +167,19 @@ static func trigger_bits(t: Cue) -> int:
 
 ## Places one token per firing of the trigger.
 func effect(event: GameEvent) -> bool:
+	if event is CommitEvent and (event as CommitEvent).followup:
+		return false   # owner 12-23: placements stage on the placement pass only
 	var times : int = _fire_count(event)
-	var target : Target = target_t2 if tier >= 2 else target_t1
+	var target : Target = target_t1   # owner 12-22: upgrades are pips only; the aimed t2 target is retired
+	var rng : RandomNumberGenerator = RunState.keyed_rng([id])   # owner 12-21: the preview and the commit draw the same spots
+	var bonus : int = _pip_bonus(tier)
 	for _i in times:
-		var write : TokenWrite = _target_write(event, target)
+		var write : TokenWrite = _target_write(event, target, rng)
 		if write:
+			if glyph.id == "volatility":
+				write.die_size_bonus += bonus
+			else:
+				write.pips += bonus
 			event.token_write_list.append(write)
 		else:
 			event.fizzle_list.append({"source": id, "target": Target.keys()[target], "fizzled": true})
@@ -121,6 +207,8 @@ func _fire_count(event: GameEvent) -> int:
 	if commit_event == null:
 		return 0
 	var action : Dictionary = commit_event.action
+	if eased:
+		return _eased_fire_count(event, action)
 	match trigger:
 		Cue.SWAP, Cue.SWAPPED:
 			if action.get("type") != "swap":
@@ -135,6 +223,21 @@ func _fire_count(event: GameEvent) -> int:
 			return 0   # swap triggers are always keyed (owner 12-10)
 		Cue.ROTATE:
 			return 1 if action.get("type") == "rotate" else 0
+		Cue.PASS:
+			return 1 if action.get("type", "pass") == "pass" else 0
+		Cue.ROTATE_RIGHT, Cue.ROTATE_LEFT:
+			if action.get("type") != "rotate":
+				return 0
+			return 1 if int(action.get("to", 0)) == (1 if trigger == Cue.ROTATE_RIGHT else 2) else 0   # "to" is the total shift: 1 = ›, 2 = ‹
+		Cue.SWAP_COLOR_PAIR:
+			if action.get("type") != "swap":
+				return 0
+			# After the swap the picked die sits at "to" and the die it was dropped on at "from".
+			return 1 if event.dice_list[action.to].element == key_value and event.dice_list[action.from].element == key_value_b else 0
+		Cue.SWAP_SLOT_PAIR:
+			return 1 if action.get("type") == "swap" and action.from == key_value and action.to == key_value_b else 0
+		Cue.MULT_COLOR:
+			return 1 if event.dice_list[1].element == key_value else 0
 		Cue.BLOCKING:
 			return 1 if event.anti_element() == Rollables.Element.RED else 0
 		Cue.EVADING:
@@ -156,52 +259,81 @@ func _fire_count(event: GameEvent) -> int:
 	return 0
 
 
+# After a swap the picked die sits at "to" and the die it was dropped on at "from"; a slot is touched when it is either end.
+## Whether the eased form of the trigger fires for this commit (1) or not (0).
+func _eased_fire_count(event: GameEvent, action: Dictionary) -> int:
+	var swap : bool = action.get("type") == "swap"
+	match trigger:
+		Cue.BLOCKING, Cue.EVADING, Cue.PENETRATING:
+			return 1 if event.dice_list[1].element != _mode_colour() else 0
+		Cue.ATTACK_FIRE, Cue.ATTACK_LIGHTNING, Cue.ATTACK_COLD:
+			return 1 if event.dice_list[2].element != _mode_colour() else 0
+		Cue.MULT_COLOR:
+			return 1 if event.dice_list[0].element != key_value else 0
+		Cue.SWAP, Cue.SWAPPED:
+			if not swap:
+				return 0
+			if key_by == KeyBy.COLOR:
+				return 1 if event.dice_list[action.to].element == key_value or event.dice_list[action.from].element == key_value else 0
+			return 1 if action.from == key_value or action.to == key_value else 0
+		Cue.SWAP_COLOR_PAIR:
+			if not swap:
+				return 0
+			var pair : Array = [event.dice_list[action.to].element, event.dice_list[action.from].element]
+			return 1 if key_value in pair and key_value_b in pair else 0
+		Cue.SWAP_SLOT_PAIR:
+			return 1 if swap and key_value in [action.from, action.to] and key_value_b in [action.from, action.to] else 0
+		Cue.PASS, Cue.ROTATE_RIGHT, Cue.ROTATE_LEFT:
+			return 1 if action.get("type", "pass") in ["pass", "rotate"] else 0
+	return 0
+
+
 ## Builds the write for one placement, or null when the target has no valid cell.
-func _target_write(event: GameEvent, target: Target) -> TokenWrite:
+func _target_write(event: GameEvent, target: Target, rng: RandomNumberGenerator) -> TokenWrite:
 	var row : TokenWrite.Row = TokenWrite.Row.MONSTER
 	var index : int = -1
 	var choices : int = 1   # how many cells the rule could have picked; >1 means the spot was a roll
 	match target:
 		Target.RANDOM_CHIP:
-			index = randi_range(0, 2)
+			index = rng.randi_range(0, 2)
 			choices = 3
 		Target.OCCUPIED_CHIP:
 			var cells : Array[int] = _occupied(event, TokenWrite.Row.MONSTER)
 			choices = cells.size()
-			index = _pick(cells)
+			index = _pick(cells, rng)
 		Target.EMPTY_CHIP:
 			var cells : Array[int] = event.find_empty_list(TokenWrite.Row.MONSTER)
 			choices = cells.size()
-			index = _pick(cells)
+			index = _pick(cells, rng)
 		Target.CHIP_BASE, Target.CHIP_MULT, Target.CHIP_ANTI:
 			index = target - Target.CHIP_BASE
 		Target.RANDOM_POSITION:
-			row = [TokenWrite.Row.DICE, TokenWrite.Row.SLOT].pick_random()
-			index = randi_range(0, 2)
+			row = RunState.pick_from([TokenWrite.Row.DICE, TokenWrite.Row.SLOT], rng)
+			index = rng.randi_range(0, 2)
 			choices = 6
 		Target.RANDOM_DIE:
 			row = TokenWrite.Row.DICE
-			index = randi_range(0, 2)
+			index = rng.randi_range(0, 2)
 			choices = 3
 		Target.RANDOM_SLOT:
 			row = TokenWrite.Row.SLOT
-			index = randi_range(0, 2)
+			index = rng.randi_range(0, 2)
 			choices = 3
 		Target.OCCUPIED:
-			row = [TokenWrite.Row.DICE, TokenWrite.Row.SLOT].pick_random()
+			row = RunState.pick_from([TokenWrite.Row.DICE, TokenWrite.Row.SLOT], rng)
 			var cells : Array[int] = _occupied(event, row)
 			choices = 2 * cells.size()   # the row is a coin flip too
-			index = _pick(cells)
+			index = _pick(cells, rng)
 		Target.EMPTY_DIE:
 			row = TokenWrite.Row.DICE
 			var cells : Array[int] = event.find_empty_list(row)
 			choices = cells.size()
-			index = _pick(cells)
+			index = _pick(cells, rng)
 		Target.EMPTY_SLOT:
 			row = TokenWrite.Row.SLOT
 			var cells : Array[int] = event.find_empty_list(row)
 			choices = cells.size()
-			index = _pick(cells)
+			index = _pick(cells, rng)
 		Target.SLOT_BASE, Target.SLOT_MULT, Target.SLOT_ANTI:
 			row = TokenWrite.Row.SLOT
 			index = target - Target.SLOT_BASE
@@ -233,9 +365,9 @@ func _occupied(event: GameEvent, row: TokenWrite.Row) -> Array[int]:
 	return out
 
 
-## A random entry, or -1 from an empty list.
-func _pick(list: Array[int]) -> int:
-	return list.pick_random() if not list.is_empty() else -1
+## A random entry drawn from the keyed rng, or -1 from an empty list.
+func _pick(list: Array[int], rng: RandomNumberGenerator) -> int:
+	return list[rng.randi_range(0, list.size() - 1)] if not list.is_empty() else -1
 
 
 ## The column the die of an element sits in, or -1.

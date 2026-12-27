@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="Glyph" format=3]
+[gd_resource type="Resource" script_class="Glyph" format=3 uid="uid://8m1xfn2e5hkr"]
 
-[ext_resource type="Script" path="res://combat/token/glyph.gd" id="1_glyph"]
-[ext_resource type="Texture2D" path="res://combat/effects/modifier/resonance/resonance_dice.svg" id="2_art"]
+[ext_resource type="Script" uid="uid://d14d6b3tsbp1s" path="res://combat/token/glyph.gd" id="1_glyph"]
+[ext_resource type="Texture2D" uid="uid://dypw52ivufd4c" path="res://combat/effects/modifier/resonance/resonance_dice.svg" id="2_art"]
 
 [resource]
 script = ExtResource("1_glyph")
 id = "resonance_dice"
-description = "Resonance {pips}: on a slot with slot Resonance at commit, both detonate for Green's maximum + their pips, then are gone."
 texture = ExtResource("2_art")
 color = Color(0.552941, 0.745098, 0.192157, 1)
 container = false
+description = "Resonance {pips}: on a slot with slot Resonance at commit, both detonate: each deals Green's maximum + its own pips, then they are gone."

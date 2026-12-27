@@ -152,15 +152,9 @@ func _push_deal(r: Dictionary) -> void:
 	_damage_preview.subtext = subtext
 
 
-# Effects only mutate the event, never the game, so this preview is exact for free.
-## Dry-runs the commit seam for the staged action and returns the event.
+## Dry-runs the placement pass for the staged move (what the commit would place).
 func _preview_commit() -> CommitEvent:
-	var ev := CommitEvent.new()
-	ev.trigger = Effect.Trigger.COMMIT
-	ev.action = _turn_action
-	_stamp_board(ev)
-	ev.monster_hp = _monster.hp.current_hp if is_instance_valid(_monster) and _monster.hp else 0
-	ev.dry = true   # dry-dispatch law: stateful effects must not gain/spend/tick from a preview
+	var ev : CommitEvent = _new_commit_event(false, true)   # dry-dispatch law: stateful effects must not gain/spend/tick from a preview
 	_fx.dispatch(ev)   # silent: previews would spam the trace
 	return ev
 
@@ -250,6 +244,7 @@ func _on_state_changed(from, to) -> void:
 		move_done = false
 		_round_open = false
 		_fight_round += 1
+		RunState.combat_round = _fight_round   # keyed draws read it
 		_rebuild_dice_faces()   # dice mods (incl. conditional ones read at round start) reshape the faces first
 		_roll_board_tokens()    # die-valued tokens re-roll at round start
 		roll_dice()          # fresh hand each round (face_value_list reroll; element_list persist), then snapshot it
@@ -347,18 +342,17 @@ func cancel() -> void:
 	render()
 
 
-## Commits the turn: reveal the gamble, publish the roll, end planning.
+# Owner 12-23: "the commit's tokens land first, then everything reads that board once" —
+# placement pass (tokens land) → swap reroll (Stability / Lucky read that board) → payout pass → publish.
+## Commits the turn: land the commit's tokens, reveal the gamble, pay out, publish the roll, end planning.
 func commit() -> void:
 	if CombatState.current_state != CombatState.State.PLAYER_PLANNING:
 		return   # buttons act only during planning
-	for i in _pending.size():
-		if _pending[i]:
-			var die : DiceResource = _run_dice_list[i]
-			die.current_value = die.roll(die.current_value)   # the gamble reroll uses the die's own pool
-	if _turn_action.get("type") == "swap":
-		_turn_action["rerolled"] = _run_dice_list[_turn_action["to"]].current_value   # the gamble reveal
+	_commit_placements()   # reactions fire on COMMIT, not staging, so Cancel can't farm them
+	_gamble_reroll()
 	_reset_pending()
-	_fire_commit_event()   # BEFORE the publish: lucky upgrades must land on the dice first; reactions fire on COMMIT, not staging, so Cancel can't farm them
+	if is_instance_valid(_monster) and _monster.hp and _monster.hp.current_hp > 0:
+		_commit_payouts()   # an overwrite reaction (Ignite backlash) can kill before it; the board stays for the next life
 	render()
 	CurrentRoll.current_player_pattern = _project(_face_values(), _elements(), true)   # publish through the projection seam
 	CurrentRoll.current_min_list = _player_min_list()   # floor-at-own-minimum for this round's resolve
@@ -372,27 +366,68 @@ func commit() -> void:
 	CombatState.end_player_turn()
 
 
-# Commit blasts hit the monster here (pre-resolution); a kill is caught by the FSM's death check at the next state boundary, same as round-start chip damage.
-## The commit seam: dispatch, apply the accumulators, log actual deltas.
-func _fire_commit_event() -> void:
+# Stability holds first (it costs a pip), then Lucky lifts; both read the board after the commit's tokens landed.
+## The swap gamble: the pending die rerolls from its own pool.
+func _gamble_reroll() -> void:
+	for i in _pending.size():
+		if not _pending[i]:
+			continue
+		var die : DiceResource = _run_dice_list[i]
+		var old_face : int = die.current_value
+		die.current_value = die.roll(old_face)
+		if StabilityEffect.try_hold(BoonCatalog.G["stability"], die.current_token, _player_slot_token_list[i], old_face, die.current_value):
+			die.current_value = old_face   # owner 12-21: Stability covers the gamble too (it costs a pip)
+			_turn_action["held"] = true
+		var lifted : int = LuckyEffect.gamble_lift(BoonCatalog.G["lucky"], die, _player_slot_token_list[i])
+		if lifted > die.current_value:
+			die.current_value = lifted   # Lucky is never spent (owner 12-09)
+			_turn_action["lucky"] = true
+	if _turn_action.get("type") == "swap":
+		_turn_action["rerolled"] = _run_dice_list[_turn_action["to"]].current_value   # the gamble reveal
+
+
+## A COMMIT event on the live board: the placement pass (payout false) or the payout pass (payout true).
+func _new_commit_event(payout: bool, dry: bool = false) -> CommitEvent:
 	var ev := CommitEvent.new()
 	ev.trigger = Effect.Trigger.COMMIT
 	ev.action = _turn_action
+	ev.followup = payout
+	ev.dry = dry
 	_stamp_board(ev)
 	ev.monster_hp = _monster.hp.current_hp if is_instance_valid(_monster) and _monster.hp else 0
+	return ev
+
+
+## The placement pass: generators and placers stage their tokens, appliers tune them, they land (overwrite reactions fire).
+func _commit_placements() -> void:
+	var ev : CommitEvent = _new_commit_event(false)
 	_fx.dispatch(ev, effect_trace)
-	for upgrade in ev.face_upgrade_list:
-		_run_dice_list[upgrade.slot].current_value = upgrade.value   # Lucky is never spent (owner 12-09)
 	if not ev.token_write_list.is_empty():
 		ev.trigger = Effect.Trigger.STAGED_WRITES   # appliers tune commit writes the same way they tune roll writes
 		_fx.dispatch(ev, effect_trace)
-		_apply_token_write_list(ev)   # after the upgrades (so a fresh token isn't spent) and before both publishes (so an overwrite counts this round)
+		_apply_token_write_list(ev)   # before both publishes, so a landed token shapes this round
+	_settle_commit(ev)
+
+
+# Commit blasts hit the monster here (pre-resolution); a kill is caught by the FSM's death check at the next state boundary.
+## The payout pass: every commit payout reads the board after the commit's tokens landed, once.
+func _commit_payouts() -> void:
+	var ev : CommitEvent = _new_commit_event(true)
+	_fx.dispatch(ev, effect_trace)
+	if not ev.token_write_list.is_empty():
+		ev.trigger = Effect.Trigger.STAGED_WRITES
+		_fx.dispatch(ev, effect_trace)
+		_apply_token_write_list(ev)   # nothing stages here today; anything that did would land for next round
+	_settle_commit(ev)
+
+
+## Applies a commit pass's HP changes and logs it (nothing when no effect acted).
+func _settle_commit(ev: CommitEvent) -> void:
 	if ev.acted.is_empty():
 		return
 	var entry : Dictionary = {"trigger": "COMMIT", "acted": ev.acted}
+	entry["pass"] = "payout" if ev.followup else "placement"
 	_log_writes(entry, ev)   # after the apply: dice-sized pips are rolled there
-	if not ev.face_upgrade_list.is_empty():
-		entry["face_upgrades"] = ev.face_upgrade_list.duplicate(true)
 	if ev.hp_delta != 0 and _player and _player.hp:
 		var before : int = _player.hp.current_hp
 		_player.hp.current_hp += ev.hp_delta
@@ -526,18 +561,7 @@ func _apply_token_write_list(event: GameEvent)->void:
 		if not cell.is_empty():
 			write.replaced = cell.glyph.id
 			_fire_token_death(cell, write)   # reactions may change the incoming write before it lands
-		cell.glyph = write.glyph
-		cell.duration = write.duration
-		cell.bonus_mult = write.bonus_mult
-		cell.lucky = write.lucky
-		var die_size : int = write.glyph.die_size + write.die_size_bonus if write.glyph.die_size > 0 and not write.flat_value else 0
-		cell.die_size = die_size
-		if die_size > 0:
-			cell.bonus_pips = write.pips + write.bonus_pips   # suffix pips ride on top of every roll
-			cell.pips = _roll_token(die_size, 1 if cell.lucky else 0) + cell.bonus_pips
-		else:
-			cell.bonus_pips = 0
-			cell.pips = write.glyph.base_pips + write.pips + write.bonus_pips
+		_land_on(cell, write, 0)
 		write.pips = cell.pips   # the log reads the landed value
 
 
@@ -571,11 +595,32 @@ func _fire_token_death(old: Token, write: TokenWrite) -> void:
 		_pending_round_events.append(entry)
 
 
-## One die-valued token roll: the best of 1 + extra draws on 1..die_size.
-func _roll_token(die_size: int, extra: int, floor_raise: int = 0) -> int:
+# The landing roll is a keyed draw on the cell (owner 12-21), so the preview and the ghosts know the pips the commit will roll.
+## Writes a staged token onto a cell (real board or preview copy): glyph, duration, flags, and its landed pips.
+func _land_on(cell: Token, write: TokenWrite, round_offset: int) -> void:
+	cell.glyph = write.glyph
+	cell.duration = write.duration
+	if write.glyph == BoonCatalog.G["shield"] and write.row != TokenWrite.Row.MONSTER:
+		cell.duration = 1   # owner 12-22: a player Shield walls one round, then _tick_board consumes it (monster Shields not ruled)
+	cell.bonus_mult = write.bonus_mult
+	cell.lucky = write.lucky
+	var die_size : int = write.glyph.die_size + write.die_size_bonus if write.glyph.die_size > 0 and not write.flat_value else 0
+	cell.die_size = die_size
+	if die_size > 0:
+		cell.bonus_pips = write.pips + write.bonus_pips   # suffix pips ride on top of every roll
+		var rng : RandomNumberGenerator = RunState.keyed_rng(["token_land", write.row, write.index], round_offset)
+		cell.pips = _roll_token(die_size, 1 if cell.lucky else 0, 0, rng) + cell.bonus_pips
+	else:
+		cell.bonus_pips = 0
+		cell.pips = write.glyph.base_pips + write.pips + write.bonus_pips
+
+
+## One die-valued token roll: the best of 1 + extra draws on 1..die_size (the tokens stream unless an rng is given).
+func _roll_token(die_size: int, extra: int, floor_raise: int = 0, rng: RandomNumberGenerator = null) -> int:
+	var source : RandomNumberGenerator = rng if rng else RunState.stream("tokens")
 	var best : int = 0
 	for _i in 1 + extra:
-		best = maxi(best, randi_range(mini(1 + floor_raise, die_size), die_size))
+		best = maxi(best, source.randi_range(mini(1 + floor_raise, die_size), die_size))
 	return best
 
 
@@ -606,10 +651,11 @@ func _land_monster_placements() -> void:
 	if not _monster or not _monster.round_pattern or _monster.round_pattern.placement_list.is_empty():
 		return
 	var ev := GameEvent.new()
+	var rng : RandomNumberGenerator = RunState.keyed_rng(["monster_place"])   # the Party screen previews this draw one round ahead
 	for placement in _monster.round_pattern.placement_list:
 		if not placement or not placement.glyph:
 			continue   # half-authored entry in the inspector
-		ev.token_write_list.append(placement.to_write())
+		ev.token_write_list.append(placement.to_write(rng))
 	_apply_token_write_list(ev)
 	_pending_round_events.append({"trigger": "MONSTER_PLACE", "landed": _describe_writes(ev.token_write_list)})
 
@@ -749,6 +795,7 @@ func _stamp_board(event: GameEvent):
 ## Spawns the room's monster (voyage runs) or the gauntlet's next (legacy); data set before it enters the tree.
 func _spawn_monster() -> void:
 	_fight_round = 0
+	RunState.combat_round = 0
 	_pair_picks = {}
 	_monster = preload("res://character/monster/Monster.tscn").instantiate() as Monster
 	if RunState.active and RunState.current_room and RunState.current_room.monster:
@@ -780,6 +827,11 @@ var _mod_panel : ModReadoutPanel
 
 ## F1 toggles the debug readout of everything active this fight.
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_C and event.is_command_or_control_pressed():
+		DisplayServer.clipboard_set(board_report())   # owner 12-25: Ctrl+C copies the board for pasting into chat
+		_toast("Board copied")
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
 		if _mod_panel == null:
 			_mod_panel = ModReadoutPanel.new()
@@ -788,6 +840,120 @@ func _input(event: InputEvent) -> void:
 		_mod_panel.toggle(_mod_readout())
 		if _mod_panel.visible:
 			RunLog.record_mods_view("combat", "f1", RunState.rooms_advanced, _fx.effect_list.size())   # f1 counts every registered effect, base kit included
+
+
+# Owner 12-25: the screen's own data as plain text (Ctrl+C), so the owner can paste the exact board into chat.
+# It reads what the screen reads: _resolve() for the preview, _preview_placements() and the monster's next placements for the incoming tokens.
+## The current fight as a text block: seed, round, HP, both boards, the staged move, incoming tokens, the preview and held mods.
+func board_report() -> String:
+	var slot_word : Array[String] = ["BASE", "MULT", "ANTI"]
+	var lines : Array[String] = []
+	var monster_name : String = _monster.monster_name if is_instance_valid(_monster) else "—"
+	lines.append("[KCUPDH board] seed %d · room %d · %s · round %d · %s" % [RunState.run_seed, RunState.rooms_advanced, monster_name, _fight_round, _phase_word(CombatState.current_state)])
+	if _player and _player.hp and is_instance_valid(_monster) and _monster.hp:
+		lines.append("HP  hunters %d/%d · monster %d/%d" % [_player.hp.current_hp, _player.hp.max_hp, _monster.hp.current_hp - _monster.hp.overkill, _monster.hp.max_hp])
+	var dice_cells : Array[String] = []
+	var slot_cells : Array[String] = []
+	for i in _run_dice_list.size():
+		var die : DiceResource = _run_dice_list[i]
+		var value : String = "?" if _pending[i] else str(die.current_value)
+		dice_cells.append("%s %s %s [%s]" % [slot_word[i], Rollables.Element.keys()[die.element].capitalize(), value, _token_text(die.current_token)])
+		slot_cells.append("%s [%s]" % [slot_word[i], _token_text(_player_slot_token_list[i])])
+	lines.append("Your dice   " + " | ".join(dice_cells) + "   (after your move)")
+	lines.append("Your slots  " + " | ".join(slot_cells))
+	var pattern : Array = _monster_pattern()
+	var monster_cells : Array[String] = []
+	for i in 3:
+		monster_cells.append("%s %d [%s]" % [["BASE", "MULT", "ARMOUR"][i], pattern[i], _token_text(_monster_token_list[i])])
+	lines.append("Monster     " + " | ".join(monster_cells))
+	var r : Dictionary = _resolve() if CombatState.current_state == CombatState.State.PLAYER_PLANNING else {}
+	# Owner 12-25: the move in words, from the round-start arrangement (_snapshot_dice_list) to the staged one.
+	var colour := func(die: DiceResource) -> String: return Rollables.Element.keys()[die.element].capitalize()
+	var before : Array = _snapshot_dice_list if _snapshot_dice_list.size() == _run_dice_list.size() else _run_dice_list
+	var action : String
+	match str(_turn_action.get("type", "pass")):
+		"swap":
+			var from : int = int(_turn_action.from)
+			var to : int = int(_turn_action.to)
+			action = "swap · pick %s on %s, drop it on %s on %s" % [colour.call(before[from]), slot_word[from], colour.call(before[to]), slot_word[to]]
+		"rotate":
+			action = "rotate %s" % ("right (›)" if int(_turn_action.get("to", 0)) == 1 else "left (‹)")
+		_:
+			action = "pass (nothing moves, nothing rerolls)"
+	action += " · %s → %s" % [" ".join(before.map(colour)), " ".join(_run_dice_list.map(colour))]
+	var pending : int = _pending_slot()
+	if pending != -1 and r.has("face_tips"):
+		var table : PackedStringArray = (r.face_tips[pending] as String).split("\n")
+		action += " · %s rerolls: %s / %s" % [colour.call(_run_dice_list[pending]), table[0].replace("\t", " "), table[1].replace("\t", " ")]
+	lines.append("Action      " + action)
+	var incoming : Array[String] = []
+	if CombatState.current_state == CombatState.State.PLAYER_PLANNING:
+		for write in _preview_placements():
+			incoming.append("%s → %s (at commit)" % [_write_text(write, 0), _cell_text(write.row, write.index)])
+		if is_instance_valid(_monster) and _monster.current_pattern:
+			var rng : RandomNumberGenerator = RunState.keyed_rng(["monster_place"], 1)
+			for placement in _monster.current_pattern.placement_list:
+				if placement and placement.glyph:
+					var write : TokenWrite = placement.to_write(rng)
+					incoming.append("%s → %s (next round)" % [_write_text(write, 1), _cell_text(write.row, write.index)])
+	lines.append("Incoming    " + (" · ".join(incoming) if not incoming.is_empty() else "—"))
+	if not r.is_empty():
+		var terms : Array[String] = []
+		for glyph_id in r.commit_terms:
+			terms.append("%s %s" % [_range_str(r.commit_terms[glyph_id][0], r.commit_terms[glyph_id][1]), glyph_id])
+		lines.append("Preview     Deal %s × %s%s = %s · Take %s (shield %s) · monster → %s" % [
+			_range_str(r.per_hit[0], r.per_hit[1]), _range_str(r.hits[0], r.hits[1]),
+			("" if terms.is_empty() else " + " + " + ".join(terms)), _range_str(r.deal_total[0], r.deal_total[1]),
+			_range_str(r.take[0], r.take[1]), _range_str(r.m_shield[0], r.m_shield[1]),
+			_range_str(_monster.hp.current_hp - r.deal_total[1], _monster.hp.current_hp - r.deal_total[0]) if is_instance_valid(_monster) else "—"])
+	var mods : Array[String] = []
+	for grant in RunState.granted_list:
+		mods.append("%s t%d%s — %s" % [grant.effect.title(), grant.tier, " (eased)" if grant.effect is GeneratorEffect and grant.effect.eased else "", grant.effect.describe(grant.tier)])
+	lines.append("Mods        " + ("\n            ".join(mods) if not mods.is_empty() else "—"))
+	return "\n".join(lines)
+
+
+## One board token in words: "Ignite 3", "Shield 1 ×1", or "—".
+func _token_text(token: Token) -> String:
+	if token == null or token.is_empty():
+		return "—"
+	var text : String = "%s %d" % [token.glyph.id, token.pips]
+	if token.duration >= 1:
+		text += " ×%d" % token.duration
+	return text
+
+
+## A staged write in words, with the pips it will land with (round_offset 1 = lands next round).
+func _write_text(write: TokenWrite, round_offset: int) -> String:
+	var token := Token.new()
+	_land_on(token, write, round_offset)
+	return _token_text(token)
+
+
+## A board cell in words: "your Red die (MULT)", "your ANTI slot", "the monster's BASE".
+func _cell_text(row: TokenWrite.Row, index: int) -> String:
+	var slot_word : Array[String] = ["BASE", "MULT", "ANTI"]
+	match row:
+		TokenWrite.Row.DICE:
+			return "your %s die (%s)" % [Rollables.Element.keys()[_run_dice_list[index].element].capitalize(), slot_word[index]]
+		TokenWrite.Row.SLOT:
+			return "your %s slot" % slot_word[index]
+	return "the monster's %s" % ["BASE", "MULT", "ARMOUR"][index]
+
+
+## A short note at the top of the screen that fades out (e.g. "Board copied").
+func _toast(text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 28)
+	label.add_theme_color_override("font_color", Color("74b890"))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
+	label.position = Vector2(860, 24)
+	var fade := label.create_tween()
+	fade.tween_interval(0.8)
+	fade.tween_property(label, "modulate:a", 0.0, 0.4)
+	fade.tween_callback(label.queue_free)
 
 
 ## One line per registered effect: id, tier, duration, bench state, live state.
@@ -944,15 +1110,21 @@ func _publish_monster_pattern() -> void:
 ## Resolves the staged outcome into a min/max range dictionary.
 func _resolve() -> Dictionary:
 	var slot : int = _pending_slot()
+	# Owner 12-23: the commit's tokens land first, so the whole preview reads the board with them landed (restored at the end).
+	var landing : Dictionary = _land_preview(_preview_placements())
 	# The gamble fold: the pending die's own possible faces, not an assumed 1..6 (deterministic roll types collapse to exact).
 	var trials : Array = _run_dice_list[slot].possible_face_list(_run_dice_list[slot].current_value) if slot != -1 else [-1]
-	var projected : MonsterProjectEvent = _project_monster()
-	var monster_pattern : Array = projected.to_pattern()
-	var mods : Dictionary = _ledger_mods()
-	# Commit payouts are previewed once on the dice as they stand (a Volatility pop off a rerolling Blue is not folded in).
-	var commit_event : CommitEvent = _preview_commit()
-	var commit_ignite : int = commit_event.ignite_tick_list.reduce(func(sum, amount): return sum + amount, 0)
-	var commit_resonance : int = commit_event.detonation_list.reduce(func(sum, amount): return sum + amount, 0)
+	if slot != -1 and _stability_holds(slot):
+		var kept : int = _run_dice_list[slot].current_value
+		trials = trials.map(func(face): return maxi(face, kept))   # a lower gamble roll is held
+	var face_tips : Array[String] = []   # owner 12-23: each die's hover table, read on the landed board before any trial face is set
+	for column in _run_dice_list.size():
+		face_tips.append(_outcome_table(column))
+	var pending_die : DiceResource = _run_dice_list[slot] if slot != -1 else null
+	var kept_face : int = pending_die.current_value if pending_die else 0
+	var projected : MonsterProjectEvent = null
+	var commit_terms : Dictionary = {}   # glyph id → [per-trial amounts]; a family missing from a trial paid 0 there
+	var deal_total : Array[int] = []    # attack + commit payouts, per trial
 	var deal : Array[int] = []
 	var take : Array[int] = []
 	var per_hit : Array[int] = []
@@ -965,12 +1137,24 @@ func _resolve() -> Dictionary:
 	var deal_payback : Array[int] = []
 	var raw_base : Array[int] = []
 	var raw_mult : Array[int] = []
+	# Owner 12-23: anything that asks the rerolling die for its value (projection, a Shield wall on it, a Volatility pop off it,
+	# the monster's view of the board) gets each possible face in turn, so the preview shows a range instead of the old face.
 	for v in trials:
-		var vals : Array = _face_values()
-		if slot != -1:
-			vals[slot] = v
-		var pattern : Array = _project(vals, _elements())   # projection seam: previews see roll-modifying effects
-		var o : Dictionary = CurrentRoll.compute_outcome(pattern, monster_pattern, projected.extra_hit_list, _player_min_list(), mods)
+		if pending_die:
+			pending_die.current_value = v
+		projected = _project_monster()
+		var mods : Dictionary = _ledger_mods()
+		var pattern : Array = _project(_face_values(), _elements())   # projection seam: previews see roll-modifying effects
+		var o : Dictionary = CurrentRoll.compute_outcome(pattern, projected.to_pattern(), projected.extra_hit_list, _player_min_list(), mods)
+		var payout : Dictionary = _preview_payouts(landing.death_terms)
+		for glyph_id in payout:
+			if not commit_terms.has(glyph_id):
+				commit_terms[glyph_id] = []
+		var commit_total : int = 0
+		for glyph_id in commit_terms:
+			commit_terms[glyph_id].append(payout.get(glyph_id, 0))
+			commit_total += payout.get(glyph_id, 0)
+		deal_total.append(o.player.total + commit_total)
 		deal.append(o.player.total)
 		take.append(o.monster.total)
 		per_hit.append(o.player.per_hit)
@@ -983,6 +1167,9 @@ func _resolve() -> Dictionary:
 		deal_payback.append(o.player.payback)
 		raw_base.append(pattern[0])
 		raw_mult.append(pattern[1])
+	if pending_die:
+		pending_die.current_value = kept_face
+	_restore_preview(landing.saved)
 	return {
 		"deal": [deal.min(), deal.max()],
 		"take": [take.min(), take.max()],
@@ -993,14 +1180,155 @@ func _resolve() -> Dictionary:
 		"raw_base": [raw_base.min(), raw_base.max()],
 		"raw_mult": [raw_mult.min(), raw_mult.max()],
 		"m_extra": projected.extra_hit_list.duplicate(),
+		"face_tips": face_tips,
 		"m_shield": [m_shield.min(), m_shield.max()],
 		"deal_vuln": [deal_vuln.min(), deal_vuln.max()],
 		"deal_puncture": [deal_puncture.min(), deal_puncture.max()],
 		"deal_payback": [deal_payback.min(), deal_payback.max()],
-		"commit_ignite": commit_ignite,
-		"commit_resonance": commit_resonance,
-		"commit_other": commit_event.monster_damage - commit_ignite - commit_resonance,
+		"commit_terms": _range_terms(commit_terms, trials.size()),
+		"deal_total": [deal_total.min(), deal_total.max()],
 	}
+
+
+## Per-family [min, max] from per-trial amounts; a family first seen in a later trial paid 0 in the earlier ones.
+func _range_terms(terms: Dictionary, trial_count: int) -> Dictionary:
+	var out : Dictionary = {}
+	for glyph_id in terms:
+		var amounts : Array = terms[glyph_id]
+		var lo : int = 0 if amounts.size() < trial_count else amounts.min()
+		out[glyph_id] = [lo, amounts.max()]
+	return out
+
+
+# Overwrite reactions (Ignite backlash) are dispatched dry as each write lands and credited to the dying token's family.
+## Lands the staged writes on the live board for a preview; returns {saved: [[cell, copy]], death_terms: {glyph id: damage}}.
+func _land_preview(writes: Array[TokenWrite]) -> Dictionary:
+	var saved : Array = []
+	var death_terms : Dictionary = {}
+	for write in writes:
+		var cell : Token = _cell_of(write.row, write.index)
+		saved.append([cell, _copy_token(cell)])
+		if not cell.is_empty():
+			var death := TokenDeathEvent.new()
+			death.trigger = Effect.Trigger.TOKEN_DEATH
+			death.dry = true
+			_stamp_board(death)
+			death.row = write.row
+			death.index = write.index
+			death.old_glyph = cell.glyph
+			death.old_pips = cell.pips
+			death.write = write
+			_fx.dispatch(death)
+			if death.monster_damage > 0:
+				death_terms[cell.glyph.id] = death_terms.get(cell.glyph.id, 0) + death.monster_damage
+		_land_on(cell, write, 0)
+	return {"saved": saved, "death_terms": death_terms}
+
+
+## Puts back every cell a preview landing changed (last write first, so a cell written twice ends as it began).
+func _restore_preview(saved: Array) -> void:
+	for k in range(saved.size() - 1, -1, -1):
+		var cell : Token = saved[k][0]
+		var kept : Token = saved[k][1]
+		cell.glyph = kept.glyph
+		cell.duration = kept.duration
+		cell.pips = kept.pips
+		cell.die_size = kept.die_size
+		cell.bonus_pips = kept.bonus_pips
+		cell.bonus_mult = kept.bonus_mult
+		cell.lucky = kept.lucky
+
+
+# _resolve has already set the pending die to the trial face; dry effects never mutate.
+## The payout pass's damage by family on the board as it stands, plus the landing's overwrite payouts.
+func _preview_payouts(death_terms: Dictionary) -> Dictionary:
+	var terms : Dictionary = death_terms.duplicate()
+	var death_total : int = 0
+	for amount in death_terms.values():
+		death_total += amount
+	var ev : CommitEvent = _new_commit_event(true, true)
+	ev.monster_hp = maxi(ev.monster_hp - death_total, 0)
+	if ev.monster_hp > 0:   # the real payout pass is skipped after a landing kill
+		_fx.dispatch(ev)
+		for glyph_id in ev.payout_by_glyph:
+			terms[glyph_id] = terms.get(glyph_id, 0) + ev.payout_by_glyph[glyph_id]
+	return terms
+
+
+# Owner 12-23: hovering a die shows what it can roll next (the swap reroll for the pending die, else its next roll) as
+# a two-row table, faces over odds (cells tab-separated, rows on separate lines). Exact odds: every draw is uniform over the faces and the die keeps the best of
+# 1 + innate Lucky + each Lucky on its die or slot (1 + pips), so P(result <= x) = (faces <= x / faces)^draws;
+# a Stability on its die or slot turns every result below the current face into the current face.
+## The hover table of one die's next roll: its faces and their odds.
+func _outcome_table(column: int) -> String:
+	var die : DiceResource = _run_dice_list[column]
+	var face_list : Array[int] = die.possible_face_list(die.current_value)
+	if face_list.is_empty():
+		return ""
+	var draws : int = 1
+	if die.roll_type is RollTypeLucky:
+		draws += (die.roll_type as RollTypeLucky).lucky_count
+	for token in [die.current_token, _player_slot_token_list[column]]:
+		if token.glyph == BoonCatalog.G["lucky"]:
+			draws += 1 + token.pips
+	var value_list : Array[int] = []
+	for face in face_list:
+		if face not in value_list:
+			value_list.append(face)
+	value_list.sort()
+	var odds : Dictionary = {}
+	var below : float = 0.0
+	for value in value_list:
+		var at_most : float = pow(face_list.filter(func(face): return face <= value).size() / float(face_list.size()), draws)
+		odds[value] = at_most - below
+		below = at_most
+	if _stability_holds(column):
+		var held : float = 0.0
+		for value in value_list.duplicate():
+			if value < die.current_value:
+				held += odds[value]
+				odds.erase(value)
+				value_list.erase(value)
+		if held > 0.0:
+			odds[die.current_value] = odds.get(die.current_value, 0.0) + held
+			if die.current_value not in value_list:
+				value_list.append(die.current_value)
+				value_list.sort()
+	var face_row : PackedStringArray = []
+	var odds_row : PackedStringArray = []
+	for value in value_list:
+		face_row.append(str(value))
+		odds_row.append("%d%%" % roundi(odds[value] * 100.0))
+	return "\t".join(face_row) + "\n" + "\t".join(odds_row)   # tab-separated cells: CrewMember draws them as a table
+
+
+## True when the die in this column is protected by Stability (its own token or its slot's; in _resolve, with the commit's tokens landed).
+func _stability_holds(column: int) -> bool:
+	var glyph : Glyph = BoonCatalog.G["stability"]
+	return _run_dice_list[column].current_token.glyph == glyph or _player_slot_token_list[column].glyph == glyph
+
+
+## A detached copy of a token's values (for putting a preview-landed cell back).
+func _copy_token(token: Token) -> Token:
+	var copy := Token.new()
+	copy.glyph = token.glyph
+	copy.duration = token.duration
+	copy.pips = token.pips
+	copy.die_size = token.die_size
+	copy.bonus_pips = token.bonus_pips
+	copy.bonus_mult = token.bonus_mult
+	copy.lucky = token.lucky
+	return copy
+
+
+## The board cell a write targets.
+func _cell_of(row: TokenWrite.Row, index: int) -> Token:
+	match row:
+		TokenWrite.Row.DICE:
+			return _run_dice_list[index].current_token
+		TokenWrite.Row.SLOT:
+			return _player_slot_token_list[index]
+	return _monster_token_list[index]
 
 
 ## Index of the pending (gamble) slot, or -1.

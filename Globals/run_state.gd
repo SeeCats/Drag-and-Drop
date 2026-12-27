@@ -18,16 +18,26 @@ var next_floor_rise : int = 0
 var rooms_advanced : int = 0
 var player_hp : int = 20
 var current_room : RoomResource
-## this run's rolled boss (the mark) — one identity per contract, revealed at threshold
+## the boss on the current frontier; rerolled on every frontier draw once the threshold is reached (owner 12-21)
 var boss_room : RoomResource
+# Owner 12-21: every gameplay random draw follows the run seed; cosmetics (starfield, damage-number spots) stay on the global random.
+## this run's seed; start_run picks one unless given one (a logged seed replays the run)
+var run_seed : int = randi()
+## the current fight's round, set by the combat controller; part of every keyed draw's key
+var combat_round : int = 0
+## the per-system streams, created on first use from run_seed
+var _stream_dict : Dictionary = {}
 ## mods granted during the run ({effect, tier}); each combat re-grants them into its EffectHost
 var granted_list : Array = []
 ## true when a cleared fight's boon offer is owed on the next frontier
 var pending_boon : bool = false
 
 
-## Opens a fresh run on a floor.
-func start_run(floor_resource: FloorResource) -> void:
+## Opens a fresh run on a floor; seed_value -1 rolls a fresh seed.
+func start_run(floor_resource: FloorResource, seed_value: int = -1) -> void:
+	run_seed = seed_value if seed_value != -1 else randi()
+	_stream_dict = {}
+	combat_round = 0
 	active = true
 	floor_data = floor_resource
 	pool = floor_data.dossier
@@ -36,28 +46,30 @@ func start_run(floor_resource: FloorResource) -> void:
 	granted_list = []
 	player_hp = player_max_hp()
 	current_room = null
-	boss_room = floor_data.boss_pool.pick_random() if not floor_data.boss_pool.is_empty() else null
+	boss_room = pick_from(floor_data.boss_pool, stream("frontier")) if not floor_data.boss_pool.is_empty() else null
 	_roll_leak()
 	_roll_floor_rise()
-	RunLog.begin_run(player_hp, [])
+	RunLog.begin_run(player_hp, [], run_seed)
 
 
 # Fight cards are duplicated so each DRAW advertises its own random boon tree (monsters are not tree-bound).
 # No room shows twice on one frontier (owner 12-17); a floor with fewer than 3 rooms repeats rather than show an empty card.
+# Owner 12-21: the boss rerolls on every room step, so a build weak to one boss can pass and meet another (repeats allowed).
 ## The three frontier offers, all different rooms; the boss card forces in at threshold.
 func draw_frontier() -> Array[RoomResource]:
 	var out : Array[RoomResource] = []
-	if boss_found() and boss_room:
+	if boss_found() and not floor_data.boss_pool.is_empty():
+		boss_room = pick_from(floor_data.boss_pool, stream("frontier"))
 		out.append(boss_room)
 	var draw_list : Array[RoomResource] = []
 	while out.size() < 3:
 		if draw_list.is_empty():
 			draw_list = fight_pool() + floor_data.rest_pool
-			draw_list.shuffle()
+			shuffle_with(draw_list, stream("frontier"))
 		var room : RoomResource = draw_list.pop_back()
 		if room.type in [RoomResource.Type.MONSTER, RoomResource.Type.ELITE] and not floor_data.family_glyph_list.is_empty():
 			room = room.duplicate()
-			room.boon_glyph = floor_data.family_glyph_list.pick_random()
+			room.boon_glyph = pick_from(floor_data.family_glyph_list, stream("frontier"))
 		out.append(room)
 	return out
 
@@ -107,7 +119,7 @@ func pursuit_floor() -> int:
 # World constant, unmoddable: the rise dice grow with depth — room 1 rises 1d2, room 2 1d4, room 3 1d6...
 ## Rolls the next floor rise on the depth's dice.
 func _roll_floor_rise() -> void:
-	next_floor_rise = randi_range(1, 2 * (rooms_advanced + 1))
+	next_floor_rise = stream("economy").randi_range(1, 2 * (rooms_advanced + 1))
 
 
 ## True when the pool has fallen below the pursuit floor — the trail has gone cold.
@@ -136,7 +148,7 @@ func draw_boons() -> Array:
 			RunLog.record_route({"offer": family_out.map(func(o): return _log_entry(o.effect, o.tier)), "family": family.id})
 		return family_out
 	var eligible : Array = BoonCatalog.eligible(held_entry)
-	eligible.shuffle()
+	shuffle_with(eligible, stream("offer"))
 	var out : Array = []
 	var seen : Dictionary = {}
 	for offer in eligible:
@@ -190,6 +202,8 @@ func grant(effect: Effect, tier: int) -> void:
 ## A boon's log form: id and tier, plus the upgrade path for a two-axis dice mod ("AB").
 func _log_entry(effect: Effect, tier: int) -> Dictionary:
 	var entry : Dictionary = {"id": effect.id, "tier": tier}
+	if effect is GeneratorEffect and (effect as GeneratorEffect).eased:
+		entry["eased"] = true   # the ease upgrade keeps the id; the log marks it
 	if effect is DiceModEffect and not (effect as DiceModEffect).path_list.is_empty():
 		entry["path"] = "".join((effect as DiceModEffect).path_list)
 	return entry
@@ -235,4 +249,38 @@ func end_run() -> void:
 # Flat by law (tax the bar, not the wallet) — the rising pursuit floor is the governor, the leak is texture.
 ## Rolls the next advance's previewed leak.
 func _roll_leak() -> void:
-	next_leak = floor_data.leak_base + randi_range(0, floor_data.leak_spread)
+	next_leak = floor_data.leak_base + stream("economy").randi_range(0, floor_data.leak_spread)
+
+
+# Streams: frontier (rooms, boss, room families), economy (leak, floor rise), offer (boon cards and generated mods),
+# dice (die rolls, Lucky samples, random-pair faces), tokens (die-valued token rolls), monster (random placements).
+## A per-system stream: stateful, for draws no preview repeats; separate streams keep one system from shifting another.
+func stream(stream_name: String) -> RandomNumberGenerator:
+	if not _stream_dict.has(stream_name):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([run_seed, stream_name])
+		_stream_dict[stream_name] = rng
+	return _stream_dict[stream_name]
+
+
+# Used where a preview repeats the draw (generator spots, token placer procs, Resonance spread): the same key gives the
+# same answer however often it is asked, so the preview shows where the commit will land and Cancel cannot re-roll it.
+## A draw keyed on the run seed, the room, the combat round (+ round_offset: 1 = next round's draw, for previews) and the caller's key.
+func keyed_rng(key: Array, round_offset: int = 0) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([run_seed, rooms_advanced, combat_round + round_offset] + key)
+	return rng
+
+
+## One element of a list drawn from an rng (null from an empty list).
+func pick_from(list: Array, rng: RandomNumberGenerator) -> Variant:
+	return list[rng.randi_range(0, list.size() - 1)] if not list.is_empty() else null
+
+
+## Shuffles a list in place from an rng (Fisher-Yates).
+func shuffle_with(list: Array, rng: RandomNumberGenerator) -> void:
+	for i in range(list.size() - 1, 0, -1):
+		var j : int = rng.randi_range(0, i)
+		var held = list[i]
+		list[i] = list[j]
+		list[j] = held

@@ -14,14 +14,16 @@ class_name PatternPlacement
 @export var flat_value : bool = false
 
 
-## Builds the board write for this placement, rolling the cell now when it's random.
-func to_write() -> TokenWrite:
+# The controller passes RunState.keyed_rng(["monster_place"]) at landing; the Party screen's ghosts pass the same key one round
+# ahead, drawing the placements in the same order, so a random cell is shown where it will land (owner 12-21).
+## Builds the board write for this placement, drawing a random cell from rng.
+func to_write(rng: RandomNumberGenerator) -> TokenWrite:
 	var write := TokenWrite.new()
 	write.glyph = glyph
 	write.pips = pips
 	write.duration = duration
 	write.row = row
-	write.index = randi_range(0, 2) if random else index
+	write.index = rng.randi_range(0, 2) if random else index
 	write.flat_value = flat_value
 	write.source = "monster_pattern"
 	write.target_rule = "RANDOM" if random else "FIXED"

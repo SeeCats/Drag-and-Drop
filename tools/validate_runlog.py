@@ -81,7 +81,11 @@ def rotate_shift(action):
     return 1 if action.get("dir", 1) >= 0 else 2
 
 
-def check_round(rd, problems, where):
+# Before this fix a commit-time KO revived the boss before the player's attack, and its counter still hit.
+COMMIT_REVIVE_FIX_TS = "2026-12-21T17:25:00"
+
+
+def check_round(rd, problems, where, ts=""):
     vals = [d[0] for d in rd["after"]]
     els = [E[d[1]] for d in rd["after"]]
     # PROJECT_ROLL effects can modify the published roll beyond what the dice imply
@@ -114,7 +118,10 @@ def check_round(rd, problems, where):
     # rounds predate the skip (the boss still attacked) — accept that era's take too.
     if rd.get("revive"):
         expected_take = max(raw_take - healed, 0)
-        if rd["take"] not in (max(-healed, 0), expected_take):
+        allowed = [max(-healed, 0), expected_take]
+        if ts and ts < COMMIT_REVIVE_FIX_TS:
+            allowed.append(min(expected_take, rd["hp_before"]["player"]))   # that era's counter, clamped at the player's death
+        if rd["take"] not in allowed:
             problems.append(f"{where}: revive-round take {rd['take']} matches neither kill-skip nor pre-skip era")
     # Commit-kill: a commit-time detonation dropped the player to 0 before the attack
     # phases ran (the FSM catches the death at the next boundary). No attack exchange
@@ -197,7 +204,7 @@ def check_run(idx, run, problems):
             if tail and unresolved(rd):
                 skipped += 1
             else:
-                check_round(rd, problems, where)
+                check_round(rd, problems, where, run.get("ts", ""))
             prev = rd["hp_after"]
         if f["rounds"]:
             last = f["rounds"][-1]["hp_after"]["player"]

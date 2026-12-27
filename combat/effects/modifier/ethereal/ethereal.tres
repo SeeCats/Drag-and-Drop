@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="Glyph" format=3]
+[gd_resource type="Resource" script_class="Glyph" format=3 uid="uid://crorg28nm1iom"]
 
-[ext_resource type="Script" path="res://combat/token/glyph.gd" id="1_glyph"]
-[ext_resource type="Texture2D" path="res://combat/effects/modifier/ethereal/ethereal.svg" id="2_art"]
+[ext_resource type="Script" uid="uid://d14d6b3tsbp1s" path="res://combat/token/glyph.gd" id="1_glyph"]
+[ext_resource type="Texture2D" uid="uid://b8n08mtm7iiur" path="res://combat/effects/modifier/ethereal/ethereal.svg" id="2_art"]
 
 [resource]
 script = ExtResource("1_glyph")
 id = "ethereal"
-description = "Ethereal: while up, the monster fights with its ethereal numbers."
 texture = ExtResource("2_art")
 color = Color(0.87451, 0.87451, 0.87451, 1)
 container = false
+description = "Ethereal: while this is up, the monster's ARMOUR rises to 6."

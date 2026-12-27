@@ -5,6 +5,9 @@ class_name MonsterReadout
 # Dumb view: the controller pushes caption, number and token. Local layout: caption row at y 0 (screen 164), number row at y 40 (screen 204).
 
 const TOKEN_ICON := preload("res://combat/token/TokenIcon.tscn")
+## how far above the ordinary token the incoming ghost sits, and how dim it is
+const GHOST_RISE : float = 40.0
+const GHOST_ALPHA : float = 0.4
 ## one station pitch
 const WIDTH : float = 240.0
 ## number rows start this far below the caption's top
@@ -16,6 +19,8 @@ const REDUCED := Color("cf6679")
 var _caption : Label
 var _number : RichTextLabel
 var _token : TokenIcon
+## the dimmed token about to land on this spot (owner 12-21)
+var _incoming : TokenIcon
 
 
 ## Builds the caption, the number line and the token badge.
@@ -42,6 +47,11 @@ func _init() -> void:
 	add_child(_token)
 	_token.position = Vector2(WIDTH / 2 + 44, NUMBER_TOP + NUMBER_HEIGHT - 28)   # subscript at the number's bottom-right
 	_token.visible = false
+	_incoming = TOKEN_ICON.instantiate()
+	add_child(_incoming)
+	_incoming.position = Vector2(WIDTH / 2 + 44, NUMBER_TOP + NUMBER_HEIGHT - 28 - GHOST_RISE)
+	_incoming.modulate.a = GHOST_ALPHA
+	_incoming.visible = false
 
 
 ## Sets the caption text and its slot colour.
@@ -65,3 +75,11 @@ func set_token(token: Token) -> void:
 	_token.visible = token != null and not token.is_empty()
 	if _token.visible:
 		_token.apply_token(token)
+
+## Shows the token about to land here, dimmed, just above the ordinary token; null hides it.
+func set_incoming(token: Token, tip: String) -> void:
+	_incoming.visible = token != null
+	if _incoming.visible:
+		_incoming.apply_token(token)
+		_incoming.tooltip_text = tip
+		_incoming.mouse_filter = Control.MOUSE_FILTER_STOP

@@ -34,7 +34,7 @@ func describe_token(token) -> String:
 	if description == "":
 		return ""
 	var template : String = description if token.die_size > 0 else description.replace(" (1d{size})", "")   # a flat-valued token has no die
-	var text : String = template.format({"pips": token.pips, "size": token.die_size, "extra": 1 + token.pips})
+	var text : String = template.format({"pips": token.pips, "size": token.die_size, "extra": 1 + token.pips, "best": 2 + token.pips})   # best: Lucky's "best of N" (owner 12-22)
 	if token.duration >= 1:
-		text += " Lasts %d more rounds." % token.duration
+		text += " Lasts %d more round%s." % [token.duration, "" if token.duration == 1 else "s"]
 	return text

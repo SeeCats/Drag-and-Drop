@@ -14,7 +14,7 @@ func roll(face_list: Array[int], current: int) -> int:
 	var possible : Array[int] = possible_face_list(face_list, current)
 	if possible.is_empty():
 		return current
-	return possible.pick_random()
+	return RunState.pick_from(possible, RunState.stream("dice"))
 
 
 # The ONE sampling implementation; every lucky path draws through here.
@@ -22,7 +22,7 @@ func roll(face_list: Array[int], current: int) -> int:
 static func lucky_sample(face_list: Array[int], current: int) -> int:
 	if face_list.is_empty():
 		return current
-	return face_list.pick_random()
+	return RunState.pick_from(face_list, RunState.stream("dice"))
 
 
 ## one lucky chance: samples the pool once, keeps the higher face

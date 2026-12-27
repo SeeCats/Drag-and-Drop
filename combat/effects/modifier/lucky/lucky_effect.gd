@@ -3,7 +3,8 @@ class_name LuckyEffect
 
 # A Lucky (on a die, or on the slot the die sits in) makes every roll of that die roll extra times and keep the highest.
 # Never consumed: it stays until overwritten (owner 12-09). Each Lucky = 1 extra roll + its pips (Lucky pips suffix).
-# POST_ROLL folds the extra rolls into the round-start roll's record; COMMIT does the same for the swap gamble's reroll.
+# POST_ROLL folds the extra rolls into the round-start roll's record. The swap gamble's reroll is lifted by the controller through
+# gamble_lift (owner 12-23: after the commit's tokens land, so a Lucky placed this commit already helps).
 
 ## the lucky family's glyph
 @export var lucky_glyph : Glyph
@@ -15,8 +16,6 @@ func effect(event: GameEvent) -> bool:
 		return false
 	if event is RollEvent:
 		return _lift_roll(event as RollEvent)
-	if event is CommitEvent:
-		return _lift_gamble(event as CommitEvent)
 	return false
 
 
@@ -36,18 +35,18 @@ func _lift_roll(roll_event: RollEvent) -> bool:
 		acted = true
 	return acted
 
-
-## Proposes a keep-highest upgrade for the die the swap gamble rerolled at commit.
-func _lift_gamble(commit_event: CommitEvent) -> bool:
-	if commit_event.action.get("type") != "swap":
-		return false
-	var slot : int = commit_event.action.get("to", -1)
-	var extra : int = _extra_rolls(commit_event, slot)
-	if slot < 0 or extra == 0:
-		return false
-	var die : DiceResource = commit_event.dice_list[slot]
-	commit_event.face_upgrade_list.append({"slot": slot, "value": _best_of(die, die.current_value, extra)})
-	return true
+ 	
+# Each Lucky on the die or on its slot gives 1 + its pips extra draws, the same count _extra_rolls gives the round-start roll.
+## The swap gamble's lifted face: the best of the rerolled face and the Lucky draws on this die's column.
+static func gamble_lift(glyph: Glyph, die: DiceResource, slot_token: Token) -> int:
+	var extra : int = 0
+	for token in [die.current_token, slot_token]:
+		if token and token.glyph == glyph:
+			extra += 1 + token.pips
+	var best : int = die.current_value
+	for _i in extra:
+		best = maxi(best, RollType.lucky_sample(die.face_list, best))
+	return best
 
 
 ## Extra rolls at one column: each Lucky there gives 1 + its pips; 0 when neither die nor slot is lucky.

@@ -137,6 +137,8 @@ func check_boundary() -> void:
 func _advance(next_state: State) -> void:
 	if _is_dead(Combatants.player):
 		transition_to(State.LOSE)
+	elif _is_dead(Combatants.monster) and next_state == State.PLAYER_ATTACK:
+		transition_to(State.PLAYER_ATTACK)   # owner 12-21: a commit-time KO still plays the player's hits (overkill only); revive / win come after, and the counter is skipped
 	elif _is_dead(Combatants.monster):
 		if Combatants.monster.try_revive():
 			# The KO still counts as a kill for the turn: the counter-attack is skipped.
@@ -154,7 +156,7 @@ func _is_dead(combatant: Character) -> bool:
 
 # Application is a verbatim replayer; effects only ever touch ledger construction in the resolver.
 # Misses first, then one hit per ledger entry; the per-hit signals are juice only.
-# Bails the instant the target is dead (truncated replay = clamp semantics).
+# The monster's replay bails the instant the player is dead; the player's plays every hit (HP clamps at 0, Hp.overkill counts the rest).
 ## Replays one side's damage ledger on the target, staggered.
 func _apply_attack(target: Character, side: Dictionary, hit_signal: Signal, miss_signal: Signal) -> void:
 	if not is_instance_valid(target) or not target.hp:
@@ -164,8 +166,8 @@ func _apply_attack(target: Character, side: Dictionary, hit_signal: Signal, miss
 		await get_tree().create_timer(CurrentRoll.attack_stagger).timeout
 	var plain : int = side.ledger.size() - side.get("extra_count", 0)   # extra hits (after anti) were never blocked
 	for i in side.ledger.size():
-		if _is_dead(target):
-			break
+		if _is_dead(target) and target == Combatants.player:
+			break   # the monster's replay stops at the player's death; the player's plays out on a dead monster as overkill (owner 12-21)
 		var amount : int = side.ledger[i]
 		target.hp.take_damage(amount)
 		_publish_hit(hit_signal, amount, side.blocked if i < plain else 0)

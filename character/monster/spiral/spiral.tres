@@ -15,9 +15,7 @@ anti = 4
 [sub_resource type="Resource" id="Pattern_2"]
 script = ExtResource("2_ptn")
 base = 2
-base_color = 0
 anti = 4
-anti_color = 1
 
 [sub_resource type="Resource" id="Pattern_3"]
 script = ExtResource("2_ptn")
@@ -26,9 +24,7 @@ base = 2
 [sub_resource type="Resource" id="Pattern_4"]
 script = ExtResource("2_ptn")
 base = 2
-base_color = 0
 mult = 3
-anti_color = 1
 
 [resource]
 script = ExtResource("1_mres")

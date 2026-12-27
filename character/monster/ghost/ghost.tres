@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://c8kxp3x8jkr5q" path="res://character/monster/pattern/pattern.gd" id="2_ptn"]
 [ext_resource type="Texture2D" uid="uid://cyi0xfy7slu05" path="res://character/monster/ghost/ghost.png" id="7_00rrk"]
 [ext_resource type="Script" uid="uid://b0xq5ljat210o" path="res://character/monster/pattern/pattern_placement.gd" id="8_plc"]
-[ext_resource type="Resource" path="res://combat/effects/modifier/ethereal/ethereal.tres" id="9_eth"]
+[ext_resource type="Resource" uid="uid://crorg28nm1iom" path="res://combat/effects/modifier/ethereal/ethereal.tres" id="9_eth"]
 [ext_resource type="Script" uid="uid://tykrvysr475e" path="res://combat/effects/monster/ethereal_effect.gd" id="10_ethfx"]
 [ext_resource type="Script" uid="uid://cmntfc7j3ubfi" path="res://combat/effects/effect.gd" id="11_eff"]
 [ext_resource type="Resource" path="res://combat/effects/modifier/anti_mark/anti_mark.tres" id="12_am"]

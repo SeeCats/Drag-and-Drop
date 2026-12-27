@@ -1,3 +1,185 @@
+## 2026-12-27 (Design Claude + owner — Resonance rework)
+
+- Resonance: permanent die token makes a one-round slot Resonance on a random slot each round; on detonation only the die token deals damage (Green's max + pips) and is consumed (owner 12-27). Replaces the 12-21 both-tokens rule; GDD §5 element-theme paragraph and launch roster updated. Code item `docs/inbox/2026.12.27_00.26_GDD.md`.
+
+## 2026-12-26 (Design Claude + owner — hosting rework, suffixes retired)
+
+- Launch roster "Owner rulings 12-26": die tokens permanent, slot tokens one round (in progress); Shield slot-only; Mark only a temporary slot bonus; all suffixes retired for now, to return one by one reworked. Code items in `docs/inbox/2026.12.26_00.06_GDD.md`. GDD §5 and §7.5: a gear piece is any two mods for now (owner 12-26). Riposte retired permanently (GDD §5 element-theme line).
+
+## 2026-12-25 (Code Claude + owner — Volatility nerf: 1d4 base)
+
+- Inbox `2026.12.25_20.53_GDD.md`: Volatility rolls 1d4 (was 1d6); pips path 1d4 → 1d6 → 1d8. volatility.tres, generator_effect.gd (`PIP_UPGRADE`, `max_tier()`, MAX_TIER removed), boon_catalog.gd. Inbox item done. Untested in-editor.
+
+## 2026-12-25 (Code Claude + owner — GDD: "the highest" is one face) — OUT OF LANE (GDD is Design's), owner asked
+
+- Owner ruled Green's ×2 the highest doubles one face on a tie (as the code does), and asked Code to change the GDD; doubling every tied face is parked as a possible endgame mod. `docs/game-design-document.md` §4: GREEN innate line and "Inside a stage" paragraph amended. Design should know.
+
+## 2026-12-25 (Code Claude + owner — Random-pair at the MAP stage)
+
+- Owner: the mod order is specified (GDD §4 "Pipeline — six fixed stages": `ADD → REMOVE → MAP → MULT → COPY → FINAL`); Random-pair's +1 is a MAP op, so on Green with picks 3 and 4 the die is [1,2,4,10]. Code applied it after Green's ×2 (MULT), giving [1,2,4,9]. `DiceModEffect.build_faces` now runs Random-pair after Red's REMOVE and before Green's doubling. CLAUDE.md dice-mod line updated. Untested in-editor.
+
+## 2026-12-25 (Code Claude — board report: single-value HP)
+
+- First real paste read "monster → 16~16"; the HP-after term now uses `_range_str`, so an exact value reads "16".
+
+## 2026-12-25 (Code Claude + owner — board report names the move)
+
+- Owner: the report should also show what action is about to be taken. The Staged line became Action: "swap · pick Red on BASE, drop it on Green on MULT" / "rotate right (›)" / "pass (nothing moves, nothing rerolls)", plus the colour order before → after and the rerolling die's odds; the dice line is marked "(after your move)".
+
+## 2026-12-25 (Code Claude + owner — Ctrl+C board report)
+
+- Owner: a function that turns the board into text the owner can copy and paste to Claude; Ctrl+C / Ctrl+V. Built in combat_rework.gd: `board_report()` (name approved), Ctrl+C in `_input`, helpers `_token_text`, `_write_text`, `_cell_text`, `_toast`. Untested in-editor.
+- CLAUDE.md: new paragraph "Board report".
+
+## 2026-12-23 (Code Claude + owner — title text fixes)
+
+- Owner: turn off the font outline; DAEMON HUNTER not aligned. Removed the font-shadow glow (it drew as an outline). The 800-wide Label was narrower than the 96px text, so it grew to the right past x 1840: widened to 1200 and set to grow left. Both title labels' right edges pushed out by their trailing letter spacing (+12 / +6) so the last letter, not the spacing after it, sits on x 1840.
+
+## 2026-12-23 (Code Claude + owner — title screen)
+
+- Design handoff (title screen mock, owner's canvas 12-23) stored at `docs/title-screen-mock/` (spec, mock HTML, art). The art is byte-identical to `assets/pc/player-final.svg` / `hand.svg` already in the repo; no external references (each carries the same C2PA metadata block as the repo copies). Owner: edit `main_menu.tscn` rather than add a scene. Built there: Vignette, Starfield, Hunter, Hand, TitleSmall, Label ("DAEMON HUNTER"), Rule, Button ("GAME START", breathe + hover); girl art removed; label.gd / button.gd updated. GAME START still opens the voyage. Untested in-editor.
+- CLAUDE.md: new paragraph "Title screen"; the file-map line for `ui/main_menu/` corrected (it still said Play → CombatRework).
+
+## 2026-12-23 (Code Claude + owner — die odds hover as a real table)
+
+- Owner: the hover's columns did not line up (proportional tooltip font). `_outcome_table` now returns tab-separated cells; `CrewMember._make_custom_tooltip` draws them as a GridContainer of centred Labels (min 40 px, 16 px apart). The hover moved to the whole girl (cut line on top); the number's own tooltip is cleared. Untested in-editor.
+
+## 2026-12-23 (Code Claude + owner — die odds on hover)
+
+- Owner: hovering a die should show its possible outcomes, as "1 2 3 4" over "25% 25% 25% 25%". Built on the Party screen: `_outcome_table` (combat_rework.gd, exact odds with Lucky draws and Stability holds on the landed board), `face_tips` in `_resolve`'s result, `CrewMember.set_faces_tooltip`, `_push_player_dice` (combat_party.gd). Untested in-editor.
+- CLAUDE.md: new paragraph "Die odds hover".
+
+## 2026-12-23 (Code Claude + owner — the rerolling die answers with every face it could roll)
+
+- Owner screenshot: a Shield landing on the slot of the rerolling Green showed Take "− 2 [shield]", a fixed wall read off Green's old face. RULING (owner): you shouldn't know how much shield will be generated; when anything asks a rerolling die for information it answers as rerolling. `_resolve` now sets the pending die to each trial face for the whole trial (monster projection, ledger mods incl. Shield walls, player projection, payout pass) and restores it; `_preview_payouts_at` became `_preview_payouts`. Untested in-editor.
+- CLAUDE.md: "One commit order" preview sentence updated.
+
+## 2026-12-23 (Code Claude + owner — one commit order: tokens land first, then everything reads that board once)
+
+- Owner asked which tokens trigger before commit tokens land; audit found Stability / Lucky (swap reroll), Vuln burn, Resonance clash / rotation, Swap grows Mark, Cold front, and the first-pass Volatility / Resonance all reading the pre-landing board. RULING (owner): "the commit's tokens land first, then everything reads that board once" ("thank god we caught this before launch"), with the swap reroll after the landing. Built: `commit()` → `_commit_placements` → `_gamble_reroll` (Stability, then `LuckyEffect.gamble_lift`) → `_commit_payouts` → publish; `_new_commit_event`, `_cell_of`; `_fire_commit_event`, `_fire_commit_followup`, `_preview_followup`, `_preview_commit_at` removed; preview lands writes on the live board (`_land_preview` / `_restore_preview`) and runs `_preview_payouts_at` per trial, so fresh Shield, Mark, Stability and Lucky placed this commit also show in Take / Deal. CommitEvent: `followup` now means the payout pass; `counts`, `fresh_cell_list`, `prior_*`, `freeze_board`, `face_upgrade_list` removed. Effects gated by pass: generators, token placers, Resonance spread = placement; Ignite, Volatility, Resonance, every other commit suffix = payout; Lucky's commit branch removed. Log entries carry `pass`. Files: combat_rework.gd, commit_event.gd, ignite / volatility / resonance / lucky effects, token_placer.gd, generator_effect.gd, suffix_effect.gd. Validator clean. Untested in-editor.
+- CLAUDE.md: "Tokens pay on the commit they land" replaced by "One commit order"; Ignite, Run seed, Stability and Commit-time writes paragraphs updated.
+
+## 2026-12-23 (Code Claude + owner — Ignite ticks exactly once per commit)
+
+- Owner: Ignite damage was not checked coherently (22:23 run, seed 1666260642: Alligator rd 2 and Poly Switch rd 1 dealt 3 ticks from 2 Ignites, because an Ignite overwritten by an Ignite ticked on the first pass and its replacement on the follow-up). RULING (owner): "every Ignite on the board after the commit's tokens land ticks exactly once. Yes this should have always been the case." Ignite now ticks only on the follow-up pass, over every Ignite chip; the follow-up runs on every commit while the monster lives (combat_rework.gd `_fire_commit_event`, `_preview_followup`); Resonant flare reads `prior_detonation_count` (commit_event.gd, suffix_effect.gd). Audit: no other token pays twice per commit. Untested in-editor.
+- CLAUDE.md: new paragraph "Ignite ticks once, after the writes"; the follow-up paragraph's consequence line corrected.
+
+## 2026-12-22 (Code Claude — CONFUSABLE_LOCAL_DECLARATION warning)
+
+- `_preview_commit_at` declared `ev` both in its early-return branch and below it (combat_rework.gd:1077). Rewritten with one `ev`: the pending die is set and restored only when there is one. Same behaviour.
+
+## 2026-12-22 (Code Claude + owner — Resonance target)
+
+- RULING (owner 21:27, owner will tell GDD): Resonance should always be a random die or slot. `BoonCatalog._random_generator` now gives every Resonance generator `target_t1 = RANDOM_POSITION` (other player tokens still roll among the five t1 targets). FLAG for Design: launch roster / GDD line to add. Untested in-editor.
+- CLAUDE.md: "Generators, 12-22 rules" notes the Resonance target.
+
+## 2026-12-22 (Code Claude + owner — Shield changes)
+
+- Inbox `2026.12.22_21.03_GDD.md` built: Shield wall and Anti mark aegis out of the pool (boon_catalog.gd), player Shield consumable after one round (combat_rework.gd `_land_on`), shield.tres / shield_effect.gd text; glyph.gd "Lasts 1 more round" plural fix. Inbox items (21.03, 21.09) marked done. Untested in-editor.
+- CLAUDE.md: new paragraph "Shield is consumable".
+
+## 2026-12-22 (Code Claude — Design check on items 7–10)
+
+- Inbox `2026.12.22_21.09_GDD.md` check item marked done: items 7–10 of the 16.46 file were already built with the ease upgrade.
+
+## 2026-12-22 (Design Claude + owner — Shield consumable)
+
+- Shield token gives its wall for one round, then is consumed (owner 12-22); GDD §6 Shield paragraph updated. Shield wall and Anti mark aegis retired for now. Code items in `docs/inbox/2026.12.22_21.03_GDD.md`.
+
+## 2026-12-22 (Code Claude + owner — generator ease upgrade, 22% tier trimmed, Conditional pool out)
+
+- Owner: "The path c ease of generation has all been made". Built inbox `2026.12.22_20.34_GDD.md` (pips or ease offers for a held generator; `GeneratorEffect.eased`, `_eased_fire_count`, `_eased_phrase`, `_mode_colour`) and `2026.12.22_16.46_GDD.md` items 7–10 (displaced-colour and rotate triggers cut from the 22% tier; "reroll" card wording; Lucky "best of N" via `{best}` in glyph.gd / lucky.tres; Conditional pool no longer offered). Ordered-swap card text now "When you swap Red onto Green". run_state.gd logs `eased`. Files: generator_effect.gd, boon_catalog.gd, glyph.gd, lucky.tres, run_state.gd. Inbox items marked done. Validator clean. Untested in-editor.
+- CLAUDE.md: "Generators, 12-22 rules" paragraph and the Not built line updated.
+
+## 2026-12-22 (Code Claude + owner — generator rules from the 12-21 / 12-22 Design inbox)
+
+- Built `docs/inbox/2026.12.22_16.46_GDD.md` "Build now" 1–6: value-reading, fight-start and monster-empty triggers and value targets retired; rate tiers by token; new cues (names approved by owner) PASS, ROTATE_RIGHT, ROTATE_LEFT, SWAP_COLOR_PAIR, SWAP_SLOT_PAIR, MULT_COLOR and export `key_value_b`; one generator per token; pips suffixes out of the pool. Owner ruling 12-22: "For now it will only upgrade pips" — generator tiers are pips levels 1–4, t2 aimed target retired. Also `CommitEvent.freeze_board` (empty / occupied targets read the commit-start board, so ghosts match landings). Files: generator_effect.gd, boon_catalog.gd, commit_event.gd, combat_rework.gd. Inbox items marked done. Validator clean. Untested in-editor.
+- CLAUDE.md: new paragraph "Generators, 12-22 rules"; the Generators and Not built lines in the systems list updated (the Not built line still listed Stability on the commit swap reroll, built 12-21).
+
+## 2026-12-22 (Design Claude + owner — counter triggers retired)
+
+- GDD §0 rule 5 reworded: triggers are moves or arrangements, never a hidden chance and never a running count (owner 12-22, replaces "all triggers are counted"). "Every N rerolls" retired permanently (it would need its own counter UI); fight start and "monster has no tokens" retired as generator triggers; the dump's "pulse" spawner shape (every Nth commit) retired too. Roster, dump and `docs/inbox/2026.12.22_16.46_GDD.md` updated.
+
+## 2026-12-22 (Code Claude + owner — Ethereal tooltip)
+
+- Owner: the Ethereal explanation was poor; tell what is buffed. `ethereal.tres` description now "Ethereal: while this is up, the monster's ARMOUR rises to 6." The 6 is written in by hand from the Ghost's `Ethereal_form` (the only monster with Ethereal); a second Ethereal monster would need the number filled from its `EtherealEffect.override`.
+
+## 2026-12-22 (Code Claude — STATIC_CALLED_ON_INSTANCE warning)
+
+- Godot warned `pick_from()` is static but called from an instance (generator_effect.gd:182): callers reach it through the `RunState` autoload instance. `pick_from` and `shuffle_with` are now ordinary functions in run_state.gd; no caller changed.
+
+## 2026-12-22 (Design Claude + owner — party theme)
+
+- GDD §2: new "Theme change" paragraph (owner 12-22): party of three replaces the single hunter; front rank (ANTI) becomes the defense mechanism, back rank (BASE) the weapon, middle (MULT) operates them. Lore not yet written; §2 premise marked out of date.
+
+## 2026-12-21 (Design Claude + owner — generators never read die values)
+
+- GDD §5 new ruling paragraph and §4 Red line: generator triggers and targets read only moves, arrangement, board tokens or counts, never rolled numbers (owner 12-21). Retired the roll proc, highest-roll and BASE/MULT-highest triggers and the lowest/highest targets. Dump spawner-shapes line and launch roster updated; code item `docs/inbox/2026.12.21_23.11_GDD.md`. Answers Code's ghost-preview problem.
+
+## 2026-12-21 (Code Claude + owner — preview shows what the commit's own tokens will deal)
+
+- Owner: since the spots are predetermined, show how much they will deal. Landing pip rolls now keyed per cell (`_land_on`, `_roll_token` takes an rng); `_preview_followup` simulates the follow-up pass and overwrite payouts on board copies inside `_preview_commit_at`, so `commit_terms` / `deal_total` (Deal line, kill check, HP preview) include them. Party ghosts show landed pips (`_ghost_token(write, round_offset)`; `_ghost_tip` removed). Known gap: Resonance clash / rotation consumption is not mirrored in the preview copy. Untested in-editor.
+- CLAUDE.md: Run seed and Incoming ghosts paragraphs updated.
+
+## 2026-12-21 (Code Claude + owner — incoming tokens as ghosts on the Party screen)
+
+- Owner: show each token about to land as a dimly lit token right above the ordinary token location; RULINGS: remove the incoming-token box, Party screen only. Built in combat_party.gd (`_push_incoming` override, `_ghost_token`, `_ghost_tip`, `_station_ghost_list`), crew_member.gd / monster_readout.gd (`set_incoming`, `GHOST_RISE`, `GHOST_ALPHA`); monster random placements now draw from `RunState.keyed_rng(["monster_place"])` (pattern_placement.gd `to_write(rng)`, run_state.gd `keyed_rng` gains `round_offset`) so their ghosts are exact too. `INCOMING_BOX_RECT` removed. Untested in-editor.
+- CLAUDE.md: new paragraph "Incoming ghosts"; the Run seed paragraph's next-step line updated.
+- docs/ui-spec.md: Branch 6 note now says the incoming box was replaced by ghosts.
+
+## 2026-12-21 (Code Claude + owner — run seed, and random spots fixed before commit)
+
+- Owner: random token placement should show where it lands without being controllable; RULING (a): the spot does not depend on the move. Owner: every run generates a seed and all RNGs follow it. Names approved: `RunState.run_seed`, `keyed_rng(key)`, `stream(name)`. Also added (flagged): `RunState.combat_round`, `pick_from`, `shuffle_with`. Every gameplay `randi` / `randf` / `pick_random` / `shuffle` now draws from a stream or a keyed rng (run_state, run_log seed, combat_rework, roll_type, dice_mod_effect, pattern_placement, boon_catalog, generator_effect, token_placer, suffix_effect). Validator clean. Untested in-editor. Step 2 (preview display of exact spots) to follow.
+- CLAUDE.md: new paragraph "Run seed".
+
+## 2026-12-21 (Design Claude — boss reroll in the GDD)
+
+- GDD §7.3 threshold line and §7.5 bounty paragraph updated for the owner's 12-21 ruling (boss rerolls on every room step after the threshold, repeats allowed), answering Code's flag. Replaces "one mark per floor, rolled at run start" and "the mark itself does not reroll".
+
+## 2026-12-21 (Code Claude + owner — boss rerolls every room step)
+
+- RULING (owner): the boss rerolls on every room step of the voyage, so a build weak to one boss can reroll for one it is better equipped for; boss rewards should tempt players into hard matchups. `RunState.draw_frontier` re-picks `boss_room` each draw after the threshold (repeats allowed; pool is Slime + Spiral). FLAG for Design: the GDD's "one identity per contract, revealed at threshold" is now out of date, and the tempting reward depends on the boss bounty preview (GDD §7.5), not built. Untested in-editor.
+- CLAUDE.md: new paragraph "Boss rerolls every room step".
+
+## 2026-12-21 (Code Claude + owner — Stability on slots, and on the swap gamble)
+
+- Owner saw an 8 drop to 1 with a Stability up (17:53 run, Alien: Stability on the MULT slot from `gen_stability_fight_start` / RANDOM_SLOT; Green 8 on MULT rolled 1). Cause: `StabilityEffect` read only the die's own token, against the roster's token hosting rule ("A die token and a slot token in the same column both apply"). RULINGS (owner): one hold, slot pip spent first; Stability also covers the swap gamble reroll ("You lose a token for starters, and even if it doesnt it is a power you invested in"). Files: stability_effect.gd (`try_hold`), combat_rework.gd (`commit`, `_resolve`, `_stability_holds`). Untested in-editor.
+- CLAUDE.md: new paragraph "Stability reads slots and covers the gamble".
+
+## 2026-12-21 (Code Claude + owner — every commit payout gets its icon on the Deal line)
+
+- Owner screenshot: Deal "3 × 3 + 12 = 21" showed the Volatility pop as a bare "+ 12" (the `commit_other` bucket), and the pop used Blue's pre-reroll value while Blue was rerolling. RULING (owner): all payouts get their own icon. `CommitEvent.add_payout(glyph_id, amount)` / `payout_by_glyph`; interpreters and commit suffixes credit their family; `_resolve` previews commit payouts per gamble trial (`_preview_commit_at`) and returns `commit_terms` + `deal_total`; `commit_ignite` / `commit_resonance` / `commit_other` removed. Files: commit_event.gd, ignite / resonance / volatility effects, suffix_effect.gd, combat_rework.gd, combat_pc.gd. Untested in-editor.
+- CLAUDE.md: "Two screens, one controller" paragraph updated for `commit_terms` / `deal_total` and the icon rule.
+
+## 2026-12-21 (Design Claude + owner — Resonance detonation)
+
+- GDD §5 element-theme line: when Resonance detonates, each of the two tokens deals Green's max + its own pips (one detonation, two damage instances), for the commit pair, Resonance clash and Resonance rotation (owner 12-21). Dump clash entry and launch roster updated; code item `docs/inbox/2026.12.21_17.34_GDD.md`.
+
+## 2026-12-21 (Code Claude + owner — Resonance deals per token)
+
+- Inbox `2026.12.21_17.34_GDD.md` ("Resonance: both tokens deal damage"): each token of a detonating pair deals Green's max + its own pips, one detonation. Owner extended it to Resonance clash. Files: resonance_effect.gd, suffix_effect.gd, resonance_dice.tres, resonance_slot.tres (tooltips). Inbox item marked done. Untested in-editor.
+- CLAUDE.md: new paragraph "Resonance deals per token".
+
+## 2026-12-21 (Code Claude + owner — commit-time KO plays the hits, overkill shown as negative HP)
+
+- Bug (validator on the 17:06 run): a Volatility pop killed Spiral's life at commit; the FSM revived it before PLAYER_ATTACK, so the player's hits landed on the new life and the counter (6) killed the player at 4 HP. RULING (owner): the revived life takes no hits and the counter is skipped, but the hit sfx / vfx still play; overkill shows as negative HP (e.g. -33). Files: combat_state.gd (`_advance`, `_apply_attack`), hp.gd (`overkill`), combat_pc.gd (plate text, preview floor), tools/validate_runlog.py (dated exemption). An intermediate edit that let the hits land on the new life was reverted. Validator clean (104 runs). Untested in-editor.
+- CLAUDE.md: new paragraph "Commit-time KO and overkill".
+
+## 2026-12-21 (Code Claude + owner — tokens pay out on the commit they land)
+
+- Owner (after the Resonance check on the 17:06 run, where a pair completed by the commit's own generator waited a round): RULING "all tokens should detonate right away". Built as a follow-up COMMIT pass after the commit's writes apply, counting only the fresh cells (old tokens still pay first, so an overwrite can't rob a payout). Files: commit_event.gd, combat_rework.gd (`_settle_commit`, `_fire_commit_followup`), ignite/volatility/resonance effects, generator_effect.gd, lucky_effect.gd, suffix_effect.gd. Ignite buff noted (fresh Ignite ticks at once). Preview shows first-pass payouts only; owner may rethink random placements. Validator clean. Untested in-editor.
+- CLAUDE.md: new paragraph "Tokens pay on the commit they land" before the provenance paragraph.
+
+## 2026-12-21 (Code Claude + owner — line-art glow fix)
+
+- Owner screenshot: the new line-art girls showed a smeared double outline. Cause: `GlowTextureRect` stretches its halo copy over the rect plus `glow_pad` on every side, so the copy is larger than the figure (invisible on fill silhouettes, a doubled line on line art). `CrewMember.configure` now sets `glow_pad = 0` and crops a 24 source-px transparent margin (`ART_MARGIN`) so the blur is not clipped; size and placement unchanged. Main menu glow untouched. Untested in-editor.
+- CLAUDE.md: "Girl art" paragraph notes the zero pad and margin.
+
+## 2026-12-21 (Code Claude + owner — placeholder line-art girls on the Party screen)
+
+- Owner supplied three AI line-art placeholders (to be replaced later). Converted to transparent PNGs (`assets/girls/maggie.png`, `emma.png`, `cindy.png`; Cindy mirrored), `CombatParty.GIRL` repointed with new boxes and torso x. SVGs kept. Untested in-editor.
+- CLAUDE.md: new paragraph "Girl art" before the cut-number hover paragraph.
+
 ## 2026-12-21 (Code Claude + owner — cut-number hover on the Party screen)
 
 - Owner: hovering a cut die number should read "8-4". RULING (owner): one total cut, no cause; the monster's numbers work the same way. `_cut_tip` in combat_party.gd, `set_number_tooltip` in crew_member.gd and monster_readout.gd. Untested in-editor.

@@ -12,12 +12,15 @@ enum IndexType {RANDOM, EMPTY_RANDOM, OCCUPIED_RANDOM, BASE, MULT, ANTI}
 
 ## Requests a token in the correct place.
 func effect(event: GameEvent)->bool:
-	if tier * chance_per_tier < randf(): #roll if it procs
+	if event is CommitEvent and (event as CommitEvent).followup:
+		return false   # owner 12-23: placements stage on the placement pass only
+	var rng : RandomNumberGenerator = RunState.keyed_rng([id])   # owner 12-21: the preview and the commit agree on the proc and the spot
+	if tier * chance_per_tier < rng.randf(): #roll if it procs
 		return false
 	var write := TokenWrite.new()
 	write.glyph = glyph
 	write.row = row
-	if not match_index_write(write, event.find_empty_list(row)):
+	if not match_index_write(write, event.find_empty_list(row), rng):
 		return false          # no valid target — nothing staged
 	event.token_write_list.append(write)
 	return true
@@ -29,18 +32,18 @@ func describe(described_tier: int) -> String:
 
 
 ## writes the write.index depending on the index_type
-func match_index_write(write:TokenWrite, open_list: Array[int]):
+func match_index_write(write:TokenWrite, open_list: Array[int], rng: RandomNumberGenerator):
 	var acted = false
 	match index_type:
 		IndexType.RANDOM:
-			write.index = randi_range(0,2)
+			write.index = rng.randi_range(0,2)
 			acted = true
 			
 		IndexType.EMPTY_RANDOM:
 			if open_list.is_empty():
 				acted = false
 			else:
-				write.index = open_list.pick_random()
+				write.index = RunState.pick_from(open_list, rng)
 				acted = true
 				
 		IndexType.OCCUPIED_RANDOM:
@@ -50,7 +53,7 @@ func match_index_write(write:TokenWrite, open_list: Array[int]):
 			if filled_list.is_empty():
 				acted = false
 			else:
-				write.index = filled_list.pick_random()
+				write.index = RunState.pick_from(filled_list, rng)
 				acted = true
 				
 		IndexType.BASE:

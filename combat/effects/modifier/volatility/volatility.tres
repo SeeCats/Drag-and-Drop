@@ -10,4 +10,4 @@ description = "Volatility {pips} (1d{size}): when you commit with Blue in ANTI, 
 texture = ExtResource("2_art")
 color = Color(0.105882, 0.760784, 0.792157, 1)
 container = false
-die_size = 6
+die_size = 4

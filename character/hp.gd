@@ -16,6 +16,8 @@ signal hp_changed(current: int, maximum: int)
 	set(new_value):
 		var old = current_hp
 		current_hp = clamp(new_value, 0, max_hp)
+		if current_hp > 0:
+			overkill = 0
 		if label:                    # null while @export loads before _ready
 			label.current_value = current_hp
 		if is_node_ready() and current_hp < old:
@@ -24,6 +26,8 @@ signal hp_changed(current: int, maximum: int)
 			value = current_hp          # init / heal: instant
 		hp_changed.emit(current_hp, max_hp)
 var hp_regen = 0
+## damage dealt past 0 (shown as negative HP); cleared whenever HP rises above 0 (heal, revive)
+var overkill : int = 0
 @export var round_start_priority : int = 50
 @onready var label: Label = $Label
 
@@ -43,8 +47,9 @@ func round_start():
 	current_hp += hp_regen
 
 
-## Subtracts damage (the setter clamps at 0).
+## Subtracts damage (the setter clamps at 0; the excess goes to overkill first, so hp_changed listeners see it).
 func take_damage(damage: int):
+	overkill += maxi(damage - current_hp, 0)
 	current_hp -= damage
 
 var _hp_tween: Tween

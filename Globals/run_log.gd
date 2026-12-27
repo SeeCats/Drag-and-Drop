@@ -25,10 +25,11 @@ func _notification(what: int) -> void:
 
 # relics = active relic names, so analysis can segment runs by grant (empty = vanilla).
 ## Starts a fresh run record (discards any unfinished one).
-func begin_run(start_hp: int, relic_list: Array = []) -> void:
+func begin_run(start_hp: int, relic_list: Array = [], run_seed: int = -1) -> void:
 	_pending_damage = {}
 	_run = {
 		"ts": Time.get_datetime_string_from_system(),
+		"seed": run_seed,   # RunState.start_run(floor, seed) replays the run (owner 12-21)
 		"start_hp": start_hp,
 		"relics": relic_list,
 		"outcome": "abandoned",   # overwritten by end_run

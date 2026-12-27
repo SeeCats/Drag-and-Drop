@@ -136,23 +136,24 @@ func _push_equations(r: Dictionary) -> void:
 	if not planning:
 		return
 	var deal_cut : bool = r.per_hit[1] < r.raw_base[1] or r.hits[1] < r.raw_mult[1]
-	var commit_total : int = r.commit_ignite + r.commit_resonance + r.commit_other
-	var bonus : String = ""   # in the order damage is paid: the attack's own extras, then commit payouts
+	var bonus : String = ""   # in the order damage is paid: the attack's own extras, then commit payouts by family
 	bonus += _plus(_icon_term(r.deal_vuln, BoonCatalog.G["vuln"]))
 	bonus += _plus(_icon_term(r.deal_puncture, BoonCatalog.G["puncture"]))
 	bonus += _plus(_icon_term(r.deal_payback, BoonCatalog.G["shield"]))
-	bonus += _plus(_icon_term([r.commit_ignite, r.commit_ignite], BoonCatalog.G["ignite"]))
-	bonus += _plus(_icon_term([r.commit_resonance, r.commit_resonance], BoonCatalog.G["resonance_dice"]))
-	if r.commit_other > 0:
-		bonus += " + %d" % r.commit_other   # mixed commit payouts (Volatility pop, Vuln burn, suffixes): no single icon
+	for glyph_id in r.commit_terms:   # owner 12-21: every commit payout carries its family's icon
+		var amount_range : Array = r.commit_terms[glyph_id]
+		if BoonCatalog.G.has(glyph_id):
+			bonus += _plus(_icon_term(amount_range, BoonCatalog.G[glyph_id]))
+		elif amount_range[1] > 0:
+			bonus += " + " + _range_str(amount_range[0], amount_range[1])   # an id with no catalog glyph: number only
 	_deal_eq.text = "[center]Deal %s × %s%s = %s[/center]" % [
 		_term(r.per_hit, r.per_hit[1] < r.raw_base[1]),
 		_term(r.hits, r.hits[1] < r.raw_mult[1]),
 		bonus,
-		_term([r.deal[0] + commit_total, r.deal[1] + commit_total], deal_cut)]
+		_term(r.deal_total, deal_cut)]
 	var pattern : Array = _monster_pattern()
 	var mhp : int = _monster.hp.current_hp if _monster and _monster.hp else _monster_hp
-	if r.deal[0] + commit_total >= mhp:
+	if r.deal_total[0] >= mhp:
 		_take_eq.text = "[center]Take 0[/center]"   # a sure kill skips the counter
 		return
 	var take_cut : bool = r.m_per_hit[1] < pattern[0] or r.m_hits[1] < pattern[1]
@@ -251,14 +252,14 @@ func _push_hp(r: Dictionary) -> void:
 		bar.max_value = mmax
 	if CombatState.current_state != CombatState.State.PLAYER_PLANNING:
 		_hunter_hp_text.text = "%d/%d" % [php, pmax]
-		_mark_hp_text.text = "%d/%d" % [mhp, mmax]
+		var shown : int = mhp - (_monster.hp.overkill if _monster and _monster.hp else 0)   # owner 12-21: overkill reads as negative HP
+		_mark_hp_text.text = "%d/%d" % [shown, mmax]
 		return
-	var commit_total : int = r.commit_ignite + r.commit_resonance + r.commit_other   # commit payouts land before the attack
-	var kill : bool = r.deal[0] + commit_total >= mhp
+	var kill : bool = r.deal_total[0] >= mhp   # commit payouts land before the attack
 	var p_lo : int = php if kill else maxi(php - r.take[1], 0)
 	var p_hi : int = php if kill else maxi(php - r.take[0], 0)
-	var m_lo : int = maxi(mhp - r.deal[1] - commit_total, 0)
-	var m_hi : int = maxi(mhp - r.deal[0] - commit_total, 0)
+	var m_lo : int = mhp - r.deal_total[1]   # no floor: the preview shows overkill as negative HP (the bar clamps itself)
+	var m_hi : int = mhp - r.deal_total[0]
 	_hunter_loss.value = php
 	_hunter_fill.value = p_lo
 	_mark_loss.value = mhp
@@ -391,7 +392,7 @@ func _on_monster_hp_changed(current: int, maximum: int) -> void:
 	if CombatState.current_state in [CombatState.State.PLAYER_PLANNING, CombatState.State.ROUND_START]:
 		return
 	_tween_bar_pair(_mark_fill, _mark_loss, current)
-	_mark_hp_text.text = "%d/%d" % [current, maximum]
+	_mark_hp_text.text = "%d/%d" % [current - (_monster.hp.overkill if _monster and _monster.hp else 0), maximum]   # overkill reads as negative HP
 
 
 ## Drains the hunter's bar as hits land.

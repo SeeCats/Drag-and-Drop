@@ -63,45 +63,49 @@ func effect(event: GameEvent) -> bool:
 func _on_commit(ev: CommitEvent) -> bool:
 	var v : int = _value()
 	var penetrating : bool = ev.anti_element() == Rollables.Element.BLUE
+	if (kind == Kind.RES_SPREAD) == ev.followup:
+		return false   # owner 12-23: Resonance spread stages a write on the placement pass; every other commit suffix reads the final board on the payout pass
 	match kind:
 		Kind.IGNITE_TEMPO:
 			if penetrating and not ev.ignite_tick_list.is_empty():
-				ev.monster_damage += _sum(ev.ignite_tick_list) * v
+				ev.add_payout("ignite", _sum(ev.ignite_tick_list) * v)
 				return true
 		Kind.FIRE_FLOOD:
 			var count : int = ev.ignite_tick_list.size()
 			if ev.attack_element() == Rollables.Element.RED and count > 0 and count < v:
-				ev.monster_damage += (v - count) * ev.red_min()
+				ev.add_payout("ignite", (v - count) * ev.red_min())
 				return true
 		Kind.MARKED_IGNITE:
 			var red : DiceResource = ev.die_of(Rollables.Element.RED)
 			if red and red.current_token.glyph == glyph_a and not ev.ignite_tick_list.is_empty():
-				ev.monster_damage += red.current_token.pips * ev.ignite_tick_list.size()
+				ev.add_payout("ignite", red.current_token.pips * ev.ignite_tick_list.size())
 				return true
 		Kind.RESONANT_FLARE:
 			if not ev.detonation_list.is_empty() and not ev.ignite_tick_list.is_empty():
-				ev.monster_damage += _sum(ev.ignite_tick_list) * ev.detonation_list.size()
+				ev.add_payout("ignite", _sum(ev.ignite_tick_list) * ev.detonation_list.size())
 				return true
 		Kind.RES_ECHO:
 			if penetrating and not ev.detonation_list.is_empty():
-				ev.monster_damage += _sum(ev.detonation_list) * v
+				ev.add_payout("resonance_dice", _sum(ev.detonation_list) * v)
 				return true
 		Kind.VULN_BURN:
 			var vulns : int = ev.count_glyph(TokenWrite.Row.MONSTER, glyph_a)
 			if vulns > 0:
-				ev.monster_damage += vulns * ev.red_min()
+				ev.add_payout("vuln", vulns * ev.red_min())
 				return true
 		Kind.VOL_FINISHER:
 			if penetrating:
 				return false   # the interpreter already pops
 			var pop : int = 0
-			for token in ev.monster_token_list:
+			for i in ev.monster_token_list.size():
+				var token : Token = ev.monster_token_list[i]
 				if token.glyph == glyph_a:
 					pop += token.pips * ev.blue_value() * token.bonus_mult
 			if pop > 0 and pop >= ev.monster_hp:
-				ev.monster_damage += pop
+				ev.add_payout("volatility", pop)
 				if not ev.dry:
-					for token in ev.monster_token_list:
+					for i in ev.monster_token_list.size():
+						var token : Token = ev.monster_token_list[i]
 						if token.glyph == glyph_a:
 							token.expire()
 				return true
@@ -118,7 +122,7 @@ func _on_commit(ev: CommitEvent) -> bool:
 			if ev.action.get("type") != "swap" or ev.dry:
 				return false
 			var moved_die : DiceResource = ev.dice_list[ev.action.to]
-			if moved_die.current_token.glyph == glyph_a and randi_range(1, 100) <= v:
+			if moved_die.current_token.glyph == glyph_a and RunState.keyed_rng([id, "spread"]).randi_range(1, 100) <= v:
 				var write := TokenWrite.new()
 				write.glyph = glyph_a
 				write.row = TokenWrite.Row.DICE
@@ -131,9 +135,9 @@ func _on_commit(ev: CommitEvent) -> bool:
 			var a : Token = ev.dice_list[ev.action.to].current_token
 			var b : Token = ev.dice_list[ev.action.from].current_token
 			if a.glyph == glyph_a and b.glyph == glyph_a:
-				var damage : int = ev.green_max() + a.pips + b.pips
+				var damage : int = (ev.green_max() + a.pips) + (ev.green_max() + b.pips)   # owner 12-21: each token deals its own instance, one detonation
 				ev.detonation_list.append(damage)
-				ev.monster_damage += damage
+				ev.add_payout("resonance_dice", damage)
 				if not ev.dry:
 					a.expire()
 					b.expire()
@@ -145,7 +149,7 @@ func _on_commit(ev: CommitEvent) -> bool:
 				if token.glyph == glyph_b:
 					var damage : int = ev.green_max() + token.pips
 					ev.detonation_list.append(damage)
-					ev.monster_damage += damage
+					ev.add_payout("resonance_dice", damage)
 					if not ev.dry:
 						token.expire()
 			return true

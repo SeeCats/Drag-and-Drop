@@ -21,7 +21,7 @@
   arithmetic shown, never gauges.
 - Die-tokens float beside the die (`+1`, 26px); slot-tokens sit by the slot caption (`M` letterform).
 
-> **Branch 6 "Party" (2026-12-20):** built as `combat/party/party.tscn` from `docs/combat-ui-mock-branch6/ui-spec-branch6.md`, plus owner placements 12-20: incoming-token box centred on x 960 at y 866–906 (just above the verdict); Mods button bottom-right as below; monster token badges as white subscripts at each number's bottom-right; win / loss flash centred at y 456–504; Deal-line icons 36px. The voyage loads Branch 6 since 2026-12-21 (owner); Branch 5 below is kept as the fallback layout (`pc.tscn`).
+> **Branch 6 "Party" (2026-12-20):** built as `combat/party/party.tscn` from `docs/combat-ui-mock-branch6/ui-spec-branch6.md`, plus owner placements 12-20 (the incoming-token box placed then at y 866–906 was replaced 12-21 by ghosts: each token about to land shows dimmed, 40px above its spot's ordinary token, hover lists what lands there and when); Mods button bottom-right as below; monster token badges as white subscripts at each number's bottom-right; win / loss flash centred at y 456–504; Deal-line icons 36px. The voyage loads Branch 6 since 2026-12-21 (owner); Branch 5 below is kept as the fallback layout (`pc.tscn`).
 
 ## 2. Layout — Branch 5 "type scale + rhythm" (layout of record since 2026-12-08)
 
