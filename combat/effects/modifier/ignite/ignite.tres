@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_glyph")
 id = "ignite"
+base_pips = 1
 description = "Ignite {pips}: each commit, deals Red's minimum + {pips} to the monster, ignoring its anti."
 texture = ExtResource("2_art")
 color = Color(1, 0, 1, 1)

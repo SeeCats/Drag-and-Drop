@@ -11,4 +11,4 @@ slot_glyph = ExtResource("3_glyph")
 id = "resonance_effect"
 base_mod = true
 description = "resonance interpreter (always on)"
-trigger_list = 16
+trigger_list = 18

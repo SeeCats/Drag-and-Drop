@@ -9,4 +9,4 @@ id = "resonance_slot"
 texture = ExtResource("2_art")
 color = Color(0.552941, 0.745098, 0.192157, 1)
 container = false
-description = "Resonance {pips}: when a die with die Resonance sits here at commit, both detonate: each deals Green's maximum + its own pips, then they are gone."
+description = "Slot Resonance: a die carrying Resonance that sits here at commit detonates."

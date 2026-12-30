@@ -9,4 +9,4 @@ id = "resonance_dice"
 texture = ExtResource("2_art")
 color = Color(0.552941, 0.745098, 0.192157, 1)
 container = false
-description = "Resonance {pips}: on a slot with slot Resonance at commit, both detonate: each deals Green's maximum + its own pips, then they are gone."
+description = "Resonance {pips}: puts a slot Resonance on a random slot each round. On that slot at commit, it deals Green's maximum + {pips} and is used up."

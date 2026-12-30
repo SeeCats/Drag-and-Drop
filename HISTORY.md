@@ -1,3 +1,21 @@
+## 2026-12-30 (Code Claude, also acting for Design at the owner's request — trigger tiers, families, Resonance)
+
+- Owner: file the 12-27 tier thoughts as rulings and build them, GDD included. 33% Vuln (colour in BASE), Puncture (colour in MULT); 22% Ignite, Resonance, Anti mark; 11% Volatility (Blue swaps), Shield. Eased Vuln / Puncture add one random extra colour. Roster "Owner rulings 12-30"; GDD §5 new paragraph "Generator rate tiers", token law and element-theme lines.
+- Built with it: Mark, Lucky and Stability leave the generators and floor 1's rooms (11 families); every token on a player slot lasts one round; Shield lands on slots only; the Resonance rework (inbox `2026.12.27_00.26_GDD.md`).
+- Fixed: two eased pair triggers with the same meaning ("swap Red and Green" / "Green and Red") counted as different cards.
+- Checked headless in Godot 4.8: every trigger's rate over all 54 arrangement × move cases, 18,900 offer picks, and 60 combat rounds on the Party screen where the Resonance preview matched the damage dealt. Not played in-editor. Sims stale.
+- Undecided, with stand-ins in the build: Ignite's buff (+1 pip), which swap triggers go to Ignite and which to Resonance (all nine for both).
+- Not built: slot Lucky and slot Stability rules (12-29), since nothing places those tokens.
+- Watch: Volatility went from 33% to 11% five days after its die went from 1d6 to 1d4. A Shield landing on the Resonance copy's slot cancels that round's detonation.
+
+## 2026-12-30 (Code Claude + owner — suffixes out of the offers, generator cards fill the room)
+
+- Inbox `2026.12.26_00.06_GDD.md`: no suffix is offered (`BoonCatalog.OFFERED_SUFFIX_LIST`, empty; add an id to bring one back). Riposte was never built; its one code comment is gone. Gear needed no change: `Gear` already takes any two effects.
+- Owner ruling (Design should record it): without suffixes a token room showed one card, so it now shows up to three generator cards. Token not held: three different triggers. Held: pips upgrade, ease upgrade, then other triggers of the same rate tier, keeping the held pips tier, ease and target. `RunState.grant` replaces the held generator of the same token, because a changed trigger changes the id.
+- Checked headless in Godot 4.8 on the offer scripts (27,000 picks, no duplicate cards, never two generators of one token). Not played in-editor.
+- Open: a fully upgraded Ignite / Resonance / Volatility shows two cards (its rate tier has three triggers). When a suffix returns it takes generator places from the end of the list, so the ease and trigger cards go first. Mark, Lucky and Stability generators were removed later the same day (entry above).
+- Project moved to Godot 4.8 (owner); CLAUDE.md heading updated.
+
 ## 2026-12-30 (Design Claude + owner — floor 2 test monster)
 
 - Owner: a test monster for accumulated mod power that also reads defence. HP 45, alternating 6×2 armor 3 and 2×6 armor 3. `docs/monster-list-2026-12-09.md`, new section "Floor 2 test monster". Owner called name, placement and schedule moot; Design defaults (placeholder name Moot, floor 1 hard list, no floor 2 schedule) handed to Code in `docs/inbox/2026.12.30_14.31_GDD.md`.

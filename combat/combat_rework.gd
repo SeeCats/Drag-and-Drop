@@ -600,8 +600,8 @@ func _fire_token_death(old: Token, write: TokenWrite) -> void:
 func _land_on(cell: Token, write: TokenWrite, round_offset: int) -> void:
 	cell.glyph = write.glyph
 	cell.duration = write.duration
-	if write.glyph == BoonCatalog.G["shield"] and write.row != TokenWrite.Row.MONSTER:
-		cell.duration = 1   # owner 12-22: a player Shield walls one round, then _tick_board consumes it (monster Shields not ruled)
+	if write.row == TokenWrite.Row.SLOT:
+		cell.duration = 1   # every token on a player slot lasts one round; _tick_board removes it at round end
 	cell.bonus_mult = write.bonus_mult
 	cell.lucky = write.lucky
 	var die_size : int = write.glyph.die_size + write.die_size_bonus if write.glyph.die_size > 0 and not write.flat_value else 0

@@ -121,6 +121,19 @@ The definite list for porting. Source: the 11-28 launch ruling ("the current tok
 * Open after these rulings: nothing in the game places Lucky, Stability or Mark yet. The source of temporary bonuses is undecided (12-26 open item; candidates on record: a permanent token making a copy, residue of a consumed token, laid by a hit, laid by the monster).
 * Ideas filed the same day in `modifier_dump.md`, Owner inbox, not rulings: charge token, pair token comparing two dice, decaying tokens, Clone.
 
+## Owner rulings 12-30
+
+* **Trigger tiers changed** (owner 12-30; first written as thoughts on 12-27). Replaces the 12-21 / 12-22 tiers and the 12-22 colour matching (Red → Ignite, Green → Resonance, Blue → Volatility):
+  * 33%: Vuln, a colour in BASE (was 22%). Puncture, a colour in MULT (was 22%). Keyed by slot: each token has one card per colour.
+  * 22%: Ignite and Resonance, the swap triggers (both were 33%). Anti mark stays.
+  * 11%: Volatility, ordered colour swaps that include Blue (was 33%). Shield stays.
+  * No generator reads the colour in ANTI.
+* **Ease for Vuln and Puncture** (owner 12-30): one extra colour, picked by the card at random ("when you attack with fire or cold"). Replaces "colour not in ANTI" and "colour not in BASE". Other eased forms are unchanged.
+* **Token room cards** (owner 12-30): token not held, three different triggers. Token held, its possible upgrades (pips, ease), then other triggers of the same tier fill up to three. A changed trigger keeps the pips tier, the ease and the target (Code reading). Replaces "1 generator + 2 suffixes" (12-17) while suffixes are retired.
+* **Families: 11** (from 12-26 and 12-29): Mark, Lucky and Stability have no generator and no room.
+* **Resonance working readings built as written** (12-27): the slot copy appears at round start, and each Resonance dice makes its own copy, rolled separately.
+* Undecided: the Ignite buff (built as +1 pip, a tick of 3 on base dice); which swap triggers go to Ignite and which to Resonance (built as all nine for both); Volatility's cards (built as all four Blue swaps, since a fresh room shows three different triggers).
+
 ## Open (owner to rule before the mark port)
 
 * Mark (base N, pips, re-roll timing and hosting ruled 12-10, see above): Conditional pool gets a Mark variant (10 variants instead of 9).

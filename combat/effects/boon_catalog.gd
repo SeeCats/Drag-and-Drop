@@ -2,9 +2,10 @@ extends RefCounted
 class_name BoonCatalog
 
 # Builds every boon the offer screen can show (launch roster 12-08 + owner rulings 12-10), in code from tables.
-# Token generators: one per token (owner 12-22); an offer for a held token's generator is its pips upgrade (tier + 1, up to 4).
+# Token generators: one per token (owner 12-22); a held token's offers are its pips upgrade, its ease upgrade and other triggers of the same rate tier (owner 12-30).
 # Triggers are tiered by token (TRIGGER_RATE); value-reading, fight-start and monster-empty triggers are retired (owner 12-21 / 12-22).
-# Not built yet: Riposte, Anti mark breach (monsters have no shield yet). The pips suffixes left the pool 12-22 (they became generator upgrades).
+# Not built yet: Anti mark breach (monsters have no shield yet). The pips suffixes left the pool 12-22 (they became generator upgrades).
+# Every other suffix left the pool 12-26; OFFERED_SUFFIX_LIST names the ones allowed back.
 
 const G := {
 	"ignite": preload("res://combat/effects/modifier/ignite/ignite.tres"),
@@ -24,7 +25,8 @@ const G := {
 	"stat": preload("res://combat/effects/modifier/stat/stat.tres"),
 }
 const ENEMY_FAMILIES : Array[String] = ["ignite", "volatility", "vuln", "puncture", "anti_mark"]
-const PLAYER_FAMILIES : Array[String] = ["lucky", "stability", "resonance_dice", "shield", "mark"]
+## Lucky, Stability and Mark have no generator: they exist only as one-round slot bonuses (owner 12-26 / 12-29)
+const PLAYER_FAMILIES : Array[String] = ["resonance_dice", "shield"]
 ## dice-family glyph id → the die colour its mods reshape (owner 12-17: each colour is its own family)
 const DICE_FAMILY : Dictionary = {"red_dice": Rollables.Element.RED, "green_dice": Rollables.Element.GREEN, "blue_dice": Rollables.Element.BLUE}
 
@@ -36,6 +38,9 @@ const T_MPROJ : int = 1 << Effect.Trigger.MONSTER_PROJECT
 const T_DEATH : int = 1 << Effect.Trigger.TOKEN_DEATH
 const T_TROLL : int = 1 << Effect.Trigger.TOKEN_ROLL
 const T_LEDGER : int = 1 << Effect.Trigger.LEDGER
+
+## ids of the suffixes that can be offered; the rest of SUFFIXES and STABLE_ANTI is retired
+const OFFERED_SUFFIX_LIST : Array[String] = []
 
 # [id, kind, glyph_a, glyph_b, values (index = tier), trigger bits, max tier, description]
 const SUFFIXES : Array = [
@@ -96,10 +101,14 @@ const STATS : Array = [
 static func eligible(held: Callable, include_generators: bool = true) -> Array:
 	var out : Array = []
 	for row in SUFFIXES:
+		if row[0] not in OFFERED_SUFFIX_LIST:
+			continue
 		var suffix := _suffix(row[0], row[1], row[2], row[3], row[4], row[5], row[7])
 		if _hybrid_unlocked(suffix):
 			_offer_tiered(out, held, suffix, row[6])
 	for row in STABLE_ANTI:
+		if row[0] not in OFFERED_SUFFIX_LIST:
+			continue
 		var e := _suffix(row[0], SuffixEffect.Kind.STABLE_ANTI, "stability", "", [0, 1, 2, 3], T_PATTERN, "while a Stability is on your board and you are %s, ANTI +{value}" % row[2])
 		e.mode = row[1]
 		_offer_tiered(out, held, e, 3)
@@ -115,24 +124,21 @@ static func eligible(held: Callable, include_generators: bool = true) -> Array:
 			_offer_tiered(out, held, s, 3)
 	_offer_dice_mods(out, held)
 	if include_generators:
-		_offer_generators(out, held)
+		_offer_generators(out)
 	return out
 
 
-# Owner 12-17: a token family shows 1 generator + 2 of its suffixes / pip mods; a dice or stat family shows 3 of its mods.
+# A token family shows up to 2 of its offered suffixes and fills the rest with generator cards (owner 12-30); a dice or stat family shows 3 of its mods.
 # A family that runs dry shows fewer cards; empty slots are never filled from another family.
 ## The boon offer for a room's family ({effect, tier}), generator first.
 static func family_offer(family: Glyph, held: Callable) -> Array:
 	var card_list : Array = eligible(held, false).filter(func(offer): return in_family(offer.effect, family))
 	RunState.shuffle_with(card_list, RunState.stream("offer"))
 	var token_family : bool = _family_id(family) in ENEMY_FAMILIES + PLAYER_FAMILIES
-	var out : Array = []
-	if token_family:
-		var generator = _family_generator(family, held)
-		if generator:
-			out.append(generator)
-	out.append_array(card_list.slice(0, 2 if token_family else 3))
-	return out
+	if not token_family:
+		return card_list.slice(0, 3)
+	var suffix_card_list : Array = card_list.slice(0, 2)
+	return _generator_card_list(family).slice(0, 3 - suffix_card_list.size()) + suffix_card_list
 
 
 # Hybrid suffixes belong to both of their glyphs' families (owner 12-17).
@@ -184,23 +190,46 @@ static func _family_id(glyph: Glyph) -> String:
 	return "resonance_dice" if glyph.id == "resonance_slot" else glyph.id
 
 
-# Owner 12-22: one generator per token; while one is held, its offer is an upgrade, pips (next tier, up to the token's max_tier()) or ease
-# (one step: an eased copy at the same tier, which replaces the held one on grant), drawn evenly from what is left. Target is not designed.
-## One generator card for a token family: an upgrade of the held one, or a fresh tier-1 one.
-static func _family_generator(family: Glyph, _held: Callable):
+# One generator per token: every card here replaces the held one when granted (RunState.grant).
+# Not held: three different triggers. Held: the pips upgrade, the ease upgrade, then other triggers of the token's rate tier fill up to three.
+# A changed trigger keeps the held pips tier, ease and target.
+# Triggers are compared by their wording, because several eased triggers fire on the same moves.
+## Up to three generator cards ({effect, tier}) for a token family.
+static func _generator_card_list(family: Glyph) -> Array:
 	var family_id : String = _family_id(family)
+	var held_generator : GeneratorEffect = null
+	var card_tier : int = 1
 	for grant in RunState.granted_list:
 		if grant.effect is GeneratorEffect and _family_id(grant.effect.glyph) == family_id:
-			var held_generator : GeneratorEffect = grant.effect
-			var upgrade_list : Array = []
-			if grant.tier < held_generator.max_tier():
-				upgrade_list.append({"effect": held_generator, "tier": grant.tier + 1})
-			if not held_generator.eased:
-				var eased_copy : GeneratorEffect = held_generator.duplicate()
-				eased_copy.eased = true
-				upgrade_list.append({"effect": eased_copy, "tier": grant.tier})
-			return RunState.pick_from(upgrade_list, RunState.stream("offer"))
-	return {"effect": _random_generator(family_id), "tier": 1}
+			held_generator = grant.effect
+			card_tier = grant.tier
+	var out : Array = []
+	var phrase_list : Array[String] = []
+	if held_generator:
+		phrase_list.append(held_generator._trigger_phrase())
+		if card_tier < held_generator.max_tier():
+			out.append({"effect": held_generator, "tier": card_tier + 1})
+		if not held_generator.eased:
+			var ease_option_list : Array = []
+			for option in _trigger_options(family_id, true):
+				var same_trigger : bool = option.slice(0, 3) == [held_generator.trigger, held_generator.key_by, held_generator.key_value]
+				if same_trigger and (TRIGGER_RATE[family_id] == 33 or option[3] == held_generator.key_value_b):
+					ease_option_list.append(option)
+			var ease_option : Array = RunState.pick_from(ease_option_list, RunState.stream("offer"))
+			out.append({"effect": _random_generator(family_id, ease_option, held_generator, true), "tier": card_tier})
+	var eased : bool = held_generator != null and held_generator.eased
+	var option_list : Array = _trigger_options(family_id, eased)
+	RunState.shuffle_with(option_list, RunState.stream("offer"))
+	for option in option_list:
+		if out.size() >= 3:
+			break
+		var generator : GeneratorEffect = _random_generator(family_id, option, held_generator, eased)
+		var phrase : String = generator._trigger_phrase()
+		if phrase in phrase_list:
+			continue
+		phrase_list.append(phrase)
+		out.append({"effect": generator, "tier": card_tier})
+	return out
 
 
 ## Adds a tiered boon at held tier + 1 unless it is at its cap.
@@ -261,41 +290,48 @@ static func _offer_two_axis(out: Array, held: Callable, mod: DiceModEffect, text
 	out.append({"effect": mod, "tier": next})
 
 
-## Adds one generator card per token: the held one's next pips upgrade, or a fresh one.
-static func _offer_generators(out: Array, held: Callable) -> void:
+## Adds one generator card per token, drawn from the cards its family room would show.
+static func _offer_generators(out: Array) -> void:
 	for family in ENEMY_FAMILIES + PLAYER_FAMILIES:
-		var card = _family_generator(G[family], held)
+		var card = RunState.pick_from(_generator_card_list(G[family]), RunState.stream("offer"))
 		if card:
 			out.append(card)
 
 
-# Owner 12-21 / 12-22 (inbox 2026.12.22_16.46): a token rolls only the triggers of its rate tier (rates for a player choosing
-# uniformly among the 9 moves). 33%: its colour in ANTI / BASE / MULT. 22%: the keyed swaps and rotate. 11%: one exact move.
+# A token rolls only the triggers of its rate tier (rates for a player choosing uniformly among the 9 moves; tiers owner 12-30).
+# 33%: a colour in the token's slot. 22%: the keyed swaps. 11%: one exact move.
 const TRIGGER_RATE : Dictionary = {
-	"ignite": 33, "resonance_dice": 33, "volatility": 33,
-	"vuln": 22, "stability": 22, "puncture": 22, "lucky": 22, "anti_mark": 22,
-	"mark": 11, "shield": 11,
+	"vuln": 33, "puncture": 33,
+	"ignite": 22, "resonance_dice": 22, "anti_mark": 22,
+	"volatility": 11, "shield": 11,
 }
-## the colour each 33% token reads (Red → Ignite, Green → Resonance, Blue → Volatility; owner 12-22)
-const RATE_33_COLOR : Dictionary = {"ignite": 0, "resonance_dice": 1, "volatility": 2}
+## the slot each 33% token reads (0 = BASE, 1 = MULT)
+const RATE_33_SLOT : Dictionary = {"vuln": 0, "puncture": 1}
 
 
+# Eased 33% options carry a second colour in key_value_b, one option per extra colour; the other tiers' options are the same eased or not.
+# Volatility's exact moves are only the colour swaps that include Blue.
 ## A token's trigger options as [cue, key_by, key_value, key_value_b], each weighing the same.
-static func _trigger_options(family_id: String) -> Array:
+static func _trigger_options(family_id: String, eased: bool = false) -> Array:
 	var C := GeneratorEffect.Cue
 	var K := GeneratorEffect.KeyBy
 	var out : Array = []
 	match TRIGGER_RATE.get(family_id, 22):
 		33:
-			var colour : int = RATE_33_COLOR[family_id]
-			out.append([[C.BLOCKING, C.EVADING, C.PENETRATING][colour], K.NONE, 0, 0])
-			out.append([[C.ATTACK_FIRE, C.ATTACK_LIGHTNING, C.ATTACK_COLD][colour], K.NONE, 0, 0])
-			out.append([C.MULT_COLOR, K.COLOR, colour, 0])
+			for colour in 3:
+				var cue : int = [C.ATTACK_FIRE, C.ATTACK_LIGHTNING, C.ATTACK_COLD][colour] if RATE_33_SLOT[family_id] == 0 else C.MULT_COLOR
+				for extra_colour in ([(colour + 1) % 3, (colour + 2) % 3] if eased else [0]):
+					out.append([cue, K.COLOR, colour, extra_colour])
 		22:   # owner 12-22: picked colour, starting slot, landing slot (3 each); displaced colour and rotate are cut
 			for value in 3:
 				out.append([C.SWAP, K.COLOR, value, 0])
 				out.append([C.SWAP, K.SLOT, value, 0])
 				out.append([C.SWAPPED, K.SLOT, value, 0])
+		11 when family_id == "volatility":
+			var blue : int = Rollables.Element.BLUE
+			for other in [Rollables.Element.RED, Rollables.Element.GREEN]:
+				out.append([C.SWAP_COLOR_PAIR, K.COLOR, blue, other])
+				out.append([C.SWAP_COLOR_PAIR, K.COLOR, other, blue])
 		11:
 			for cue in [C.PASS, C.ROTATE_RIGHT, C.ROTATE_LEFT]:
 				out.append([cue, K.NONE, 0, 0])
@@ -307,27 +343,32 @@ static func _trigger_options(family_id: String) -> Array:
 	return out
 
 
-# family_id "" = any token.
-## One random generator card: a token, then one of its tier's triggers (uniform), then a t1 target.
-static func _random_generator(family_id: String = "") -> GeneratorEffect:
+# family_id "" = any token; an empty option = a random trigger of the token's rate tier.
+# With a held generator, the new one keeps its target.
+## Builds one generator: a token, a trigger option and a target.
+static func _random_generator(family_id: String = "", option: Array = [], held_generator: GeneratorEffect = null, eased: bool = false) -> GeneratorEffect:
 	var g := GeneratorEffect.new()
 	var family : String = family_id if family_id != "" else RunState.pick_from(ENEMY_FAMILIES + PLAYER_FAMILIES, RunState.stream("offer"))
-	var option : Array = RunState.pick_from(_trigger_options(family), RunState.stream("offer"))
+	if option.is_empty():
+		option = RunState.pick_from(_trigger_options(family), RunState.stream("offer"))
 	g.trigger = option[0]
 	g.key_by = option[1]
 	g.key_value = option[2]
 	g.key_value_b = option[3]
+	g.eased = eased
 	var enemy : bool = family in ENEMY_FAMILIES
 	g.glyph = G[family]
 	g.slot_glyph = G["resonance_slot"] if family == "resonance_dice" else G[family]
 	g.enemy = enemy
 	var T := GeneratorEffect.Target
-	if enemy:
+	if held_generator:
+		g.target_t1 = held_generator.target_t1
+	elif enemy:
 		g.target_t1 = RunState.pick_from([T.RANDOM_CHIP, T.EMPTY_CHIP], RunState.stream("offer"))   # owner 12-17: t1 never aims at a cell holding a token
 	elif family == "resonance_dice":
-		g.target_t1 = T.RANDOM_POSITION   # owner 12-22: Resonance always lands on a random die or slot (it needs both halves)
+		g.target_t1 = T.RANDOM_DIE   # owner 12-27: the generator places the dice token only; ResonanceEffect makes the slot copy
 	else:
-		g.target_t1 = RunState.pick_from([T.RANDOM_POSITION, T.RANDOM_DIE, T.RANDOM_SLOT, T.EMPTY_DIE, T.EMPTY_SLOT], RunState.stream("offer"))
+		g.target_t1 = RunState.pick_from([T.RANDOM_SLOT, T.EMPTY_SLOT], RunState.stream("offer"))   # owner 12-26: Shield lands on slots only
 	g.trigger_list = GeneratorEffect.trigger_bits(g.trigger)
 	g.id = "gen_%s_%s_%d_%d_%d_%d" % [family, GeneratorEffect.Cue.keys()[g.trigger].to_lower(), g.key_by, g.key_value, g.key_value_b, g.target_t1]
 	g.description = "token generator"

@@ -1,12 +1,12 @@
 extends Effect
 class_name GeneratorEffect
 
-# One token generator card: trigger × target × token. Triggers are tiered by token (owner 12-21 / 12-22, inbox 2026.12.22_16.46):
-# Ignite / Resonance / Volatility read their colour's place (ANTI, BASE, MULT); Vuln / Stability / Puncture / Lucky / Anti mark the keyed
-# swaps and rotate; Mark / Shield one exact move. No trigger or target reads a die value (owner 12-21), so every landing is known when the move is staged.
+# One token generator card: trigger × target × token. Triggers are tiered by token (tiers owner 12-30):
+# Vuln reads the colour in BASE and Puncture the colour in MULT; Ignite / Resonance / Anti mark the keyed swaps; Volatility / Shield one exact move.
+# No trigger or target reads a die value (owner 12-21), so every landing is known when the move is staged.
 # Upgrades (owner 12-22, inbox 2026.12.22_20.34): tier = pips level (tier 1 base, up to tier 4); `eased` = the one-step ease upgrade
 # (each trigger's eased form fires about twice as often). Target upgrades are not designed; it always places on target_t1.
-# Retired cues (FIGHT_START, ROUND_TOP, MONSTER_EMPTY, BASE_HIGHEST, MULT_HIGHEST) and value targets stay in the enums so logged ids keep their numbers; nothing rolls them.
+# Retired cues (BLOCKING, EVADING, PENETRATING, FIGHT_START, ROUND_TOP, MONSTER_EMPTY, BASE_HIGHEST, MULT_HIGHEST) and value targets stay in the enums so logged ids keep their numbers; nothing rolls them.
 
 enum Cue {
 	FIGHT_START, ROUND_TOP, MONSTER_EMPTY,
@@ -34,6 +34,7 @@ enum KeyBy { NONE, COLOR, SLOT }
 @export var key_by : KeyBy = KeyBy.NONE
 @export var key_value : int = 0
 ## SWAP_COLOR_PAIR / SWAP_SLOT_PAIR: the drop side (the die colour or slot the picked die is dropped on); key_value is the picked side
+## ATTACK_* / MULT_COLOR when eased: the second colour that also fires
 @export var key_value_b : int = 0
 ## the ease upgrade: the trigger fires on its eased form (one step only)
 @export var eased : bool = false
@@ -68,6 +69,7 @@ const TARGET_TEXT : Dictionary = {
 }
 const ELEMENT_WORD : Array[String] = ["Red", "Green", "Blue"]
 const SLOT_WORD : Array[String] = ["BASE", "MULT", "ANTI"]
+const ATTACK_WORD : Array[String] = ["fire", "lightning", "cold"]
 
 
 ## "<Trigger>: place <token> on <target>" at the given tier, plus its pips upgrade.
@@ -117,23 +119,26 @@ func _swap_text() -> String:
 	return "when you swap out of %s" % SLOT_WORD[key_value] if trigger == Cue.SWAP else "when %s rerolls" % SLOT_WORD[key_value]
 
 
-# Owner 12-22 (launch roster "Ease upgrade"): 33% → about 66%, 22% → 44%, 11% → 22% (pass / rotates → 33%).
-## The eased trigger in words; the 33% forms are plain placeholders ("Red not in MULT").
+# Eased rates: 33% → 66% (one extra colour), 22% → 44%, 11% → 22% (pass / rotates → 33%).
+# Pairs are always worded in the same order, so two cards with the same trigger read the same.
+## The eased trigger in words.
 func _eased_phrase() -> String:
 	var colour : String = ELEMENT_WORD[key_value] if key_value < 3 else ""
+	var first : int = mini(key_value, key_value_b)
+	var second : int = maxi(key_value, key_value_b)
 	match trigger:
 		Cue.BLOCKING, Cue.EVADING, Cue.PENETRATING:
 			return "when %s is not in MULT" % ELEMENT_WORD[_mode_colour()]
 		Cue.ATTACK_FIRE, Cue.ATTACK_LIGHTNING, Cue.ATTACK_COLD:
-			return "when %s is not in ANTI" % ELEMENT_WORD[_mode_colour()]
+			return "when you attack with %s or %s" % [ATTACK_WORD[first], ATTACK_WORD[second]]
 		Cue.MULT_COLOR:
-			return "when %s is not in BASE" % colour
+			return "when %s or %s is in MULT" % [ELEMENT_WORD[first], ELEMENT_WORD[second]]
 		Cue.SWAP, Cue.SWAPPED:
 			return "when %s is in a swap" % colour if key_by == KeyBy.COLOR else "when a swap touches %s" % SLOT_WORD[key_value]
 		Cue.SWAP_COLOR_PAIR:
-			return "when you swap %s and %s, either way" % [ELEMENT_WORD[key_value], ELEMENT_WORD[key_value_b]]
+			return "when you swap %s and %s, either way" % [ELEMENT_WORD[first], ELEMENT_WORD[second]]
 		Cue.SWAP_SLOT_PAIR:
-			return "when you swap between %s and %s, either way" % [SLOT_WORD[key_value], SLOT_WORD[key_value_b]]
+			return "when you swap between %s and %s, either way" % [SLOT_WORD[first], SLOT_WORD[second]]
 		Cue.PASS, Cue.ROTATE_RIGHT, Cue.ROTATE_LEFT:
 			return "when no die rerolls (pass or rotate)"
 	return TRIGGER_TEXT.get(trigger, "")
@@ -267,9 +272,9 @@ func _eased_fire_count(event: GameEvent, action: Dictionary) -> int:
 		Cue.BLOCKING, Cue.EVADING, Cue.PENETRATING:
 			return 1 if event.dice_list[1].element != _mode_colour() else 0
 		Cue.ATTACK_FIRE, Cue.ATTACK_LIGHTNING, Cue.ATTACK_COLD:
-			return 1 if event.dice_list[2].element != _mode_colour() else 0
+			return 1 if event.dice_list[0].element in [key_value, key_value_b] else 0
 		Cue.MULT_COLOR:
-			return 1 if event.dice_list[0].element != key_value else 0
+			return 1 if event.dice_list[1].element in [key_value, key_value_b] else 0
 		Cue.SWAP, Cue.SWAPPED:
 			if not swap:
 				return 0

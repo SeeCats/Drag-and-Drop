@@ -182,12 +182,17 @@ func held_tier(id: String) -> int:
 
 
 # Stacking stats append a new entry per pick; everything else replaces the held entry at its new tier.
+# A generator replaces the held generator of the same token, whatever its trigger (the id contains the trigger).
 ## Grants a boon for the rest of the run; max-HP gains raise current HP by the same amount.
 func grant(effect: Effect, tier: int) -> void:
 	var max_before : int = player_max_hp()
 	var stacks : bool = effect is StatEffect and (effect as StatEffect).stacks()
 	if not stacks:
 		var old = held_entry(effect.id)
+		if effect is GeneratorEffect:
+			for grant_entry in granted_list:
+				if grant_entry.effect is GeneratorEffect and grant_entry.effect.glyph.id == effect.glyph.id:
+					old = grant_entry
 		if old:
 			granted_list.erase(old)
 	effect.tier = tier
