@@ -1,0 +1,18 @@
+- VECTOR order-of-use: digital §2 Strong Attack (misses if enemy still has unused dice), Under Falling Skies 'placed now, resolved later in chosen order' (tabletop §1)
+- VECTOR lowest die decides: Marco Polo 'lowest die is the action value', Teotihuacan weakest worker (tabletop §1)
+- VECTOR compare to what is already there: Bora Bora 'must be lower than dice already placed', White Castle 'pay or receive the difference to the number you cover', Marco Polo favor track 'each next die >= previous' (tabletop §1)
+- VECTOR two slots relate: Sky Team Axis (difference tilts, persists), Engines (sum vs thresholds) (tabletop §1); Fortress die 'all four neighbours equal' (random-dice §4)
+- VECTOR exact sum / exact match: Kingsburg exact sum, Alien Artifact sum>=8 then resets, Pickomino steal on exact equal (tabletop §1,§3)
+- VECTOR sets: same-face groups beat high faces (tabletop §2 'same faces clump'), straights small/large, all different (King of Tokyo Complete Destruction), 'four is a failure' Three Times as Strong
+- VECTOR parity: digital §2 Dual Edge (even attack / odd defence), odd/even items, SpellRogue socket conditions
+- VECTOR leftover die: 'the unused sixth die is the damage' (tabletop §2 end), FORUM 'score the pips of another unused die', White Castle 'dice left on a bridge re-trigger'
+- VECTOR die wears: Under Falling Skies Robot (pips -1 per use, gone at 1), Decadent (-1 per use), Grow, Heavy (works for pips turns), Glass (once)
+- VECTOR reroll as trigger: digital §5 Loaded (+2 when rerolled), Hailstorm (reroll gives attack buff), 'reroll face' loops
+- VECTOR opposite face / flip: Polarity Device, Yin&Yang pairs, Cupped Hands flips lowest; Tweaker +-1 with no wrap
+- VECTOR locking: 'roll and lock', 'lock two first, never change them', Encased in Ice (a die frozen on a face until next turn, everyone uses it), Teotihuacan locked worker
+- VECTOR push-your-luck stop/continue: tabletop §6 whole section (Can't Stop, Zombie Dice, Farkle)
+- VECTOR number slot fed over turns: SpellRogue Countdown socket, three-slot attack queue pushing the oldest out (digital §7)
+- VECTOR draft/leftover: 'take the high one, the low ones go on a tray for others' (tabletop §4), 'two picked, the one left is done by everyone' (§1)
+- VECTOR value as waiting time: 'the pip is both the amount and the delay' (tabletop §3: big die arrives later)
+- VECTOR opponent-facing: Freeze Ray (a face has no effect this turn), Shrink Ray (one fewer die per token), 'a die sealed by colour' (tabletop §12)
+- VECTOR die as unit that levels: Teotihuacan worker die grows each use, ascends at 6 and returns to 1 (tabletop §10)

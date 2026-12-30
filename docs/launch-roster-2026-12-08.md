@@ -113,6 +113,14 @@ The definite list for porting. Source: the 11-28 launch ruling ("the current tok
 * **All suffixes retired for now** (owner 12-26): every token-effect mod leaves the offer pool, hybrids and the damage-type mods (Fire flood, Cold front, Charged base) included. They return one at a time, each reworked to fit the new hosting (permanent die tokens, one-round slot tokens). What stays: generators with their pips and ease upgrades, dice mods, stat mods. Gear (owner 12-26, for now): a gear piece is any two mods. Riposte is retired permanently (owner 12-26), not part of the suffixes that return.
 * Open: monster chip tokens under this rework.
 
+## Owner rulings 12-29
+
+* **Lucky and Stability become slot tokens** (owner 12-29): both retire as die tokens and exist only on slots, so they last one round like every slot token (12-26). Settles the 12-25 question of retiring them as token families. Consequences: Lucky's "no duration, never spent" rule (12-08, 12-09) ends, since a slot token expires each round; the player's permanent die tokens are now Resonance alone. Both are temporary bonuses only (owner 12-29): no generator family for either, the same standing as Mark.
+* **Slot Lucky when its die does not reroll** (owner 12-29, ruled): the die standing on the Lucky slot rolls once at commit and takes the new value only if it is higher. When the die is the swap's reroll, Lucky works as before (roll twice, keep the higher). This commit roll does not count as a reroll: "When Red rerolls" and "When no die rerolls" ignore it (the 12-22 definition stands, reroll = the swap's reroll). The preview shows the odds and the range, not the outcome (owner: "that much is ok").
+* **Slot Stability** (owner 12-29): the die standing on the Stability slot cannot roll lower than its current value. It covers one roll, whichever comes first: the swap's reroll at commit, or the next round's roll of all dice (owner: the round-start roll is the intended case). After that one roll the token is gone (owner: "blocks and bye-bye"), whether or not the roll came up lower. Replaces the 12-21 form that cost a pip per hold. Use: a good roll placed on the Stability slot is carried into the next round.
+* Open after these rulings: nothing in the game places Lucky, Stability or Mark yet. The source of temporary bonuses is undecided (12-26 open item; candidates on record: a permanent token making a copy, residue of a consumed token, laid by a hit, laid by the monster).
+* Ideas filed the same day in `modifier_dump.md`, Owner inbox, not rulings: charge token, pair token comparing two dice, decaying tokens, Clone.
+
 ## Open (owner to rule before the mark port)
 
 * Mark (base N, pips, re-roll timing and hosting ruled 12-10, see above): Conditional pool gets a Mark variant (10 variants instead of 9).

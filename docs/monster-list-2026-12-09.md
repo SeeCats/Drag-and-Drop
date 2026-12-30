@@ -93,6 +93,21 @@ Places a Toxic with 2 pips on a random player die at round start, every round. A
 
 Owner rejected a growth step for Poly Switch (its token growth replaces it); Ghost became an elite instead of an upgrade.
 
+## Floor 2 test monster (owner 2026-12-30)
+
+Purpose (owner): a monster to test the power of mods as they accumulate, which must also show how well a build holds up defensively. Not a finished floor 2 design.
+
+**Numbers (owner):** HP 45, the elite's 48 cut to 45 as the baseline. Pattern alternates 6×2 armor 3 → 2×6 armor 3. Placeholder name: Moot.
+
+By hand, monster min 1, player 20 HP:
+- Uncut it deals 12 a round.
+- 6×2 round: Red in ANTI takes 4, 6 or 8 (average 6); Green in ANTI takes 6 on any roll; Blue in ANTI takes 12.
+- 2×6 round: Red in ANTI takes 6 on any roll; Green in ANTI takes 10, 8, 6 or 2 (average 6.5); Blue in ANTI takes 12.
+- So a correct defence takes about 6 a round, and the player dies in round 4. The build has to deal 45 in three rounds, 15 a round, through armor 3, or bring its own defence.
+- Base dice with one die spent on defence deal about 6 a round, so about 18 of 45 before dying.
+
+Name, placement and schedule: the owner called all three moot (12-30). Design's defaults, handed to Code in `docs/inbox/2026.12.30_14.31_GDD.md`: placeholder name Moot; floor 1 hard list for now; no floor 2 schedule.
+
 ## Open
 - **Hello World (owner note 2026-12-09):** should be the very first monster of the game. Not designed yet.
 - Boss HP (sim).

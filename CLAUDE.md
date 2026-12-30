@@ -18,6 +18,7 @@ The user + a few **topic-focused Claude sessions** work this project. Work in yo
 - **UI** — `docs/ui-spec.md` and GDD §9. **UI work currently runs in the Code session** (Fable model suspended indefinitely 2026-06-12; a fresh cold Opus UI session underperformed at understanding/implementing UI, while Opus *with* this session's context handles it). `ui-spec.md` is **Code-maintained, user-directed**; color authority = ui-spec, mirrors `Swatch`. If a capable dedicated UI session returns, it reclaims this lane.
 
 **Inbox between sessions:** `docs/inbox/`. Any Claude leaving instructions for another session writes a new file there named `YYYY.MM.DD_HH.MM_SENDER.md` (local time, KST; sender `GDD`, `Code` or `UI`), e.g. `2026.12.18_19.50_GDD.md`. Read the files addressed to you at the start of every session and update each item's status (`open` / `in progress` / `done`). Format in `docs/inbox/README.md`.
+- **Reference library** (`docs/reference`, other games' rules, about 128,000 entries): search it with `docs/reference/tools/refsearch.py` as `docs/reference/SEARCH.md` says. When the owner says "sweep" or "바닥까지 긁어", read every entry by the sweep rules there.
 
 Shared rules:
 1. Canonical location: every concept is defined in exactly one place; everywhere else cites it — never restate.

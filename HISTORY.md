@@ -1,3 +1,16 @@
+## 2026-12-30 (Design Claude + owner — floor 2 test monster)
+
+- Owner: a test monster for accumulated mod power that also reads defence. HP 45, alternating 6×2 armor 3 and 2×6 armor 3. `docs/monster-list-2026-12-09.md`, new section "Floor 2 test monster". Owner called name, placement and schedule moot; Design defaults (placeholder name Moot, floor 1 hard list, no floor 2 schedule) handed to Code in `docs/inbox/2026.12.30_14.31_GDD.md`.
+
+## 2026-12-29 (Design Claude + owner — Lucky and Stability to slot tokens)
+
+- Owner: Lucky and Stability retire as die tokens and become slot tokens (one round). Launch roster "Owner rulings 12-29"; GDD §5 element-theme paragraph, one sentence added. Slot Lucky also acts when its die does not reroll: one roll at commit, kept only if higher, not counted as a reroll (owner 12-29; roster and GDD §4 "Lucky ×N"). Both are temporary bonuses with no generator, like Mark. Slot Stability: the die standing on it cannot roll lower than its current value, at the swap's reroll and at the next round's roll of all dice, then the token is gone (replaces the 12-21 hold-for-a-pip form). Correction the same day: Design had been reasoning as if player dice keep their values between rounds; they roll every round (GDD §2). Open: what places temporary bonuses. Clone idea filed in `modifier_dump.md` Owner inbox. No Code item yet.
+
+## 2026-12-29 (Design Claude + owner — reference search tool)
+
+- Owner: Claude does the searching in `docs/reference`, and there must be a way to force a full read however slow. Added `docs/reference/tools/refsearch.py` (find, scan, sweep with a ledger, show, note, status; no dependencies) and `docs/reference/SEARCH.md` (how to use it, the sweep rules, the owner's trigger words). Sweep ledgers and notes live in `docs/reference/tools/sweeps/`. CLAUDE.md: one pointer line under Coordination.
+- Owner 12-29: every search is saved to `docs/reference/search-results/`, named by date and topic (rule added to SEARCH.md). First file: `2026.12.29_14.38_token-grammar-vectors.md`. Three owner ideas from it filed in `modifier_dump.md` Owner inbox: charge token, pair token comparing two dice, decaying tokens (later). Tool fix: a sweep keeps the folder filter it started with.
+
 ## 2026-12-27 (Design Claude + owner — Resonance rework)
 
 - Resonance: permanent die token makes a one-round slot Resonance on a random slot each round; on detonation only the die token deals damage (Green's max + pips) and is consumed (owner 12-27). Replaces the 12-21 both-tokens rule; GDD §5 element-theme paragraph and launch roster updated. Code item `docs/inbox/2026.12.27_00.26_GDD.md`.
