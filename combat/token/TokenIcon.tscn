@@ -24,7 +24,6 @@ autowrap_mode = 0
 script = ExtResource("1_icon")
 glyph = ExtResource("2_pmqav")
 pips = 1
-duration = -1
 
 [node name="Glow" type="TextureRect" parent="." unique_id=413883906]
 show_behind_parent = true

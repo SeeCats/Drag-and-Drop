@@ -2,10 +2,10 @@
 extends RichLabel
 class_name TokenIcon
 
-# Dumb view for one token, rendered as one rich-text line: [img] glyph + ×N duration.
-# Intensity does NOT render here (owner's StS-style ruling): what a token is WORTH is build-defined and displays on the build side, once — tokens only show the per-instance number, duration.
+# Dumb view for one token, rendered as one rich-text line: the glyph, plus the current roll for a die-valued token.
+# Intensity does NOT render here (owner's StS-style ruling): what a token is WORTH is build-defined and displays on the build side, once.
 # The controller pushes data in; this never reads game state.
-# Duration render rule: ≥1 shows "×N" (×1 included — owner's call); INFINITE and 0 show nothing (owner 12-17: tokens are permanent by default, so "∞" was noise).
+# A token's remaining rounds never render on the badge.
 # `pips` is DORMANT, kept pending Design's reconciliation with the crit draft's rolled-per-mark bonus dice; if that survives, pips returns as the rare exception display.
 
 ## duration sentinel: never expires (legal per the token law, e.g. boss self-marks)
@@ -24,12 +24,6 @@ const TEXT_MATCH : float = 1.4
 @export var pips : int = 0 :
 	set(value):
 		pips = value
-		_rebuild()
-
-## rounds left; shown as ×N when ≥ 1, hidden for INFINITE
-@export var duration : int = 1 :
-	set(value):
-		duration = value
 		_rebuild()
 
 ## glyph image height in px; width follows the art's aspect
@@ -80,7 +74,7 @@ func _apply_glow_color() -> void:
 		_glow.material.set_shader_parameter("glow_color", glow_color)
 
 
-## Composes the BBCode line: tinted glyph (texture, or symbol text carrying the value) + ×N.
+## Composes the BBCode line: tinted glyph (texture, or symbol text carrying the value) and a die-valued token's roll.
 func _rebuild() -> void:
 	if glyph == null or (glyph.texture == null and glyph.symbol == ""):
 		text = ""
@@ -97,18 +91,14 @@ func _rebuild() -> void:
 		line = "[img height=%d]%s[/img]" % [icon_size, glyph.texture.resource_path]
 		if glyph.die_size > 0 and pips != 0:
 			line += str(pips)   # die-valued tokens (Mark, Anti mark, Volatility) show their current roll
-	# One number per token: pips-channel families (mark's "+2") never also show their locked ×1 duration.
-	if pips == 0 and duration >= 1:
-		line += " ×%d" % duration
 	text = "[center][font_size=%d]%s[/font_size][/center]" % [text_size, line]
 	if _source_label:
 		_source_label.text = text   # the offscreen twin renders the same line for the silhouette blur
 	return
 
-## Applies the token's glyph, pips, duration to the token_icon
+## Applies the token's glyph, pips and hover text to the badge.
 func apply_token(token: Token) ->void:
 	glyph = token.glyph
 	pips = token.pips
-	duration = token.duration
 	tooltip_text = token.glyph.describe_token(token) if token.glyph else ""
 	mouse_filter = Control.MOUSE_FILTER_STOP if tooltip_text != "" else Control.MOUSE_FILTER_IGNORE   # only a described token catches the mouse

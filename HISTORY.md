@@ -1,3 +1,7 @@
+## 2026-12-30 (Code Claude + owner — no ×N on tokens)
+
+- Owner: the "×1" on a token badge goes, for good. Deleted from `TokenIcon` (the `duration` export and its text), `TokenIcon.tscn` and the board report. Tokens still expire (`Token.duration`, `_tick_board`), and the hover still says "Lasts 1 more round." GDD §5 token law, ui-spec badge lines and CLAUDE.md updated. Checked headless, not seen in-editor.
+
 ## 2026-12-30 (Code Claude, also acting for Design at the owner's request — trigger tiers, families, Resonance)
 
 - Owner: file the 12-27 tier thoughts as rulings and build them, GDD included. 33% Vuln (colour in BASE), Puncture (colour in MULT); 22% Ignite, Resonance, Anti mark; 11% Volatility (Blue swaps), Shield. Eased Vuln / Puncture add one random extra colour. Roster "Owner rulings 12-30"; GDD §5 new paragraph "Generator rate tiers", token law and element-theme lines.

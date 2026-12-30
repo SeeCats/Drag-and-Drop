@@ -913,14 +913,11 @@ func board_report() -> String:
 	return "\n".join(lines)
 
 
-## One board token in words: "Ignite 3", "Shield 1 ×1", or "—".
+## One board token in words: "Ignite 3", "Shield 1", or "—".
 func _token_text(token: Token) -> String:
 	if token == null or token.is_empty():
 		return "—"
-	var text : String = "%s %d" % [token.glyph.id, token.pips]
-	if token.duration >= 1:
-		text += " ×%d" % token.duration
-	return text
+	return "%s %d" % [token.glyph.id, token.pips]
 
 
 ## A staged write in words, with the pips it will land with (round_offset 1 = lands next round).
