@@ -20,6 +20,7 @@ enum Target {
 	RANDOM_POSITION, RANDOM_DIE, RANDOM_SLOT, OCCUPIED, EMPTY_DIE, EMPTY_SLOT,
 	SLOT_BASE, SLOT_MULT, SLOT_ANTI, DIE_RED, DIE_GREEN, DIE_BLUE, LOWEST_DIE, HIGHEST_DIE, LOWEST_SLOT, HIGHEST_SLOT,
 	RANDOM_CHIP, OCCUPIED_CHIP, EMPTY_CHIP, CHIP_BASE, CHIP_MULT, CHIP_ANTI,
+	RANDOM_MONSTER_SLOT,   # owner 12-31: Ignite lands on a random monster slot
 }
 enum KeyBy { NONE, COLOR, SLOT }
 
@@ -66,6 +67,7 @@ const TARGET_TEXT : Dictionary = {
 	Target.RANDOM_CHIP: "a random monster spot", Target.OCCUPIED_CHIP: "a monster spot that holds a token",
 	Target.EMPTY_CHIP: "an empty monster spot", Target.CHIP_BASE: "the monster's BASE",
 	Target.CHIP_MULT: "the monster's MULT", Target.CHIP_ANTI: "the monster's ANTI",
+	Target.RANDOM_MONSTER_SLOT: "a random monster slot",
 }
 const ELEMENT_WORD : Array[String] = ["Red", "Green", "Blue"]
 const SLOT_WORD : Array[String] = ["BASE", "MULT", "ANTI"]
@@ -313,6 +315,10 @@ func _target_write(event: GameEvent, target: Target, rng: RandomNumberGenerator)
 			index = _pick(cells, rng)
 		Target.CHIP_BASE, Target.CHIP_MULT, Target.CHIP_ANTI:
 			index = target - Target.CHIP_BASE
+		Target.RANDOM_MONSTER_SLOT:
+			row = TokenWrite.Row.MONSTER_SLOT
+			index = rng.randi_range(0, 2)
+			choices = 3
 		Target.RANDOM_POSITION:
 			row = RunState.pick_from([TokenWrite.Row.DICE, TokenWrite.Row.SLOT], rng)
 			index = rng.randi_range(0, 2)

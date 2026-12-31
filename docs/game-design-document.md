@@ -164,7 +164,7 @@ A generator's trigger and target read only the player's move, arrangement, the b
 **Generator rate tiers (owner ruling 2026-12-30, from the owner's 12-27 thoughts).**
 A token's generator rolls its trigger from one rate tier. Rates are for a player choosing uniformly among the 9 moves (pass, 2 rotates, 6 swaps).
 - 33%: Vuln (a colour in BASE), Puncture (a colour in MULT) and Charge orb (a colour in ANTI; owner ruling 2026-12-30 evening, replaces "no generator reads the colour in ANTI"). The ANTI card is paid for in defence: to fire it you defend with the card's colour.
-- 22%: Resonance (one keyed swap: the picked dice's colour, its starting slot, or its landing slot). Ignite was here until it was retired on 2026-12-30. Anti mark was here until 2026-12-31, when the owner made it a slot-only token with no generator.
+- 22%: Resonance and Ignite (one keyed swap: the picked dice's colour, its starting slot, or its landing slot). Ignite was retired on 2026-12-30 and returned on 2026-12-31 as a new token: a one-round token on a random monster slot that deals Red's minimum times the number of Ignites generated this fight; pips raise the step. Anti mark was here until 2026-12-31, when the owner made it a slot-only token with no generator.
 - 11%: Volatility (one ordered colour swap that includes Blue). Shield was here until 2026-12-31, when the owner made it a slot-only token with no generator.
 
 Ease raises 33% to 66% by adding one extra colour, picked at random by the card; 22% to 44%; 11% to 22%, or to 33% for pass and rotate.
@@ -173,6 +173,9 @@ Undecided: which swap triggers belong to Ignite and which to Resonance. The buil
 
 **The token law.**
 Everything visible is a token at a position: glyph (effect) + pips (value). The remaining duration is never drawn on the token (owner ruling 2026-12-30). One per position. Tokens apply every round while alive. **Tokens do not expire by default** (ruled 2026-10-20), except on the player's slots, where every token lasts one round (owner ruling 2026-12-26). A token expires only when its definition names a duration; such a token consumes 1 duration per tick (per round by default; Volatility ticks per roll, the round-start roll included). Tokens die three ways: expired (duration tokens only), overwritten (strict newest-wins, no merge), consumed. Every death fires a cause-tagged trigger. A token without a duration dies only by overwrite or consumption. The board wipes at fight end, both sides. Setup lives inside a fight and never reaches the next one (ruled 2026-10-13; matches the build). Procs roll at round start in full view. Positions are the capacity cap; no rule needed.
+
+**Landing order of slot tokens**
+When more than one slot token lands on the same slot in one commit, they land in this order and the last one stays: Stability, then Mark, then Shield (owner ruling 2026-12-31). So a Shield replaces a Mark or a Stability, and a Mark replaces a Stability. Undecided: where Lucky, Anti mark and Clone stand in this order.
 
 
 **Curse law.**

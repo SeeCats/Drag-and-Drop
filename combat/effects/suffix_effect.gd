@@ -16,11 +16,14 @@ enum Kind {
 	AM_FOCUS, AM_COMPOUND, AM_BULWARK, AM_SIPHON, AM_AEGIS,
 	MARK_PAIR, SWAP_GROWS_MARK,
 	RES_CLONE, VOL_LUCKY, VULN_PAIR, PUNC_BRACE, CHARGE_ANCHOR,
+	RES_WARD,
+	VOL_GUARD, VULN_GUARD, PUNC_GUARD, CHARGE_GUARD, IGNITE_HEAD_START, IGNITE_GUARD,
 }
 ## the kinds that place slot tokens on the STAGED_WRITES step (owner suffix ideas 12-30, built 12-31)
-const STAGING_KINDS : Array[Kind] = [Kind.RES_CLONE, Kind.VOL_LUCKY, Kind.VULN_PAIR, Kind.PUNC_BRACE, Kind.CHARGE_ANCHOR]
+const STAGING_KINDS : Array[Kind] = [Kind.RES_CLONE, Kind.VOL_LUCKY, Kind.VULN_PAIR, Kind.PUNC_BRACE, Kind.CHARGE_ANCHOR, Kind.RES_WARD, Kind.VOL_GUARD, Kind.VULN_GUARD, Kind.PUNC_GUARD, Kind.CHARGE_GUARD, Kind.IGNITE_GUARD]
 ## card titles (owner 12-31); other suffixes show their id
-const TITLE : Dictionary = {"res_clone": "Clone", "vol_lucky": "Lucky pop", "vuln_mark": "Vuln pair", "punc_stability": "Brace", "charge_anchor": "Anchor"}
+const TITLE : Dictionary = {"res_clone": "Clone", "vol_lucky": "Lucky pop", "vuln_mark": "Vuln pair", "punc_stability": "Brace", "charge_anchor": "Anchor", "res_ward": "Resonant ward",
+	"vol_guard": "Static guard", "vuln_guard": "Base guard", "punc_guard": "Mult guard", "charge_guard": "Orb guard", "ignite_head_start": "Head start", "ignite_guard": "Ignite guard"}
 
 @export var kind : Kind = Kind.IGNITE_TEMPO
 ## the suffix's number per tier (index = tier; index 0 unused)
@@ -46,7 +49,7 @@ func describe(described_tier: int) -> String:
 	var where : String = ""
 	match kind:
 		Kind.RES_CLONE:
-			where = "on a slot whose die holds a token, if there is one" if described_tier >= 2 else "on a random slot"
+			where = "on a slot whose die holds a token, if there is one" if described_tier >= 2 else "on a random slot"   # owner 12-31: a Clone comes from a detonation
 		Kind.VOL_LUCKY:
 			where = "your ANTI slot" if described_tier >= 2 else "a random slot"
 	return description.format({"value": value_list[clampi(described_tier, 0, value_list.size() - 1)], "where": where})
@@ -398,11 +401,11 @@ func _sum(list: Array) -> int:
 ## Places this suffix's slot token, or turns Resonance's slot copies into Clones.
 func _on_staged(ev: GameEvent) -> bool:
 	var v : int = _value()
-	if kind == Kind.RES_CLONE:
-		return _make_clones(ev, v) if ev is RollEvent else false
 	var commit_event := ev as CommitEvent
 	if commit_event == null or commit_event.followup:
 		return false
+	if kind in [Kind.RES_CLONE, Kind.RES_WARD]:
+		return _stage_resonance(ev)
 	match kind:
 		Kind.VOL_LUCKY:
 			if ev.anti_element() != Rollables.Element.BLUE:
@@ -422,6 +425,38 @@ func _on_staged(ev: GameEvent) -> bool:
 				return false
 			_stage_slot(ev, BoonCatalog.G["stability"], 1, "SLOT_MULT", false)
 			return true
+		Kind.VOL_GUARD:
+			var k : int = 0
+			for write in ev.token_write_list.duplicate():
+				if write.glyph == glyph_a and write.row == TokenWrite.Row.MONSTER:
+					_stage_slot(ev, BoonCatalog.G["shield"], RunState.keyed_rng([id, k]).randi_range(0, 2), "RANDOM_SLOT", true)
+					k += 1
+			return k > 0
+		Kind.VULN_GUARD, Kind.PUNC_GUARD:
+			var column : int = 0 if kind == Kind.VULN_GUARD else 1
+			if commit_event.action.get("type") != "swap" or int(commit_event.action.to) != column:
+				return false   # Design's reading: "BASE rerolls" = a swap whose picked die lands on BASE (the round-start roll is not a reroll)
+			if _monster_count_after(ev, glyph_a) < 1:
+				return false
+			_stage_slot(ev, BoonCatalog.G["shield"], column, "SLOT_" + ["BASE", "MULT"][column], false)
+			return true
+		Kind.CHARGE_GUARD:
+			if commit_event.action.get("type") != "swap":
+				return false
+			var column : int = int(commit_event.action.to)   # the picked die, which rerolls, stands here after the swap
+			if _die_glyph_after(ev, column) != glyph_a:
+				return false
+			_stage_slot(ev, BoonCatalog.G["shield"], column, "ORB_SLOT", false)
+			return true
+		Kind.IGNITE_GUARD:
+			var placed := false
+			var k : int = 0
+			for write in ev.token_write_list.duplicate():
+				if write.glyph == glyph_a and write.row == TokenWrite.Row.MONSTER_SLOT and not _monster_die_after(ev, write.index).is_empty():
+					_stage_slot(ev, BoonCatalog.G["shield"], RunState.keyed_rng([id, k]).randi_range(0, 2), "RANDOM_SLOT", true)
+					placed = true
+				k += 1
+			return placed
 		Kind.CHARGE_ANCHOR:
 			var moved : Array = _moved_columns(commit_event.action)
 			var placed := false
@@ -445,6 +480,25 @@ func _moved_columns(action: Dictionary) -> Array:
 	return []
 
 
+## The glyph a player die will carry once this commit's staged writes land.
+func _die_glyph_after(ev: GameEvent, column: int) -> Glyph:
+	var glyph : Glyph = ev.dice_list[column].current_token.glyph
+	for write in ev.token_write_list:
+		if write.row == TokenWrite.Row.DICE and write.index == column:
+			glyph = write.glyph
+	return glyph
+
+
+## The glyph on a monster die once this commit's staged writes land (Token.NONE when empty), as a Token-like check.
+func _monster_die_after(ev: GameEvent, index: int) -> Token:
+	var token := Token.new()
+	token.glyph = ev.monster_token_list[index].glyph
+	for write in ev.token_write_list:
+		if write.row == TokenWrite.Row.MONSTER and write.index == index:
+			token.glyph = write.glyph
+	return token
+
+
 ## How many tokens of a glyph the monster holds once this commit's staged writes land.
 func _monster_count_after(ev: GameEvent, glyph: Glyph) -> int:
 	var glyph_list : Array = ev.monster_token_list.map(func(t): return t.glyph)
@@ -466,23 +520,70 @@ func _stage_slot(ev: GameEvent, glyph: Glyph, index: int, rule: String, random: 
 	return write
 
 
-# Tier 2 moves the copy to a slot whose die holds a token (a random one of them); with none, the copy stays where it rolled.
-## Turns the round's Resonance slot copies into Clones.
-func _make_clones(ev: GameEvent, v: int) -> bool:
-	var changed := false
-	var k : int = 0
+# Owner 12-31: each detonating pair makes one Clone (with Clone held) and one Shield (with Resonant ward held); the chain resolves in the same commit.
+# Run once per commit by whichever of the two suffixes the host reaches first, on the placement pass, so the preview and the ghosts show the whole chain.
+# A pair is known before the reroll: die tokens travel with their dice, and the damage reads Green's maximum, not its face.
+# Clone: never on a detonating slot (its die's Resonance is used up there, or it would overwrite that copy) or another Clone; t2 prefers a slot whose die holds a token.
+# A Clone under a Resonance die makes a new pair, which makes the next Clone. A Clone under a die with no token does nothing.
+# Shields avoid detonating slots and each other; they are staged before the Clones, so a Clone landing on a Shield's slot replaces it (owner 12-31: Clone lands later).
+## Stages the commit's Clones and Resonant ward Shields.
+func _stage_resonance(ev: GameEvent) -> bool:
+	if ev.has_meta("resonance_staged"):
+		return false
+	ev.set_meta("resonance_staged", true)
+	var clone_suffix : SuffixEffect = _held_suffix(Kind.RES_CLONE)
+	var ward_suffix : SuffixEffect = _held_suffix(Kind.RES_WARD)
+	var die_glyph_list : Array = ev.dice_list.map(func(d): return d.current_token.glyph)
+	var slot_glyph_list : Array = ev.player_slot_token_list.map(func(t): return t.glyph)
 	for write in ev.token_write_list:
-		if write.glyph != BoonCatalog.G["resonance_slot"]:
+		if write.index < 0 or write.index > 2:
 			continue
-		write.glyph = BoonCatalog.G["resonance_clone"]
-		if v >= 2:
+		if write.row == TokenWrite.Row.DICE:
+			die_glyph_list[write.index] = write.glyph
+		elif write.row == TokenWrite.Row.SLOT:
+			slot_glyph_list[write.index] = write.glyph
+	var copy_list : Array = [BoonCatalog.G["resonance_slot"], BoonCatalog.G["resonance_clone"]]
+	var pair_list : Array = []
+	for i in die_glyph_list.size():
+		if die_glyph_list[i] == glyph_a and slot_glyph_list[i] in copy_list:
+			pair_list.append(i)
+	if pair_list.is_empty():
+		return false
+	var clone_cell_list : Array = []
+	if clone_suffix:
+		var k : int = 0
+		while k < pair_list.size():
 			var cells : Array = []
-			for i in ev.dice_list.size():
-				if not ev.dice_list[i].current_token.is_empty():
+			for i in die_glyph_list.size():
+				if i not in pair_list and i not in clone_cell_list:
 					cells.append(i)
-			if not cells.is_empty():
-				write.index = RunState.pick_from(cells, RunState.keyed_rng([id, "clone", k]))
-				write.target_rule = "TOKENED_DIE_SLOT"
-		k += 1
-		changed = true
-	return changed
+			if cells.is_empty():
+				break
+			if clone_suffix._value() >= 2:
+				var tokened : Array = cells.filter(func(i): return die_glyph_list[i] != Token.NONE)
+				if not tokened.is_empty():
+					cells = tokened
+			var cell : int = RunState.pick_from(cells, RunState.keyed_rng([clone_suffix.id, k]))
+			clone_cell_list.append(cell)
+			if die_glyph_list[cell] == glyph_a:
+				pair_list.append(cell)   # the chain: a Resonance die on the new Clone detonates too
+			k += 1
+	if ward_suffix:
+		var free : Array = []
+		for i in die_glyph_list.size():
+			if i not in pair_list:
+				free.append(i)
+		RunState.shuffle_with(free, RunState.keyed_rng([ward_suffix.id]))
+		for i in mini(pair_list.size(), free.size()):
+			_stage_slot(ev, BoonCatalog.G["shield"], free[i], "RANDOM_FREE_SLOT", free.size() > 1)
+	for cell in clone_cell_list:
+		_stage_slot(ev, BoonCatalog.G["resonance_clone"], cell, "CLONE_SLOT", true)
+	return true
+
+
+## The held suffix of a kind (granted from a room or from gear), or null.
+static func _held_suffix(of_kind: Kind) -> SuffixEffect:
+	for grant in RunState.granted_list:
+		if grant.effect is SuffixEffect and (grant.effect as SuffixEffect).kind == of_kind:
+			return grant.effect
+	return null

@@ -4,7 +4,7 @@ class_name ResonanceEffect
 # At round start, each dice carrying the dice-form Resonance puts a slot-form copy on a random slot; the copy lasts that round.
 # A dice carrying Resonance that sits on a slot Resonance at commit detonates: Green's maximum + the dice token's pips, ignoring anti.
 # Only the dice token is used up; previews keep it.
-# Clone suffix (owner 12-30, built 12-31): the slot copy is a Clone; a pair on a Clone detonates twice (die and Clone each deal Green's maximum + pips).
+# Clone suffix (owner 12-31): a detonation puts a Clone on a slot (SuffixEffect._stage_resonance, placement pass); a Resonance die on a Clone fires twice, then the Clone is used up.
 
 @export var dice_glyph : Glyph
 @export var slot_glyph : Glyph

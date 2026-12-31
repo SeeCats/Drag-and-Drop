@@ -34,6 +34,6 @@ easy_pool = Array[ExtResource("2_room")]([ExtResource("3_a"), ExtResource("5_al"
 hard_pool = Array[ExtResource("2_room")]([ExtResource("26_rsu"), ExtResource("4_g"), ExtResource("27_poly"), ExtResource("29_alie"), ExtResource("41_moot")])
 rest_pool = Array[ExtResource("2_room")]([ExtResource("6_c")])
 boss_pool = Array[ExtResource("2_room")]([ExtResource("7_b"), ExtResource("24_rs")])
-family_glyph_list = Array[ExtResource("15_gs")]([ExtResource("40_volatility"), ExtResource("40_vuln"), ExtResource("40_puncture"), ExtResource("40_charge_orb"), ExtResource("40_resonance"), ExtResource("40_red_dice"), ExtResource("40_green_dice"), ExtResource("40_blue_dice"), ExtResource("40_stat")])
+family_glyph_list = Array[ExtResource("15_gs")]([ExtResource("18_gi"), ExtResource("40_volatility"), ExtResource("40_vuln"), ExtResource("40_puncture"), ExtResource("40_charge_orb"), ExtResource("40_resonance"), ExtResource("40_red_dice"), ExtResource("40_green_dice"), ExtResource("40_blue_dice"), ExtResource("40_stat")])
 threshold = 25
 dossier = 5

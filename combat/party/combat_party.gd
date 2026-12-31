@@ -164,6 +164,7 @@ func _push_mark_dice() -> void:
 		_readout_list[i].set_number(text, cut)
 		_readout_list[i].set_number_tooltip(tip)
 		_readout_list[i].set_token(_monster_token_list[i])
+		_readout_list[i].set_slot_token(_monster_slot_token_list[i])
 
 
 # Owner 12-21: one total cut, no cause breakdown ("8 − 4"); a pending range shows as "8 − 2~4".
@@ -193,6 +194,7 @@ func _push_incoming() -> void:
 	for i in 3:
 		_station_ghost_list[i].visible = false
 		_readout_list[i].set_incoming(null, "")
+		_readout_list[i].set_slot_incoming(null, "")
 	for member in _crew_by_element.values():
 		member.set_incoming(null, "")
 	for cell in cell_dict:
@@ -209,6 +211,8 @@ func _push_incoming() -> void:
 				_station_ghost_list[cell[1]].visible = true
 			TokenWrite.Row.MONSTER:
 				_readout_list[cell[1]].set_incoming(token, tip)
+			TokenWrite.Row.MONSTER_SLOT:
+				_readout_list[cell[1]].set_slot_incoming(token, tip)
 
 
 # The landing roll is a keyed draw on the cell (owner 12-21), so the ghost shows the pips the token will land with.

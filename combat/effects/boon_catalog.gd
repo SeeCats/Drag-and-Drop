@@ -7,6 +7,9 @@ class_name BoonCatalog
 # Not built yet: Anti mark breach (monsters have no shield yet). The pips suffixes left the pool 12-22 (they became generator upgrades).
 # Every other suffix left the pool 12-26; OFFERED_SUFFIX_LIST names the ones allowed back (the five owner suffixes, 12-31).
 
+## the passive none (owner 12-31); loaded by path, so it works before the editor registers the class name
+const NONE_EFFECT := preload("res://combat/effects/none_effect.gd")
+
 const G := {
 	"ignite": preload("res://combat/effects/modifier/ignite/ignite.tres"),
 	"volatility": preload("res://combat/effects/modifier/volatility/volatility.tres"),
@@ -27,7 +30,7 @@ const G := {
 	"stat": preload("res://combat/effects/modifier/stat/stat.tres"),
 }
 # Ignite is retired (owner 12-30); Anti mark and Shield became slot-only (owner 12-31). Their glyphs and interpreters stay.
-const ENEMY_FAMILIES : Array[String] = ["volatility", "vuln", "puncture"]
+const ENEMY_FAMILIES : Array[String] = ["ignite", "volatility", "vuln", "puncture"]   # Ignite back 12-31 as a monster slot token
 ## Lucky, Stability, Mark, Anti mark and Shield have no generator: they exist only as one-round slot bonuses (owner 12-26 / 12-29 / 12-31)
 const PLAYER_FAMILIES : Array[String] = ["resonance_dice", "charge_orb"]
 ## dice-family glyph id → the die colour its mods reshape (owner 12-17: each colour is its own family)
@@ -43,12 +46,21 @@ const T_TROLL : int = 1 << Effect.Trigger.TOKEN_ROLL
 const T_LEDGER : int = 1 << Effect.Trigger.LEDGER
 
 ## ids of the suffixes that can be offered; the rest of SUFFIXES and STABLE_ANTI is retired
-const OFFERED_SUFFIX_LIST : Array[String] = ["res_clone", "vol_lucky", "vuln_mark", "punc_stability", "charge_anchor"]
+const OFFERED_SUFFIX_LIST : Array[String] = ["vol_guard", "vuln_guard", "punc_guard", "charge_guard", "ignite_head_start", "ignite_guard", "res_clone", "res_ward", "vol_lucky", "vuln_mark", "punc_stability", "charge_anchor"]
 
 # [id, kind, glyph_a, glyph_b, values (index = tier), trigger bits, max tier, description]
 const SUFFIXES : Array = [
 	# owner suffix ideas 12-30, one per token family (built 12-31); they place one-round slot tokens on the STAGED_WRITES step
-	["res_clone", SuffixEffect.Kind.RES_CLONE, "resonance_dice", "", [0, 1, 2], T_STAGED, 2, "Resonance's slot copy is a Clone, {where}. A Resonance die on a Clone detonates, and the Clone detonates too"],
+	["res_clone", SuffixEffect.Kind.RES_CLONE, "resonance_dice", "", [0, 1, 2], T_STAGED, 2, "each Resonance pair that detonates puts a Clone {where}. A die token on a Clone fires twice; a Resonance die on it detonates twice and puts the next Clone"],   # owner 12-31 16:20 (Clone on detonation)
+	# owner 12-31 18:39: Shield access, one per family; ordinary one-round Shields with no pips
+	["vol_guard", SuffixEffect.Kind.VOL_GUARD, "volatility", "", [0, 1], T_STAGED, 1, "each Volatility you generate puts a Shield on a random slot"],
+	["vuln_guard", SuffixEffect.Kind.VULN_GUARD, "vuln", "", [0, 1], T_STAGED, 1, "with a Vuln on the monster, a swap that rerolls BASE puts a Shield on your BASE slot"],
+	["punc_guard", SuffixEffect.Kind.PUNC_GUARD, "puncture", "", [0, 1], T_STAGED, 1, "with a Puncture on the monster, a swap that rerolls MULT puts a Shield on your MULT slot"],
+	["charge_guard", SuffixEffect.Kind.CHARGE_GUARD, "charge_orb", "", [0, 1], T_STAGED, 1, "when a Charge orb's die rerolls, a Shield goes on the slot it lands on"],
+	# owner 12-31 19:07: Ignite's suffixes
+	["ignite_head_start", SuffixEffect.Kind.IGNITE_HEAD_START, "ignite", "", [0, 1, 2, 3], 0, 3, "the fight's Ignite count starts {value} higher"],
+	["ignite_guard", SuffixEffect.Kind.IGNITE_GUARD, "ignite", "", [0, 1], T_STAGED, 1, "an Ignite that lands on a monster slot whose monster die holds a token puts a Shield on a random slot of yours"],
+	["res_ward", SuffixEffect.Kind.RES_WARD, "resonance_dice", "", [0, 1], T_STAGED, 1, "each Resonance pair that detonates puts a Shield on a random other slot"],   # owner 12-31: Resonance's Shield access
 	["vol_lucky", SuffixEffect.Kind.VOL_LUCKY, "volatility", "", [0, 1, 2], T_STAGED, 2, "when you commit penetrating, {where} gets Lucky"],
 	["vuln_mark", SuffixEffect.Kind.VULN_PAIR, "vuln", "", [0, 1, 2, 3], T_STAGED, 3, "with two or more Vulns on the monster, your MULT slot gets a Mark +{value}"],
 	["punc_stability", SuffixEffect.Kind.PUNC_BRACE, "puncture", "", [0, 1], T_STAGED, 1, "with a Puncture on the monster, your MULT slot gets Stability"],
@@ -259,12 +271,90 @@ static func _offer_tiered(out: Array, held: Callable, effect: Effect, cap: int) 
 		out.append({"effect": effect, "tier": next})
 
 
-## The offered suffix of a token family, built from its SUFFIXES row (null when the family has none).
-static func family_suffix(family_id: String) -> SuffixEffect:
+## The passive none carrying the reason it stands in for a mod (owner 12-31).
+static func _none(reason: String) -> Effect:
+	var e : Effect = NONE_EFFECT.new()
+	e.id = "none"
+	e.description = "None: %s" % reason
+	return e
+
+
+## The ids of a token family's offered suffixes.
+static func family_suffix_id_list(family_id: String) -> Array[String]:
+	var out : Array[String] = []
 	for row in SUFFIXES:
 		if row[0] in OFFERED_SUFFIX_LIST and row[2] == family_id:
+			out.append(row[0])
+	return out
+
+
+# Owner 12-31: gear points into the catalog. A retired row (left OFFERED_SUFFIX_LIST) or an unknown id gives none.
+## Builds a suffix from its id, or none with the reason.
+static func suffix_from_id(suffix_id: String) -> Effect:
+	if suffix_id == "":
+		return _none("no suffix")
+	for row in SUFFIXES:
+		if row[0] == suffix_id:
+			if suffix_id not in OFFERED_SUFFIX_LIST:
+				return _none("suffix %s retired" % suffix_id)
 			return _suffix(row[0], row[1], row[2], row[3], row[4], row[5], row[7])
-	return null
+	return _none("suffix %s not found" % suffix_id)
+
+
+# The id is read as chunks: family, cue, key_by, key_value, key_value_b, target. Each chunk is checked on its own against the catalog,
+# not "is this trigger in this family's rate tier", so a piece made to order keeps working (owner 12-31: one missing chunk makes the whole generator none).
+# A cue is live while some family's options use it (plain or eased); a retired cue stays in the enum, so it reads "retired", not "not found".
+## Builds a generator from its id and ease, or none naming the chunk that failed.
+static func generator_from_id(generator_id: String, eased: bool) -> Effect:
+	if not generator_id.begins_with("gen_"):
+		return _none("generator id %s unreadable" % generator_id)
+	var rest : String = generator_id.substr(4)
+	var family : String = ""
+	for family_id in ENEMY_FAMILIES + PLAYER_FAMILIES:
+		if rest.begins_with(family_id + "_") and family_id.length() > family.length():
+			family = family_id
+	if family == "":
+		return _none("no generator family in %s" % generator_id)
+	rest = rest.substr(family.length() + 1)
+	var cue : int = -1
+	var cue_name : String = ""
+	for key in GeneratorEffect.Cue.keys():
+		var lower : String = key.to_lower()
+		if rest.begins_with(lower + "_") and lower.length() > cue_name.length():
+			cue_name = lower
+			cue = GeneratorEffect.Cue[key]
+	if cue == -1:
+		return _none("cue in %s not found" % generator_id)
+	if cue not in _live_cue_list():
+		return _none("cue %s retired" % cue_name)
+	var number_list : PackedStringArray = rest.substr(cue_name.length() + 1).split("_")
+	if number_list.size() != 4 or not Array(number_list).all(func(n): return n.is_valid_int()):
+		return _none("keys or target in %s unreadable" % generator_id)
+	var key_by : int = number_list[0].to_int()
+	var key_value : int = number_list[1].to_int()
+	var key_value_b : int = number_list[2].to_int()
+	var target : int = number_list[3].to_int()
+	if key_by < 0 or key_by >= GeneratorEffect.KeyBy.size():
+		return _none("key_by %d not found" % key_by)
+	if key_value < 0 or key_value > 2 or key_value_b < 0 or key_value_b > 2:
+		return _none("key %d / %d out of range" % [key_value, key_value_b])
+	if target < 0 or target >= GeneratorEffect.Target.size():
+		return _none("target %d not found" % target)
+	var g : GeneratorEffect = _random_generator(family, [cue, key_by, key_value, key_value_b], null, eased, RandomNumberGenerator.new())
+	g.target_t1 = target as GeneratorEffect.Target
+	g.id = generator_id
+	return g
+
+
+## Every cue some family's trigger options use, plain or eased.
+static func _live_cue_list() -> Array:
+	var out : Array = []
+	for family_id in ENEMY_FAMILIES + PLAYER_FAMILIES:
+		for eased in [false, true]:
+			for option in _trigger_options(family_id, eased):
+				if option[0] not in out:
+					out.append(option[0])
+	return out
 
 
 ## Builds one suffix card.
@@ -329,7 +419,7 @@ static func _offer_generators(out: Array) -> void:
 # 33%: a colour in the token's slot. 22%: the keyed swaps. 11%: one exact move.
 const TRIGGER_RATE : Dictionary = {
 	"vuln": 33, "puncture": 33, "charge_orb": 33,
-	"resonance_dice": 22,
+	"resonance_dice": 22, "ignite": 22,
 	"volatility": 11,
 }
 ## the slot each 33% token reads (0 = BASE, 1 = MULT, 2 = ANTI)
@@ -391,6 +481,8 @@ static func _random_generator(family_id: String = "", option: Array = [], held_g
 	var T := GeneratorEffect.Target
 	if held_generator:
 		g.target_t1 = held_generator.target_t1
+	elif family == "ignite":
+		g.target_t1 = T.RANDOM_MONSTER_SLOT   # owner 12-31: a monster slot token on a random monster slot
 	elif enemy:
 		g.target_t1 = RunState.pick_from([T.RANDOM_CHIP, T.EMPTY_CHIP], source)   # owner 12-17: t1 never aims at a cell holding a token
 	elif family in ["resonance_dice", "charge_orb"]:

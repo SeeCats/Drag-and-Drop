@@ -90,9 +90,9 @@ func _make_card(gear: Gear) -> Button:
 ## The piece's two mods in words.
 func _gear_text(gear: Gear) -> String:
 	var lines : Array[String] = []
-	for effect in [gear.prefix, gear.suffix]:
-		if effect:
-			lines.append("%s: %s" % [effect.title(), effect.describe(1)])
+	for pair in [[gear.prefix, gear.prefix_tier], [gear.suffix, gear.suffix_tier]]:
+		if pair[0]:
+			lines.append("%s t%d: %s" % [pair[0].title(), pair[1], pair[0].describe(pair[1])] if not pair[0] is BoonCatalog.NONE_EFFECT else pair[0].description)
 	return "\n\n".join(lines)
 
 

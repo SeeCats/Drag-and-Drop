@@ -1,3 +1,34 @@
+## 2026-12-31 (Design Claude + owner — afternoon: suffix corrections, gear pointers)
+
+- Owner corrected the Resonance Clone suffix: the Clone is generated when a Resonance detonates, Clone is the "fires twice" token, the chain resolves in the same commit. `res_clone` was built from Design's wrong 12-30 reading; correction in `docs/inbox/2026.12.31_16.26_GDD.md`.
+- Owner: gear holds pointers into a mod catalog; a generator may be split into chunks; a null pointer grants the passive "none". Launch roster, same inbox file.
+- Owner: slot tokens landing on one slot in the same commit land Stability, then Mark, then Shield, and the last stays. GDD §5, launch roster, same inbox file. Lucky, Anti mark and Clone not ruled.
+- Owner Shield suffixes for Volatility, Vuln, Puncture and Charge orb handed to Code: `docs/inbox/2026.12.31_18.39_GDD.md`.
+- Owner: Ignite returns as a new token (22% generator, one-round token on a random monster slot, Red's minimum × Ignites generated this fight, pips raise the step) with two suffixes (head start, Shield access). Launch roster, GDD §5; handed to Code in `docs/inbox/2026.12.31_19.07_GDD.md`.
+- Ideas in `docs/modifier_dump.md`: Shield access for Resonance (built by Code as Resonant ward) and Volatility; Ignite revived as a 22% monster slot token counting generations per fight; Revive and the two-step token dropped the same day.
+- Reference search saved: `docs/reference/search-results/2026.12.31_12.21_token-behaviors.md` (status-kind entries, 1,203 of 2,203 read; ledger `tools/sweeps/token-behaviors.kinds.json`).
+
+## 2026-12-31 (Code Claude + owner — landing order, Shield suffixes, Ignite returns)
+
+- Inbox `16:26` "Landing order of slot tokens" (owner 18:20): `CombatRework._order_writes` sorts a commit's slot writes before they land, real and preview: Stability, then Mark, then Shield, then Clone (owner 17:32); unranked writes (Lucky) keep their order ahead of them.
+- Inbox `18:39`, owner Shield access (no pips, owner 19:12): Static guard (`vol_guard`), Base guard (`vuln_guard`), Mult guard (`punc_guard`), Orb guard (`charge_guard`). Staged on the placement pass. "BASE / MULT rerolls" = a swap whose picked die lands there (Design's reading).
+- Inbox `19:07`, Ignite returns (owner 19:12 accepted Design's readings): new board row `TokenWrite.Row.MONSTER_SLOT` (the monster's slots, one round; `GameEvent.monster_slot_token_list`; wiped on revive and between fights). Generator back at 22% on the keyed swaps, target `GeneratorEffect.Target.RANDOM_MONSTER_SLOT` (appended, older ids keep their numbers). `IgniteEffect` rewritten: on the placement pass each staged Ignite takes its place n in the fight's count (stored in `bonus_mult`, so the ghost and preview know it); on the payout pass each pays (Red min + pips) × n, ignoring armour. Count resets on each fight's first roll; dry previews never move it. Suffixes Head start (`ignite_head_start`, +1/+2/+3 to the count's start) and Ignite guard (`ignite_guard`). Old Ignite suffix rows stay retired. Ignite is back in floor 1's rooms.
+- Party screen: each monster number shows its slot token at the bottom-left (die token stays bottom-right), with its ghost above. The PC screen does not draw monster slots.
+- Validator clean; not run in Godot.
+
+## 2026-12-31 (Code Claude + owner — Clone on detonation, gear points into the catalog)
+
+- Inbox `2026.12.31_16.26_GDD.md`: Clone rebuilt to the owner's rule. Each detonating pair puts one Clone; `SuffixEffect._stage_resonance` runs Clone and Resonant ward together once per commit on the placement pass, so the chain (a Clone under a Resonance die makes a new pair and the next Clone) shows in the preview. A die token on a Clone fires twice: `ResonanceEffect` detonates twice, `ChargeOrbEffect` deals twice. Owner 17:32: chain detonation is fine; Clone lands after the Shields. Code's calls: a Clone never lands on a detonating slot or another Clone, and does nothing under a die with no token. The round-start copy is an ordinary copy again.
+- Owner 17:26 / 17:28: gear holds pointers. `Gear` saves `prefix_id`, `prefix_eased`, `prefix_tier`, `suffix_id`, `suffix_tier`; `resolve()` rebuilds `prefix` / `suffix` at load. `BoonCatalog.generator_from_id` reads the id as chunks (family, cue, key_by, key_value, key_value_b, target) and checks each on its own (a cue is live while any family's options use it), so a made-to-order piece keeps working; `suffix_from_id` reads the row. One missing chunk or a retired row gives `NoneEffect` (id `none`, title "None"), one passive carrying the reason ("None: cue swap_color_pair retired"). None is never granted.
+- The owner's saved piece was rewritten in the pointer format (still worn). Test stash: `family_suffix_id_list` + a random pick, so `res_ward` can appear.
+- Validator clean; not run in Godot.
+
+## 2026-12-31 (Code Claude + owner — Resonant ward)
+
+- Owner 12-31 (Shield access, Resonance): suffix Resonant ward (`res_ward`, `SuffixEffect.Kind.RES_WARD`): each Resonance pair that will detonate puts a Shield on a random other slot, one per pair. Staged on the placement pass (STAGED_WRITES step), so the preview's Take, the ghosts and that round's attack include it. Each Shield avoids detonating slots and other Shields: 1 pair → 1 Shield, 2 pairs → 1, 3 → 0. A pair on a Clone counts.
+- Note: on the same step another suffix's slot token (Anchor's Mark, Vuln pair's Mark on MULT) can still land on a copy's slot after the check, in grant order.
+- Validator clean; not run in Godot.
+
 ## 2026-12-31 (Code Claude + owner — the hunter's gear stash, saved to disk)
 
 - Owner 12-31: the hunter keeps every gear piece it has accumulated. `PlayerResource.gear_stash` (owned) beside `gear_list` (worn, taken from the stash). Saved to `user://player.tres` (`RunState.SAVE_PATH`) by `RunState.save_player()`, read at launch by `RunState.load_player()`; the gear screen saves on every wear / remove. `RunState.add_gear(gear)` is the one way in (extraction will call it).

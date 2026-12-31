@@ -6,6 +6,9 @@ extends Node
 var player_data : PlayerResource = preload("res://character/player_character/player_default.tres")
 ## the hunter's save: owned and worn gear (owner 12-31); dice and max HP always come from player_default.tres
 const SAVE_PATH := "user://player.tres"
+## the passive none (owner 12-31); loaded by path, so it works before the editor registers the class name
+const NONE_EFFECT := preload("res://combat/effects/none_effect.gd")
+
 
 var active : bool = false
 var floor_data : FloorResource
@@ -69,6 +72,8 @@ func load_player() -> void:
 		if saved:
 			player_data.gear_stash = saved.gear_stash
 			player_data.gear_list.assign(saved.gear_list.filter(func(g): return g in saved.gear_stash))
+			for gear in player_data.gear_stash:
+				gear.resolve()   # owner 12-31: pieces point into the catalog, so a catalog change reaches them here
 	if player_data.gear_stash.is_empty():
 		for gear in test_gear_stash():
 			player_data.gear_stash.append(gear)
@@ -91,18 +96,19 @@ func add_gear(gear: Gear) -> void:
 	save_player()
 
 
-# Copies, so a worn piece's effects carry no state from an earlier run.
+# resolve() builds fresh mods, so a worn piece's effects carry no state from an earlier run.
 ## Grants every worn gear piece's prefix and suffix at tier 1.
 func _grant_gear() -> void:
 	for gear in player_data.gear_list:
-		for effect in [gear.prefix, gear.suffix]:
-			if effect:
-				grant(effect.duplicate(), 1, true)
+		gear.resolve()
+		for pair in [[gear.prefix, gear.prefix_tier], [gear.suffix, gear.suffix_tier]]:
+			if pair[0] and not pair[0] is NONE_EFFECT:   # none grants nothing
+				grant(pair[0], pair[1], true)
 	player_hp = player_max_hp()
 
 
 # A fixed seed keeps the set the same between launches; it is drawn on its own rng, so it never moves the run's streams.
-## The test stash (owner 12-31, until extraction makes gear; seeds an empty save once): each piece is one family's generator and that family's suffix.
+## The test stash (owner 12-31, until extraction makes gear; seeds an empty save once): each piece is one family's generator and one of that family's suffixes.
 func test_gear_stash(count: int = 8) -> Array[Gear]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261231
@@ -111,9 +117,11 @@ func test_gear_stash(count: int = 8) -> Array[Gear]:
 	for i in count:
 		var family : String = family_list[i % family_list.size()]
 		var gear := Gear.new()
-		gear.prefix = BoonCatalog._random_generator(family, [], null, false, rng)
-		gear.suffix = BoonCatalog.family_suffix(family)
+		gear.prefix_id = BoonCatalog._random_generator(family, [], null, false, rng).id
+		var suffix_id_list : Array[String] = BoonCatalog.family_suffix_id_list(family)
+		gear.suffix_id = RunState.pick_from(suffix_id_list, rng) if not suffix_id_list.is_empty() else ""
 		gear.gear_name = "test_gear_%d" % i
+		gear.resolve()
 		out.append(gear)
 	return out
 

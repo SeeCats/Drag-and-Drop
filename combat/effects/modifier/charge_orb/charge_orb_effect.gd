@@ -21,6 +21,7 @@ func effect(event: GameEvent) -> bool:
 			continue
 		var slot_token : Token = event.player_slot_token_list[i]
 		var mark : int = slot_token.pips if slot_token.glyph == BoonCatalog.G["mark"] else 0
-		commit_event.add_payout(orb_glyph.id, dice.current_value + dice.current_token.pips + mark)
+		var times : int = 2 if slot_token.glyph == BoonCatalog.G["resonance_clone"] else 1   # owner 12-31: a die token on a Clone fires twice
+		commit_event.add_payout(orb_glyph.id, (dice.current_value + dice.current_token.pips + mark) * times)
 		fired = true
 	return fired

@@ -1,13 +1,14 @@
 # 레퍼런스 색인
 
 다른 게임의 사례 모음이다. KCUPDH의 규칙이 아니다. 형식은 `FORMAT.md`를 본다.
-전체 128156개 항목.
+전체 129863개 항목.
 
 **찾는 법**
 파일을 통째로 읽지 않는다. 카드 게임, Path of Exile, 패스파인더, 로스트아크 레이드처럼 하나가 100KB를 넘는 파일이 많다. 먼저 이 색인에서 파일을 고르고, 폴더 전체에서 `검색어:` 줄이나 낱말을 grep한 뒤 해당 묶음만 읽는다. Path of Exile, 매직, 유희왕은 `tcg/INDEX.md`에 묶음 제목과 줄 번호가 있다.
 
 **주사위와 구역에 관한 규칙이 모인 파일**
 - `dice-games/tabletop-dice-games.md`, `dice-games/digital-dice-games.md`: 주사위 게임. 칸에 놓기, 눈 조건, 눈 바꾸기, 저장, 다시 굴리기로 묶었다.
+- `dice-games/slice-and-dice.md`: 영웅마다 주사위 하나. 면에 붙는 키워드, 면을 고치는 아이템, 적의 체력 칸 규칙.
 - `tcg/other-card-games/star-wars-destiny.md`: 카드로 주사위를 굴리고 돌리고 제거한다.
 - `tower-defense/random-dice.md`: 주사위를 보드에 놓고 합친다. 자리와 이웃 규칙.
 - `ttrpg/*.md`: 각 파일 맨 앞 묶음이 주사위 판정, 다시 굴리기, 결과 단계 규칙이다.
@@ -18,10 +19,11 @@
 
 | 파일 | 묶음 | 항목 |
 |---|---|---|
-| `dice-games/digital-dice-games.md` | 15 | 265 |
+| `dice-games/digital-dice-games.md` | 15 | 242 |
+| `dice-games/slice-and-dice.md` | 20 | 375 |
 | `dice-games/tabletop-dice-games.md` | 15 | 703 |
 
-합계 968개
+합계 1320개
 
 ## 덱빌딩
 
@@ -422,6 +424,9 @@
 | 파일 | 묶음 | 항목 |
 |---|---|---|
 | `ttrpg/dnd-5e-srd.md` | 18 | 584 |
+| `ttrpg/legend-character.md` | 22 | 459 |
+| `ttrpg/legend-magic-items.md` | 25 | 429 |
+| `ttrpg/legend-play.md` | 25 | 467 |
 | `ttrpg/pathfinder-2e-character.md` | 18 | 616 |
 | `ttrpg/pathfinder-2e-feats.md` | 19 | 1729 |
 | `ttrpg/pathfinder-2e-hazards.md` | 17 | 387 |
@@ -430,7 +435,7 @@
 | `ttrpg/pathfinder-2e-monsters-items.md` | 18 | 339 |
 | `ttrpg/pathfinder-2e-spells.md` | 18 | 959 |
 
-합계 7917개
+합계 9272개
 
 ## 하스스톤
 

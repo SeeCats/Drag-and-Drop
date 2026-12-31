@@ -9,6 +9,8 @@ class_name CombatRework
 
 ## list of monster's token (base, mult, anti)
 var _monster_token_list : Array[Token] = [Token.new(), Token.new(), Token.new()]
+## the monster's slot tokens: one round each, placed by the player (Ignite, owner 12-31)
+var _monster_slot_token_list : Array[Token] = [Token.new(), Token.new(), Token.new()]
 ## list of player's token on slot (base, mult, anti)
 var _player_slot_token_list : Array[Token] = [Token.new(), Token.new(), Token.new()]
 
@@ -165,6 +167,7 @@ func _preview_placements() -> Array[TokenWrite]:
 	var ev : CommitEvent = _preview_commit()
 	ev.trigger = Effect.Trigger.STAGED_WRITES
 	_fx.dispatch(ev)   # still dry: appliers stamp pips onto the writes; staging suffixes add their slot tokens (12-31)
+	_order_writes(ev)
 	return ev.token_write_list
 
 
@@ -403,6 +406,7 @@ func _commit_placements() -> void:
 	ev.trigger = Effect.Trigger.STAGED_WRITES   # appliers tune commit writes the same way they tune roll writes; runs even with nothing staged, since staging suffixes add writes here (12-31)
 	_fx.dispatch(ev, effect_trace)
 	if not ev.token_write_list.is_empty():
+		_order_writes(ev)
 		_apply_token_write_list(ev)   # before both publishes, so a landed token shapes this round
 	_settle_commit(ev)
 
@@ -417,6 +421,20 @@ func _commit_payouts() -> void:
 		_fx.dispatch(ev, effect_trace)
 		_apply_token_write_list(ev)   # nothing stages here today; anything that did would land for next round
 	_settle_commit(ev)
+
+
+# Owner 12-31 18:20: slot tokens landing on one slot in one commit land Stability, then Mark, then Shield, and the last stays;
+# Clone lands after Shield (owner 17:32). Lucky and other writes are unranked and keep their order, ahead of the ranked ones.
+## Puts the commit's slot writes in the ruled landing order (a stable sort; other writes keep their place).
+func _order_writes(ev: GameEvent) -> void:
+	var rank := {"stability": 1, "mark": 2, "shield": 3, "resonance_clone": 4}
+	var keyed : Array = []
+	for i in ev.token_write_list.size():
+		var write : TokenWrite = ev.token_write_list[i]
+		var r : int = rank.get(write.glyph.id, 0) if write.row == TokenWrite.Row.SLOT else 0
+		keyed.append([r, i, write])
+	keyed.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	ev.token_write_list.assign(keyed.map(func(k): return k[2]))
 
 
 ## Applies a commit pass's HP changes and logs it (nothing when no effect acted).
@@ -548,14 +566,7 @@ func _apply_roll_reactions(ev: RollEvent) -> Dictionary:
 ##  Applies an event's token writes to the board.
 func _apply_token_write_list(event: GameEvent)->void:
 	for write in event.token_write_list:
-		var cell : Token
-		match write.row:
-			TokenWrite.Row.DICE:
-				cell = _run_dice_list[write.index].current_token
-			TokenWrite.Row.SLOT:
-				cell = _player_slot_token_list[write.index]
-			TokenWrite.Row.MONSTER:
-				cell = _monster_token_list[write.index]
+		var cell : Token = _cell_of(write.row, write.index)
 		if not cell.is_empty():
 			write.replaced = cell.glyph.id
 			_fire_token_death(cell, write)   # reactions may change the incoming write before it lands
@@ -598,8 +609,8 @@ func _fire_token_death(old: Token, write: TokenWrite) -> void:
 func _land_on(cell: Token, write: TokenWrite, round_offset: int) -> void:
 	cell.glyph = write.glyph
 	cell.duration = write.duration
-	if write.row == TokenWrite.Row.SLOT:
-		cell.duration = 1   # every token on a player slot lasts one round; _tick_board removes it at round end
+	if write.row in [TokenWrite.Row.SLOT, TokenWrite.Row.MONSTER_SLOT]:
+		cell.duration = 1   # every slot token (player or monster) lasts one round; _tick_board removes it at round end
 	cell.bonus_mult = write.bonus_mult
 	cell.lucky = write.lucky
 	var die_size : int = write.glyph.die_size + write.die_size_bonus if write.glyph.die_size > 0 and not write.flat_value else 0
@@ -713,7 +724,7 @@ func _fire_monster_seam(trigger: Effect.Trigger) -> void:
 
 ## Ages every board token one round; expired tokens become empty.
 func _tick_board() -> void:
-	for row_list in [_dice_tokens(), _player_slot_token_list, _monster_token_list]:
+	for row_list in [_dice_tokens(), _player_slot_token_list, _monster_token_list, _monster_slot_token_list]:
 		for token in row_list:
 			if token.is_empty():
 				continue
@@ -726,7 +737,7 @@ func _tick_board() -> void:
 
 ## Empties every board token (called between fights).
 func _wipe_board() -> void:
-	for row_list in [_dice_tokens(), _player_slot_token_list, _monster_token_list]:
+	for row_list in [_dice_tokens(), _player_slot_token_list, _monster_token_list, _monster_slot_token_list]:
 		for token in row_list:
 			token.expire()
 
@@ -788,6 +799,7 @@ func _stamp_board(event: GameEvent):
 	event.dice_list = _run_dice_list
 	event.player_slot_token_list = _player_slot_token_list
 	event.monster_token_list = _monster_token_list
+	event.monster_slot_token_list = _monster_slot_token_list
 
 
 ## Spawns the room's monster (voyage runs) or the gauntlet's next (legacy); data set before it enters the tree.
@@ -809,7 +821,7 @@ func _spawn_monster() -> void:
 # A wipe is not an overwrite, so no TOKEN_DEATH reactions fire (same as the fight-end wipe); the player's board is kept.
 ## Wipes the monster's tokens when it spends a life (GDD §6).
 func _on_monster_revived() -> void:
-	for token in _monster_token_list:
+	for token in _monster_token_list + _monster_slot_token_list:
 		token.expire()
 
 
@@ -864,6 +876,10 @@ func board_report() -> String:
 	for i in 3:
 		monster_cells.append("%s %d [%s]" % [["BASE", "MULT", "ARMOUR"][i], pattern[i], _token_text(_monster_token_list[i])])
 	lines.append("Monster     " + " | ".join(monster_cells))
+	var monster_slot_cells : Array[String] = []
+	for i in 3:
+		monster_slot_cells.append("%s [%s]" % [["BASE", "MULT", "ARMOUR"][i], _token_text(_monster_slot_token_list[i])])
+	lines.append("Mon. slots  " + " | ".join(monster_slot_cells))
 	var r : Dictionary = _resolve() if CombatState.current_state == CombatState.State.PLAYER_PLANNING else {}
 	# Owner 12-25: the move in words, from the round-start arrangement (_snapshot_dice_list) to the staged one.
 	var colour := func(die: DiceResource) -> String: return Rollables.Element.keys()[die.element].capitalize()
@@ -933,6 +949,8 @@ func _cell_text(row: TokenWrite.Row, index: int) -> String:
 			return "your %s die (%s)" % [Rollables.Element.keys()[_run_dice_list[index].element].capitalize(), slot_word[index]]
 		TokenWrite.Row.SLOT:
 			return "your %s slot" % slot_word[index]
+		TokenWrite.Row.MONSTER_SLOT:
+			return "the monster's %s slot" % ["BASE", "MULT", "ARMOUR"][index]
 	return "the monster's %s" % ["BASE", "MULT", "ARMOUR"][index]
 
 
@@ -1323,6 +1341,8 @@ func _cell_of(row: TokenWrite.Row, index: int) -> Token:
 			return _run_dice_list[index].current_token
 		TokenWrite.Row.SLOT:
 			return _player_slot_token_list[index]
+		TokenWrite.Row.MONSTER_SLOT:
+			return _monster_slot_token_list[index]
 	return _monster_token_list[index]
 
 

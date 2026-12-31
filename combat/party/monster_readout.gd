@@ -21,6 +21,9 @@ var _number : RichTextLabel
 var _token : TokenIcon
 ## the dimmed token about to land on this spot (owner 12-21)
 var _incoming : TokenIcon
+## the monster slot token (owner 12-31: Ignite) and its ghost, mirrored to the number's bottom-left
+var _slot_token : TokenIcon
+var _slot_incoming : TokenIcon
 
 
 ## Builds the caption, the number line and the token badge.
@@ -52,6 +55,15 @@ func _init() -> void:
 	_incoming.position = Vector2(WIDTH / 2 + 44, NUMBER_TOP + NUMBER_HEIGHT - 28 - GHOST_RISE)
 	_incoming.modulate.a = GHOST_ALPHA
 	_incoming.visible = false
+	_slot_token = TOKEN_ICON.instantiate()
+	add_child(_slot_token)
+	_slot_token.position = Vector2(WIDTH / 2 - 44 - 40, NUMBER_TOP + NUMBER_HEIGHT - 28)   # mirrors the die token (icon about 40 px wide)
+	_slot_token.visible = false
+	_slot_incoming = TOKEN_ICON.instantiate()
+	add_child(_slot_incoming)
+	_slot_incoming.position = _slot_token.position - Vector2(0, GHOST_RISE)
+	_slot_incoming.modulate.a = GHOST_ALPHA
+	_slot_incoming.visible = false
 
 
 ## Sets the caption text and its slot colour.
@@ -83,3 +95,19 @@ func set_incoming(token: Token, tip: String) -> void:
 		_incoming.apply_token(token)
 		_incoming.tooltip_text = tip
 		_incoming.mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+## Shows the monster slot token at the number's bottom-left; an empty token hides it.
+func set_slot_token(token: Token) -> void:
+	_slot_token.visible = token != null and not token.is_empty()
+	if _slot_token.visible:
+		_slot_token.apply_token(token)
+
+
+## Shows the monster slot token about to land, dimmed, above the slot token; null hides it.
+func set_slot_incoming(token: Token, tip: String) -> void:
+	_slot_incoming.visible = token != null
+	if _slot_incoming.visible:
+		_slot_incoming.apply_token(token)
+		_slot_incoming.tooltip_text = tip
+		_slot_incoming.mouse_filter = Control.MOUSE_FILTER_STOP

@@ -21,6 +21,8 @@ var fizzle_list : Array = []
 var player_slot_token_list : Array[Token] = []
 ## the monster's token_list for effects to read
 var monster_token_list : Array[Token] = []
+## the monster's slot tokens (one round each; owner 12-31)
+var monster_slot_token_list : Array[Token] = []
 
 ## the player's dice in column order, for effects to read; empty until the controller stamps them
 var dice_list : Array[DiceResource] = []
@@ -48,6 +50,8 @@ func find_empty_list(row: TokenWrite.Row) -> Array[int]:
 			row_list = player_slot_token_list
 		TokenWrite.Row.MONSTER:
 			row_list = monster_token_list
+		TokenWrite.Row.MONSTER_SLOT:
+			row_list = monster_slot_token_list
 	var empty_list : Array[int] = []
 	for i in row_list.size():
 		if row_list[i].is_empty():
@@ -66,6 +70,8 @@ func row_tokens(row: TokenWrite.Row) -> Array[Token]:
 			out.assign(player_slot_token_list)
 		TokenWrite.Row.MONSTER:
 			out.assign(monster_token_list)
+		TokenWrite.Row.MONSTER_SLOT:
+			out.assign(monster_slot_token_list)
 	return out
 
 

@@ -4,14 +4,14 @@ class_name TokenWrite
 # One pending "put this token there" — authored by effects onto an event, 
 # applied only by the controller's one door.
 
-enum Row {DICE, SLOT, MONSTER}
+enum Row {DICE, SLOT, MONSTER, MONSTER_SLOT}   # MONSTER = the monster's dice; MONSTER_SLOT = the monster's slots (owner 12-31, first used by Ignite)
 ## added to the glyph's die size for die-valued tokens (e.g. "+2 to max Mark pips")
 var die_size_bonus : int = 0
 ## carried onto the token: flat bonus, payout multiplier, lucky rolls (set by appliers / death reactions)
 var bonus_pips : int = 0
 var bonus_mult : int = 1
 var lucky : bool = false
-##Row {DICE, SLOT, MONSTER}
+##Row {DICE, SLOT, MONSTER, MONSTER_SLOT}
 var row : Row = Row.DICE
 ## which index of the row it writes on
 var index : int = 0
