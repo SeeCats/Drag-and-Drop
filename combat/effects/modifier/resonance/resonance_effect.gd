@@ -4,9 +4,11 @@ class_name ResonanceEffect
 # At round start, each dice carrying the dice-form Resonance puts a slot-form copy on a random slot; the copy lasts that round.
 # A dice carrying Resonance that sits on a slot Resonance at commit detonates: Green's maximum + the dice token's pips, ignoring anti.
 # Only the dice token is used up; previews keep it.
+# Clone suffix (owner 12-30, built 12-31): the slot copy is a Clone; a pair on a Clone detonates twice (die and Clone each deal Green's maximum + pips).
 
 @export var dice_glyph : Glyph
 @export var slot_glyph : Glyph
+@export var clone_glyph : Glyph
 
 
 ## Places the slot copies at round start and detonates every aligned pair at commit.
@@ -30,11 +32,13 @@ func effect(event: GameEvent) -> bool:
 	for i in event.dice_list.size():
 		var die_token : Token = event.dice_list[i].current_token
 		var slot_token : Token = event.player_slot_token_list[i]
-		if die_token.glyph != dice_glyph or slot_token.glyph != slot_glyph:
+		if die_token.glyph != dice_glyph or slot_token.glyph not in [slot_glyph, clone_glyph]:
 			continue
-		var damage : int = event.green_max() + die_token.pips
+		var damage : int = (event.green_max() + die_token.pips) * (2 if slot_token.glyph == clone_glyph else 1)
 		commit_event.detonation_list.append(damage)
 		commit_event.add_payout(dice_glyph.id, damage)
 		if not event.dry:
 			die_token.expire()
+			if slot_token.glyph == clone_glyph:
+				slot_token.expire()
 	return not commit_event.detonation_list.is_empty()

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ChargeOrbEffect" format=3]
+
+[ext_resource type="Script" path="res://combat/effects/modifier/charge_orb/charge_orb_effect.gd" id="1_script"]
+[ext_resource type="Resource" path="res://combat/effects/modifier/charge_orb/charge_orb.tres" id="2_glyph"]
+
+[resource]
+script = ExtResource("1_script")
+orb_glyph = ExtResource("2_glyph")
+id = "charge_orb_effect"
+base_mod = true
+description = "charge orb interpreter (always on)"
+trigger_list = 16

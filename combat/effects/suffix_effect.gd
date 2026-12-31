@@ -15,7 +15,12 @@ enum Kind {
 	PUNC_STACK, PUNC_WITH_VULN, PUNC_OVER_VULN, PUNC_TEMPO, PUNC_ECHO, PUNC_TEMPER,
 	AM_FOCUS, AM_COMPOUND, AM_BULWARK, AM_SIPHON, AM_AEGIS,
 	MARK_PAIR, SWAP_GROWS_MARK,
+	RES_CLONE, VOL_LUCKY, VULN_PAIR, PUNC_BRACE, CHARGE_ANCHOR,
 }
+## the kinds that place slot tokens on the STAGED_WRITES step (owner suffix ideas 12-30, built 12-31)
+const STAGING_KINDS : Array[Kind] = [Kind.RES_CLONE, Kind.VOL_LUCKY, Kind.VULN_PAIR, Kind.PUNC_BRACE, Kind.CHARGE_ANCHOR]
+## card titles (owner 12-31); other suffixes show their id
+const TITLE : Dictionary = {"res_clone": "Clone", "vol_lucky": "Lucky pop", "vuln_mark": "Vuln pair", "punc_stability": "Brace", "charge_anchor": "Anchor"}
 
 @export var kind : Kind = Kind.IGNITE_TEMPO
 ## the suffix's number per tier (index = tier; index 0 unused)
@@ -30,9 +35,21 @@ enum Kind {
 var _armed : bool = false
 
 
-## Fills {value} with the tier's number.
+## The card title: the owner's name when it has one.
+func title() -> String:
+	return TITLE.get(id, super())
+
+
+# Clone and Lucky pop change their target at tier 2, so {where} names it.
+## Fills {value} with the tier's number and {where} with the tier's target.
 func describe(described_tier: int) -> String:
-	return description.format({"value": value_list[clampi(described_tier, 0, value_list.size() - 1)]})
+	var where : String = ""
+	match kind:
+		Kind.RES_CLONE:
+			where = "on a slot whose die holds a token, if there is one" if described_tier >= 2 else "on a random slot"
+		Kind.VOL_LUCKY:
+			where = "your ANTI slot" if described_tier >= 2 else "a random slot"
+	return description.format({"value": value_list[clampi(described_tier, 0, value_list.size() - 1)], "where": where})
 
 
 ## The suffix's number at its held tier.
@@ -42,6 +59,8 @@ func _value() -> int:
 
 ## Routes the event to the suffix's rule.
 func effect(event: GameEvent) -> bool:
+	if kind in STAGING_KINDS:
+		return _on_staged(event) if event.trigger == Effect.Trigger.STAGED_WRITES else false
 	if event is CommitEvent:
 		return _on_commit(event as CommitEvent)
 	if event is ProjectPatternEvent:
@@ -371,3 +390,99 @@ func _sum(list: Array) -> int:
 	for x in list:
 		total += x
 	return total
+
+
+# Runs on the STAGED_WRITES step, after every generator has staged, so a count reads the board this commit leaves (owner 12-23).
+# Slot tokens placed here land before the gamble reroll and the payout pass, so Lucky / Stability cover this commit's reroll and a Mark counts this commit.
+# Every draw is keyed, so the preview and the ghosts show the same spot.
+## Places this suffix's slot token, or turns Resonance's slot copies into Clones.
+func _on_staged(ev: GameEvent) -> bool:
+	var v : int = _value()
+	if kind == Kind.RES_CLONE:
+		return _make_clones(ev, v) if ev is RollEvent else false
+	var commit_event := ev as CommitEvent
+	if commit_event == null or commit_event.followup:
+		return false
+	match kind:
+		Kind.VOL_LUCKY:
+			if ev.anti_element() != Rollables.Element.BLUE:
+				return false
+			var index : int = 2 if v >= 2 else RunState.keyed_rng([id]).randi_range(0, 2)
+			_stage_slot(ev, BoonCatalog.G["lucky"], index, "SLOT_ANTI" if v >= 2 else "RANDOM_SLOT", v < 2)
+			return true
+		Kind.VULN_PAIR:
+			if _monster_count_after(ev, glyph_a) < 2:
+				return false
+			var write : TokenWrite = _stage_slot(ev, BoonCatalog.G["mark"], 1, "SLOT_MULT", false)
+			write.flat_value = true   # the tier sets the Mark: +1 / +2 / +3
+			write.pips = v
+			return true
+		Kind.PUNC_BRACE:
+			if _monster_count_after(ev, glyph_a) < 1:
+				return false
+			_stage_slot(ev, BoonCatalog.G["stability"], 1, "SLOT_MULT", false)
+			return true
+		Kind.CHARGE_ANCHOR:
+			var moved : Array = _moved_columns(commit_event.action)
+			var placed := false
+			for i in ev.dice_list.size():
+				if i in moved or ev.dice_list[i].current_token.glyph != glyph_a:
+					continue
+				_stage_slot(ev, BoonCatalog.G["mark"], i, "ORB_SLOT", false)   # a 1d4 Mark, rolled when it lands
+				placed = true
+			return placed
+	return false
+
+
+# Owner 12-31: a rotate moves every die; a swap moves its two; a pass moves none.
+## The columns whose die moved this commit.
+func _moved_columns(action: Dictionary) -> Array:
+	match action.get("type", "pass"):
+		"rotate":
+			return [0, 1, 2]
+		"swap":
+			return [action.from, action.to]
+	return []
+
+
+## How many tokens of a glyph the monster holds once this commit's staged writes land.
+func _monster_count_after(ev: GameEvent, glyph: Glyph) -> int:
+	var glyph_list : Array = ev.monster_token_list.map(func(t): return t.glyph)
+	for write in ev.token_write_list:
+		if write.row == TokenWrite.Row.MONSTER and write.index >= 0 and write.index < glyph_list.size():
+			glyph_list[write.index] = write.glyph
+	return glyph_list.count(glyph)
+
+
+## Stages one slot token write and returns it.
+func _stage_slot(ev: GameEvent, glyph: Glyph, index: int, rule: String, random: bool) -> TokenWrite:
+	var write := TokenWrite.new()
+	write.row = TokenWrite.Row.SLOT
+	write.index = index
+	write.glyph = glyph
+	write.target_rule = rule
+	write.random = random
+	ev.token_write_list.append(write)
+	return write
+
+
+# Tier 2 moves the copy to a slot whose die holds a token (a random one of them); with none, the copy stays where it rolled.
+## Turns the round's Resonance slot copies into Clones.
+func _make_clones(ev: GameEvent, v: int) -> bool:
+	var changed := false
+	var k : int = 0
+	for write in ev.token_write_list:
+		if write.glyph != BoonCatalog.G["resonance_slot"]:
+			continue
+		write.glyph = BoonCatalog.G["resonance_clone"]
+		if v >= 2:
+			var cells : Array = []
+			for i in ev.dice_list.size():
+				if not ev.dice_list[i].current_token.is_empty():
+					cells.append(i)
+			if not cells.is_empty():
+				write.index = RunState.pick_from(cells, RunState.keyed_rng([id, "clone", k]))
+				write.target_rule = "TOKENED_DIE_SLOT"
+		k += 1
+		changed = true
+	return changed

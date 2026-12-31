@@ -132,7 +132,28 @@ The definite list for porting. Source: the 11-28 launch ruling ("the current tok
 * **Token room cards** (owner 12-30): token not held, three different triggers. Token held, its possible upgrades (pips, ease), then other triggers of the same tier fill up to three. A changed trigger keeps the pips tier, the ease and the target (Code reading). Replaces "1 generator + 2 suffixes" (12-17) while suffixes are retired.
 * **Families: 11** (from 12-26 and 12-29): Mark, Lucky and Stability have no generator and no room.
 * **Resonance working readings built as written** (12-27): the slot copy appears at round start, and each Resonance dice makes its own copy, rolled separately.
+* **Evening rulings, 12-30 (owner, filed by Design):**
+  * **Charge orb, new token.** Sits on a player die (a die token: permanent, one per die, shares the dice with Resonance). Every commit it deals damage equal to that die's current number, ignoring armor. Generator: 33% tier, the ANTI cards (a colour in ANTI, one colour per card). This replaces "No generator reads the colour in ANTI" above; the slot layout is now BASE Vuln, MULT Puncture, ANTI Charge orb. Icon `combat/effects/modifier/charge_orb/charge_orb.svg`, white. Not ruled: pips. Code item `docs/inbox/2026.12.30_20.20_GDD.md`.
+  * **Ignite is retired.** Not ruled: for now or for good. The 22% tier is Resonance and Anti mark.
+  * **Monster die tokens and monster slot tokens** are two kinds. For now every current token on the monster is a monster die token (permanent until consumed or overwritten), so nothing changes in play and the monster slot layer is empty. Closes the 12-26 open item on monster tokens under the hosting rework.
+  * **What places temporary bonuses:** mods under each token family of the shape "if you have this token and you do this, a temporary bonus lands on that slot". "Have" means a token of that family is on the board at that moment (owner). They take the place the suffixes had. No single mod ruled yet; owner's example: Lucky on ANTI if you have a Resonance token and ANTI rerolls. Closes the 12-26 and 12-29 open item on the source of Mark, Lucky and Stability.
+  * **Trigger cost, owner's intent:** a trigger should force moves that are a little inefficient (less damage, or more chip damage taken). Two Volatilities popping in one commit is questionable to the owner, not ruled; he calls it a symptom of having no suffixes.
+  * Parked the same day: gear slot per floor (`modifier_dump.md`); floor 2 boss drafts A and B (in chat, not filed).
 * Undecided: the Ignite buff (built as +1 pip, a tick of 3 on base dice); which swap triggers go to Ignite and which to Resonance (built as all nine for both); Volatility's cards (built as all four Blue swaps, since a fresh room shows three different triggers).
+
+**Anti mark becomes slot-only (owner 2026-12-31)**
+Anti mark retires to a slot token, the same way Lucky and Stability did on 12-29. It has no generator and lasts one round.
+Design's reading, to confirm: it sits on a monster slot and lowers that monster number by its 1d4, never below 1. That makes it the first monster slot token.
+Open: what places it. No mod places it yet.
+Open: the 22% tier now holds only Resonance.
+Handed to Code: docs/inbox/2026.12.31_09.50_GDD.md.
+
+**Shield becomes slot-only (owner 2026-12-31)**
+Shield retires to a slot-only token with no generator. Its effect is unchanged: it blocks its column's die value plus pips for one round, then it is used up.
+After this, every generator places a permanent die token (Vuln, Puncture, Volatility, Resonance, Charge orb) and every slot token is a one-round bonus placed by a suffix (Lucky, Stability, Mark, Anti mark, Shield).
+Open: what places it. No mod places it yet, so no token gives defence until suffixes are built.
+Open: the 11% tier now holds only Volatility.
+Handed to Code: docs/inbox/2026.12.31_09.50_GDD.md.
 
 ## Open (owner to rule before the mark port)
 

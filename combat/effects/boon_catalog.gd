@@ -5,7 +5,7 @@ class_name BoonCatalog
 # Token generators: one per token (owner 12-22); a held token's offers are its pips upgrade, its ease upgrade and other triggers of the same rate tier (owner 12-30).
 # Triggers are tiered by token (TRIGGER_RATE); value-reading, fight-start and monster-empty triggers are retired (owner 12-21 / 12-22).
 # Not built yet: Anti mark breach (monsters have no shield yet). The pips suffixes left the pool 12-22 (they became generator upgrades).
-# Every other suffix left the pool 12-26; OFFERED_SUFFIX_LIST names the ones allowed back.
+# Every other suffix left the pool 12-26; OFFERED_SUFFIX_LIST names the ones allowed back (the five owner suffixes, 12-31).
 
 const G := {
 	"ignite": preload("res://combat/effects/modifier/ignite/ignite.tres"),
@@ -17,16 +17,19 @@ const G := {
 	"stability": preload("res://combat/effects/modifier/stability/stability.tres"),
 	"resonance_dice": preload("res://combat/effects/modifier/resonance/resonance_dice.tres"),
 	"resonance_slot": preload("res://combat/effects/modifier/resonance/resonance_slot.tres"),
+	"resonance_clone": preload("res://combat/effects/modifier/resonance/resonance_clone.tres"),
 	"shield": preload("res://combat/effects/modifier/shield/shield.tres"),
+	"charge_orb": preload("res://combat/effects/modifier/charge_orb/charge_orb.tres"),
 	"mark": preload("res://combat/effects/modifier/mark/mark.tres"),
 	"red_dice": preload("res://combat/effects/modifier/dice_family/red_dice.tres"),
 	"green_dice": preload("res://combat/effects/modifier/dice_family/green_dice.tres"),
 	"blue_dice": preload("res://combat/effects/modifier/dice_family/blue_dice.tres"),
 	"stat": preload("res://combat/effects/modifier/stat/stat.tres"),
 }
-const ENEMY_FAMILIES : Array[String] = ["ignite", "volatility", "vuln", "puncture", "anti_mark"]
-## Lucky, Stability and Mark have no generator: they exist only as one-round slot bonuses (owner 12-26 / 12-29)
-const PLAYER_FAMILIES : Array[String] = ["resonance_dice", "shield"]
+# Ignite is retired (owner 12-30); Anti mark and Shield became slot-only (owner 12-31). Their glyphs and interpreters stay.
+const ENEMY_FAMILIES : Array[String] = ["volatility", "vuln", "puncture"]
+## Lucky, Stability, Mark, Anti mark and Shield have no generator: they exist only as one-round slot bonuses (owner 12-26 / 12-29 / 12-31)
+const PLAYER_FAMILIES : Array[String] = ["resonance_dice", "charge_orb"]
 ## dice-family glyph id → the die colour its mods reshape (owner 12-17: each colour is its own family)
 const DICE_FAMILY : Dictionary = {"red_dice": Rollables.Element.RED, "green_dice": Rollables.Element.GREEN, "blue_dice": Rollables.Element.BLUE}
 
@@ -40,10 +43,16 @@ const T_TROLL : int = 1 << Effect.Trigger.TOKEN_ROLL
 const T_LEDGER : int = 1 << Effect.Trigger.LEDGER
 
 ## ids of the suffixes that can be offered; the rest of SUFFIXES and STABLE_ANTI is retired
-const OFFERED_SUFFIX_LIST : Array[String] = []
+const OFFERED_SUFFIX_LIST : Array[String] = ["res_clone", "vol_lucky", "vuln_mark", "punc_stability", "charge_anchor"]
 
 # [id, kind, glyph_a, glyph_b, values (index = tier), trigger bits, max tier, description]
 const SUFFIXES : Array = [
+	# owner suffix ideas 12-30, one per token family (built 12-31); they place one-round slot tokens on the STAGED_WRITES step
+	["res_clone", SuffixEffect.Kind.RES_CLONE, "resonance_dice", "", [0, 1, 2], T_STAGED, 2, "Resonance's slot copy is a Clone, {where}. A Resonance die on a Clone detonates, and the Clone detonates too"],
+	["vol_lucky", SuffixEffect.Kind.VOL_LUCKY, "volatility", "", [0, 1, 2], T_STAGED, 2, "when you commit penetrating, {where} gets Lucky"],
+	["vuln_mark", SuffixEffect.Kind.VULN_PAIR, "vuln", "", [0, 1, 2, 3], T_STAGED, 3, "with two or more Vulns on the monster, your MULT slot gets a Mark +{value}"],
+	["punc_stability", SuffixEffect.Kind.PUNC_BRACE, "puncture", "", [0, 1], T_STAGED, 1, "with a Puncture on the monster, your MULT slot gets Stability"],
+	["charge_anchor", SuffixEffect.Kind.CHARGE_ANCHOR, "charge_orb", "", [0, 1], T_STAGED, 1, "if a Charge orb's die did not move this turn, its slot gets a Mark (1d4); the orb adds the Mark to its damage"],
 	["ignite_tempo", SuffixEffect.Kind.IGNITE_TEMPO, "ignite", "", [0, 1, 2, 3], T_COMMIT, 3, "while penetrating, Ignite ticks {value} extra times"],
 	["fire_flood", SuffixEffect.Kind.FIRE_FLOOD, "ignite", "", [0, 2, 3, 4], T_COMMIT, 3, "attacking with fire, Ignite deals as if at least {value} were up"],
 	["marked_ignite", SuffixEffect.Kind.MARKED_IGNITE, "mark", "ignite", [0, 1, 1, 1], T_COMMIT, 1, "if your Red die carries a Mark, each Ignite tick also deals the Mark's value"],
@@ -128,7 +137,7 @@ static func eligible(held: Callable, include_generators: bool = true) -> Array:
 	return out
 
 
-# A token family shows up to 2 of its offered suffixes and fills the rest with generator cards (owner 12-30); a dice or stat family shows 3 of its mods.
+# A token family shows three generator cards until its generator is held, then upgrades, suffixes and other triggers (owner 12-31); a dice or stat family shows 3 of its mods.
 # A family that runs dry shows fewer cards; empty slots are never filled from another family.
 ## The boon offer for a room's family ({effect, tier}), generator first.
 static func family_offer(family: Glyph, held: Callable) -> Array:
@@ -137,8 +146,18 @@ static func family_offer(family: Glyph, held: Callable) -> Array:
 	var token_family : bool = _family_id(family) in ENEMY_FAMILIES + PLAYER_FAMILIES
 	if not token_family:
 		return card_list.slice(0, 3)
-	var suffix_card_list : Array = card_list.slice(0, 2)
-	return _generator_card_list(family).slice(0, 3 - suffix_card_list.size()) + suffix_card_list
+	# Owner 12-31: token not held = three generators; held = upgrades, then the family's suffixes, then other triggers of the same tier.
+	var generator_card_list : Array = _generator_card_list(family)
+	var held_generator : GeneratorEffect = null
+	var held_tier : int = 1
+	for grant in RunState.granted_list:
+		if grant.effect is GeneratorEffect and _family_id(grant.effect.glyph) == _family_id(family):
+			held_generator = grant.effect
+			held_tier = grant.tier
+	if held_generator == null:
+		return generator_card_list.slice(0, 3)
+	var upgrade_count : int = (1 if held_tier < held_generator.max_tier() else 0) + (0 if held_generator.eased else 1)
+	return (generator_card_list.slice(0, upgrade_count) + card_list + generator_card_list.slice(upgrade_count)).slice(0, 3)
 
 
 # Hybrid suffixes belong to both of their glyphs' families (owner 12-17).
@@ -240,6 +259,14 @@ static func _offer_tiered(out: Array, held: Callable, effect: Effect, cap: int) 
 		out.append({"effect": effect, "tier": next})
 
 
+## The offered suffix of a token family, built from its SUFFIXES row (null when the family has none).
+static func family_suffix(family_id: String) -> SuffixEffect:
+	for row in SUFFIXES:
+		if row[0] in OFFERED_SUFFIX_LIST and row[2] == family_id:
+			return _suffix(row[0], row[1], row[2], row[3], row[4], row[5], row[7])
+	return null
+
+
 ## Builds one suffix card.
 static func _suffix(id: String, kind: int, a: String, b: String, values: Array, bits: int, text: String) -> SuffixEffect:
 	var e := SuffixEffect.new()
@@ -301,12 +328,12 @@ static func _offer_generators(out: Array) -> void:
 # A token rolls only the triggers of its rate tier (rates for a player choosing uniformly among the 9 moves; tiers owner 12-30).
 # 33%: a colour in the token's slot. 22%: the keyed swaps. 11%: one exact move.
 const TRIGGER_RATE : Dictionary = {
-	"vuln": 33, "puncture": 33,
-	"ignite": 22, "resonance_dice": 22, "anti_mark": 22,
-	"volatility": 11, "shield": 11,
+	"vuln": 33, "puncture": 33, "charge_orb": 33,
+	"resonance_dice": 22,
+	"volatility": 11,
 }
-## the slot each 33% token reads (0 = BASE, 1 = MULT)
-const RATE_33_SLOT : Dictionary = {"vuln": 0, "puncture": 1}
+## the slot each 33% token reads (0 = BASE, 1 = MULT, 2 = ANTI)
+const RATE_33_SLOT : Dictionary = {"vuln": 0, "puncture": 1, "charge_orb": 2}
 
 
 # Eased 33% options carry a second colour in key_value_b, one option per extra colour; the other tiers' options are the same eased or not.
@@ -319,7 +346,7 @@ static func _trigger_options(family_id: String, eased: bool = false) -> Array:
 	match TRIGGER_RATE.get(family_id, 22):
 		33:
 			for colour in 3:
-				var cue : int = [C.ATTACK_FIRE, C.ATTACK_LIGHTNING, C.ATTACK_COLD][colour] if RATE_33_SLOT[family_id] == 0 else C.MULT_COLOR
+				var cue : int = [[C.ATTACK_FIRE, C.ATTACK_LIGHTNING, C.ATTACK_COLD][colour], C.MULT_COLOR, [C.BLOCKING, C.EVADING, C.PENETRATING][colour]][RATE_33_SLOT[family_id]]   # owner 12-31: ANTI cards read block / evade / penetrate
 				for extra_colour in ([(colour + 1) % 3, (colour + 2) % 3] if eased else [0]):
 					out.append([cue, K.COLOR, colour, extra_colour])
 		22:   # owner 12-22: picked colour, starting slot, landing slot (3 each); displaced colour and rotate are cut
@@ -346,11 +373,12 @@ static func _trigger_options(family_id: String, eased: bool = false) -> Array:
 # family_id "" = any token; an empty option = a random trigger of the token's rate tier.
 # With a held generator, the new one keeps its target.
 ## Builds one generator: a token, a trigger option and a target.
-static func _random_generator(family_id: String = "", option: Array = [], held_generator: GeneratorEffect = null, eased: bool = false) -> GeneratorEffect:
+static func _random_generator(family_id: String = "", option: Array = [], held_generator: GeneratorEffect = null, eased: bool = false, rng: RandomNumberGenerator = null) -> GeneratorEffect:
 	var g := GeneratorEffect.new()
-	var family : String = family_id if family_id != "" else RunState.pick_from(ENEMY_FAMILIES + PLAYER_FAMILIES, RunState.stream("offer"))
+	var source : RandomNumberGenerator = rng if rng else RunState.stream("offer")   # the test gear stash draws on its own rng
+	var family : String = family_id if family_id != "" else RunState.pick_from(ENEMY_FAMILIES + PLAYER_FAMILIES, source)
 	if option.is_empty():
-		option = RunState.pick_from(_trigger_options(family), RunState.stream("offer"))
+		option = RunState.pick_from(_trigger_options(family), source)
 	g.trigger = option[0]
 	g.key_by = option[1]
 	g.key_value = option[2]
@@ -364,11 +392,11 @@ static func _random_generator(family_id: String = "", option: Array = [], held_g
 	if held_generator:
 		g.target_t1 = held_generator.target_t1
 	elif enemy:
-		g.target_t1 = RunState.pick_from([T.RANDOM_CHIP, T.EMPTY_CHIP], RunState.stream("offer"))   # owner 12-17: t1 never aims at a cell holding a token
-	elif family == "resonance_dice":
-		g.target_t1 = T.RANDOM_DIE   # owner 12-27: the generator places the dice token only; ResonanceEffect makes the slot copy
+		g.target_t1 = RunState.pick_from([T.RANDOM_CHIP, T.EMPTY_CHIP], source)   # owner 12-17: t1 never aims at a cell holding a token
+	elif family in ["resonance_dice", "charge_orb"]:
+		g.target_t1 = T.RANDOM_DIE   # owner 12-27: Resonance places the dice token only (ResonanceEffect makes the slot copy); Charge orb is a die token (inbox 12-30)
 	else:
-		g.target_t1 = RunState.pick_from([T.RANDOM_SLOT, T.EMPTY_SLOT], RunState.stream("offer"))   # owner 12-26: Shield lands on slots only
+		g.target_t1 = RunState.pick_from([T.RANDOM_SLOT, T.EMPTY_SLOT], source)   # owner 12-26: Shield lands on slots only
 	g.trigger_list = GeneratorEffect.trigger_bits(g.trigger)
 	g.id = "gen_%s_%s_%d_%d_%d_%d" % [family, GeneratorEffect.Cue.keys()[g.trigger].to_lower(), g.key_by, g.key_value, g.key_value_b, g.target_t1]
 	g.description = "token generator"

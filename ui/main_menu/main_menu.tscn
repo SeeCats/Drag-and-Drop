@@ -155,4 +155,24 @@ theme_override_styles/focus = SubResource("button_hover")
 text = "GAME START"
 script = ExtResource("1_4mlft")
 
+[node name="GearButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 1520.0
+offset_top = 544.0
+offset_right = 1840.0
+offset_bottom = 616.0
+theme_override_colors/font_color = Color(0.560784, 0.85098, 0.678431, 1)
+theme_override_colors/font_hover_color = Color(0.807843, 0.952941, 0.866667, 1)
+theme_override_colors/font_pressed_color = Color(0.807843, 0.952941, 0.866667, 1)
+theme_override_fonts/font = SubResource("button_spacing")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("button_normal")
+theme_override_styles/hover = SubResource("button_hover")
+theme_override_styles/pressed = SubResource("button_hover")
+theme_override_styles/focus = SubResource("button_hover")
+text = "GEAR"
+script = ExtResource("1_4mlft")
+scene_path = "res://ui/gear_select/gear_select.tscn"
+
 [connection signal="button_up" from="Button" to="Button" method="_on_button_up"]
+[connection signal="button_up" from="GearButton" to="GearButton" method="_on_button_up"]

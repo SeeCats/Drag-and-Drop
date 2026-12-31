@@ -163,9 +163,9 @@ A generator's trigger and target read only the player's move, arrangement, the b
 
 **Generator rate tiers (owner ruling 2026-12-30, from the owner's 12-27 thoughts).**
 A token's generator rolls its trigger from one rate tier. Rates are for a player choosing uniformly among the 9 moves (pass, 2 rotates, 6 swaps).
-- 33%: Vuln (a colour in BASE) and Puncture (a colour in MULT). No generator reads the colour in ANTI, since the ANTI colour already has a strong reason behind it.
-- 22%: Ignite, Resonance, Anti mark (one keyed swap: the picked dice's colour, its starting slot, or its landing slot).
-- 11%: Volatility (one ordered colour swap that includes Blue) and Shield (one exact move).
+- 33%: Vuln (a colour in BASE), Puncture (a colour in MULT) and Charge orb (a colour in ANTI; owner ruling 2026-12-30 evening, replaces "no generator reads the colour in ANTI"). The ANTI card is paid for in defence: to fire it you defend with the card's colour.
+- 22%: Resonance (one keyed swap: the picked dice's colour, its starting slot, or its landing slot). Ignite was here until it was retired on 2026-12-30. Anti mark was here until 2026-12-31, when the owner made it a slot-only token with no generator.
+- 11%: Volatility (one ordered colour swap that includes Blue). Shield was here until 2026-12-31, when the owner made it a slot-only token with no generator.
 
 Ease raises 33% to 66% by adding one extra colour, picked at random by the card; 22% to 44%; 11% to 22%, or to 33% for pass and rotate.
 Ignite moved down from 33% and gets a buff in return. Undecided: the buff. The build uses +1 pip on every Ignite, which matches the lower rate under random play (2 × 33% = 3 × 22%).

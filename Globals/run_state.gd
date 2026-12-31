@@ -4,6 +4,8 @@ extends Node
 
 ## the sheet the run plays with
 var player_data : PlayerResource = preload("res://character/player_character/player_default.tres")
+## the hunter's save: owned and worn gear (owner 12-31); dice and max HP always come from player_default.tres
+const SAVE_PATH := "user://player.tres"
 
 var active : bool = false
 var floor_data : FloorResource
@@ -50,6 +52,70 @@ func start_run(floor_resource: FloorResource, seed_value: int = -1) -> void:
 	_roll_leak()
 	_roll_floor_rise()
 	RunLog.begin_run(player_hp, [], run_seed)
+	_grant_gear()
+
+
+## Loads the hunter's gear at launch.
+func _ready() -> void:
+	load_player()
+
+
+# Only the gear is read from the save, so dice and max HP tuned in player_default.tres always apply.
+# The first launch (no save, or an empty stash) gets the test stash once (owner 12-31, until extraction makes gear).
+## Reads owned and worn gear from the save file.
+func load_player() -> void:
+	if FileAccess.file_exists(SAVE_PATH):
+		var saved := ResourceLoader.load(SAVE_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as PlayerResource
+		if saved:
+			player_data.gear_stash = saved.gear_stash
+			player_data.gear_list.assign(saved.gear_list.filter(func(g): return g in saved.gear_stash))
+	if player_data.gear_stash.is_empty():
+		for gear in test_gear_stash():
+			player_data.gear_stash.append(gear)
+		save_player()
+
+
+# The dice save as references to their res:// files; gear pieces and their mods save inside the file.
+## Writes the hunter's sheet to the save file.
+func save_player() -> void:
+	var error : int = ResourceSaver.save(player_data, SAVE_PATH)
+	if error != OK:
+		push_error("RunState: could not save %s (error %d)" % [SAVE_PATH, error])
+
+
+## Adds a gear piece to the hunter's stash and saves (extraction will call this).
+func add_gear(gear: Gear) -> void:
+	if gear in player_data.gear_stash:
+		return
+	player_data.gear_stash.append(gear)
+	save_player()
+
+
+# Copies, so a worn piece's effects carry no state from an earlier run.
+## Grants every worn gear piece's prefix and suffix at tier 1.
+func _grant_gear() -> void:
+	for gear in player_data.gear_list:
+		for effect in [gear.prefix, gear.suffix]:
+			if effect:
+				grant(effect.duplicate(), 1, true)
+	player_hp = player_max_hp()
+
+
+# A fixed seed keeps the set the same between launches; it is drawn on its own rng, so it never moves the run's streams.
+## The test stash (owner 12-31, until extraction makes gear; seeds an empty save once): each piece is one family's generator and that family's suffix.
+func test_gear_stash(count: int = 8) -> Array[Gear]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261231
+	var out : Array[Gear] = []
+	var family_list : Array = BoonCatalog.ENEMY_FAMILIES + BoonCatalog.PLAYER_FAMILIES
+	for i in count:
+		var family : String = family_list[i % family_list.size()]
+		var gear := Gear.new()
+		gear.prefix = BoonCatalog._random_generator(family, [], null, false, rng)
+		gear.suffix = BoonCatalog.family_suffix(family)
+		gear.gear_name = "test_gear_%d" % i
+		out.append(gear)
+	return out
 
 
 # Fight cards are duplicated so each DRAW advertises its own random boon tree (monsters are not tree-bound).
@@ -184,7 +250,7 @@ func held_tier(id: String) -> int:
 # Stacking stats append a new entry per pick; everything else replaces the held entry at its new tier.
 # A generator replaces the held generator of the same token, whatever its trigger (the id contains the trigger).
 ## Grants a boon for the rest of the run; max-HP gains raise current HP by the same amount.
-func grant(effect: Effect, tier: int) -> void:
+func grant(effect: Effect, tier: int, from_gear: bool = false) -> void:
 	var max_before : int = player_max_hp()
 	var stacks : bool = effect is StatEffect and (effect as StatEffect).stacks()
 	if not stacks:
@@ -201,6 +267,8 @@ func grant(effect: Effect, tier: int) -> void:
 	var entry : Dictionary = _log_entry(effect, tier)
 	entry["boon"] = entry["id"]
 	entry.erase("id")
+	if from_gear:
+		entry["gear"] = true
 	RunLog.record_route(entry)
 
 

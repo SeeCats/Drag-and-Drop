@@ -6,7 +6,7 @@ class_name GeneratorEffect
 # No trigger or target reads a die value (owner 12-21), so every landing is known when the move is staged.
 # Upgrades (owner 12-22, inbox 2026.12.22_20.34): tier = pips level (tier 1 base, up to tier 4); `eased` = the one-step ease upgrade
 # (each trigger's eased form fires about twice as often). Target upgrades are not designed; it always places on target_t1.
-# Retired cues (BLOCKING, EVADING, PENETRATING, FIGHT_START, ROUND_TOP, MONSTER_EMPTY, BASE_HIGHEST, MULT_HIGHEST) and value targets stay in the enums so logged ids keep their numbers; nothing rolls them.
+# Retired cues (FIGHT_START, ROUND_TOP, MONSTER_EMPTY, BASE_HIGHEST, MULT_HIGHEST) and value targets stay in the enums so logged ids keep their numbers; nothing rolls them.
 
 enum Cue {
 	FIGHT_START, ROUND_TOP, MONSTER_EMPTY,
@@ -70,6 +70,7 @@ const TARGET_TEXT : Dictionary = {
 const ELEMENT_WORD : Array[String] = ["Red", "Green", "Blue"]
 const SLOT_WORD : Array[String] = ["BASE", "MULT", "ANTI"]
 const ATTACK_WORD : Array[String] = ["fire", "lightning", "cold"]
+const MODE_WORD : Array[String] = ["blocking", "evading", "penetrating"]
 
 
 ## "<Trigger>: place <token> on <target>" at the given tier, plus its pips upgrade.
@@ -128,7 +129,7 @@ func _eased_phrase() -> String:
 	var second : int = maxi(key_value, key_value_b)
 	match trigger:
 		Cue.BLOCKING, Cue.EVADING, Cue.PENETRATING:
-			return "when %s is not in MULT" % ELEMENT_WORD[_mode_colour()]
+			return "when you commit %s or %s" % [MODE_WORD[first], MODE_WORD[second]]
 		Cue.ATTACK_FIRE, Cue.ATTACK_LIGHTNING, Cue.ATTACK_COLD:
 			return "when you attack with %s or %s" % [ATTACK_WORD[first], ATTACK_WORD[second]]
 		Cue.MULT_COLOR:
@@ -270,7 +271,7 @@ func _eased_fire_count(event: GameEvent, action: Dictionary) -> int:
 	var swap : bool = action.get("type") == "swap"
 	match trigger:
 		Cue.BLOCKING, Cue.EVADING, Cue.PENETRATING:
-			return 1 if event.dice_list[1].element != _mode_colour() else 0
+			return 1 if event.dice_list[2].element in [key_value, key_value_b] else 0
 		Cue.ATTACK_FIRE, Cue.ATTACK_LIGHTNING, Cue.ATTACK_COLD:
 			return 1 if event.dice_list[0].element in [key_value, key_value_b] else 0
 		Cue.MULT_COLOR:

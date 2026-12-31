@@ -5,10 +5,11 @@ class_name PlayerResource
 @export var max_hp : int = 20
 
 
-@export var gear_slot_a : Gear
-@export var gear_slot_b : Gear
-@export var gear_slot_c : Gear
-@export var gear_slot_d : Gear 
+## every gear piece the hunter owns (owner 12-31); saved in RunState.SAVE_PATH
+@export var gear_stash : Array[Gear] = []
+## the gear worn this run, taken from gear_stash: no slot type, at most MAX_GEAR pieces (owner 12-31)
+@export var gear_list : Array[Gear] = []
+const MAX_GEAR : int = 4
 
 @export var red_dice : DiceResource
 @export var green_dice : DiceResource
@@ -18,7 +19,3 @@ class_name PlayerResource
 ## the 3 dice in column order
 var dice_list : Array[DiceResource]:
 	get: return [red_dice, green_dice, blue_dice]
-
-## the 4 gear mounts in slot order
-var gear_list : Array[Gear]:
-	get: return [gear_slot_a, gear_slot_b, gear_slot_c, gear_slot_d]

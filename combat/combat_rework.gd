@@ -163,10 +163,8 @@ func _preview_commit() -> CommitEvent:
 ## Dry-runs the commit seam for the staged move and returns the tokens it would place (appliers included).
 func _preview_placements() -> Array[TokenWrite]:
 	var ev : CommitEvent = _preview_commit()
-	if ev.token_write_list.is_empty():
-		return []
 	ev.trigger = Effect.Trigger.STAGED_WRITES
-	_fx.dispatch(ev)   # still dry: appliers stamp pips onto the writes
+	_fx.dispatch(ev)   # still dry: appliers stamp pips onto the writes; staging suffixes add their slot tokens (12-31)
 	return ev.token_write_list
 
 
@@ -402,9 +400,9 @@ func _new_commit_event(payout: bool, dry: bool = false) -> CommitEvent:
 func _commit_placements() -> void:
 	var ev : CommitEvent = _new_commit_event(false)
 	_fx.dispatch(ev, effect_trace)
+	ev.trigger = Effect.Trigger.STAGED_WRITES   # appliers tune commit writes the same way they tune roll writes; runs even with nothing staged, since staging suffixes add writes here (12-31)
+	_fx.dispatch(ev, effect_trace)
 	if not ev.token_write_list.is_empty():
-		ev.trigger = Effect.Trigger.STAGED_WRITES   # appliers tune commit writes the same way they tune roll writes
-		_fx.dispatch(ev, effect_trace)
 		_apply_token_write_list(ev)   # before both publishes, so a landed token shapes this round
 	_settle_commit(ev)
 

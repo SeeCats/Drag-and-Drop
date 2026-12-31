@@ -1,3 +1,49 @@
+## 2026-12-31 (Code Claude + owner — the hunter's gear stash, saved to disk)
+
+- Owner 12-31: the hunter keeps every gear piece it has accumulated. `PlayerResource.gear_stash` (owned) beside `gear_list` (worn, taken from the stash). Saved to `user://player.tres` (`RunState.SAVE_PATH`) by `RunState.save_player()`, read at launch by `RunState.load_player()`; the gear screen saves on every wear / remove. `RunState.add_gear(gear)` is the one way in (extraction will call it).
+- Only gear is read back from the save; dice and max HP keep coming from `player_default.tres`. Gear pieces and their mods are stored inside the save; glyphs and dice as references to their res:// files.
+- An empty save gets the 8 test pieces once. Owner 12-31: no debug add-gear key for now; the owner will ask Code to add named pieces to the save file directly. `RunState.gear_stash` removed.
+- Validator clean; not run in Godot.
+
+## 2026-12-31 (Code Claude + owner — gear screen, seeded gear stars)
+
+- Owner 12-31: a GEAR button under GAME START on the title screen (`main_menu.tscn` `GearButton`; `button.gd` now takes `scene_path`, default the voyage) opens the new gear screen `ui/gear_select/gear_select.tscn` (`GearSelect`). Cards toggle a piece on or off, up to 4 (`PlayerResource.MAX_GEAR`).
+- Owner 12-31: gear has no slot type. `Gear.slot` removed; `PlayerResource` keeps one `gear_list` in place of the four `gear_slot_a…d` mounts (nothing read them).
+- Worn gear now does something: `RunState.start_run` grants each piece's prefix and suffix at tier 1 (copies), logged as route entries with `"gear": true`.
+- Test stash (owner said "good enough"): `RunState.test_gear_stash()` builds 8 pieces on a fixed seed, one per token family in turn (that family's generator + its suffix), held in `RunState.gear_stash` for the launch. Stand-in until extraction makes gear; real pieces are Design's.
+- Owner 12-31: each gear icon is a seeded star (`GearStar`, `ui/gear_select/gear_star.gd`): 4–9 points, inner radius 0.28–0.6, a random turn, jitter per vertex, neon line art in the prefix token's colour. Seed = `gear_name`.
+- Validator clean; not run in Godot.
+
+## 2026-12-31 (Code Claude + owner — the five owner suffixes)
+
+- Owner 12-31: bring in the suffix ideas from `docs/modifier_dump.md` "Suffix ideas by token family". Names approved: Clone (`res_clone`), Lucky pop (`vol_lucky`), Vuln pair (`vuln_mark`), Brace (`punc_stability`), Anchor (`charge_anchor`); new glyph `resonance_clone`, icon an italic variable x (owner 12-31).
+- Clone: Resonance's slot copy becomes a Clone; a Resonance die on it detonates and the Clone detonates too (two instances of Green max + pips). t2: the copy goes under a die that holds a token, if any.
+- Lucky pop: committing penetrating puts Lucky on a random slot (t2: ANTI). Took the dump's "while penetrating" over the inbox's "while it is on the monster" (owner said yes without choosing). Design should confirm.
+- Vuln pair: two or more Vulns on the monster → Mark +1 / +2 / +3 on MULT. Brace: a Puncture on the monster → Stability on MULT. Counts include the Vuln / Puncture this commit places.
+- Anchor: an orb whose die did not move gets a 1d4 Mark on its slot; the orb adds it. Owner 12-31: a rotate moves every die.
+- Timing: these run on the STAGED_WRITES step of the placement pass; both commit seams (real and preview) now dispatch that step even when nothing is staged. A suffix's slot token replaces what sat on that slot (one token per cell), e.g. a Resonance copy.
+- Room cards: suffixes show only once the family's generator is held, after the upgrades, before other triggers.
+- Not built: Shield access for every family (no conditions written). Validator clean; not run in Godot.
+
+## 2026-12-31 (Code Claude + owner — Charge orb, Moot, three generators retired)
+
+- Inbox `2026.12.30_20.20_GDD.md` and `2026.12.31_09.50_GDD.md`: Ignite, Anti mark and Shield have no generator. They left `BoonCatalog.ENEMY_FAMILIES` / `PLAYER_FAMILIES` / `TRIGGER_RATE` and floor 1's `family_glyph_list`; glyphs, interpreters and the Elite Ghost's Anti mark are unchanged.
+- New token Charge orb (`combat/effects/modifier/charge_orb/`: `charge_orb.tres`, `ChargeOrbEffect` in `charge_orb_effect.gd/.tres`, base kit). Die token, permanent, lands on a random die; a newer orb replaces it. On the payout pass each orb deals its die's current number + pips, ignoring armour (owner 12-31: each pip is +1 damage, default pips path +1/+2/+3). The Deal line shows it with its icon.
+- Charge orb generator: 33% tier on ANTI, `Cue.BLOCKING / EVADING / PENETRATING` back in use (owner 12-31: "blocking or evading" wording). Eased form adds a second colour ("when you commit blocking or evading"), like Vuln and Puncture.
+- Inbox `2026.12.30_14.31_GDD.md`: test monster Moot (`character/monster/moot/moot.tres`, room `voyage/rooms/room_moot.tres` "test signal"), HP 45, one life, 6×2 then 2×6, armour 3, no tokens, spiral art as a placeholder. In floor 1's hard pool.
+- Owner 12-31 reconfirmed the room cards: token not held = three triggers; held = upgrades, then the family's mods once built, then other same-tier triggers. No code change.
+- Validator clean. Not run in Godot (no editor on this machine).
+
+## 2026-12-31 (Design Claude + owner — Anti mark slot-only, suffix ideas)
+
+- Owner: Anti mark retires to a slot-only token with no generator, like Lucky and Stability. Design's reading (monster slot, one round) is unconfirmed. The 22% tier now holds only Resonance. Recorded in the launch roster and GDD §5.
+- Owner: Shield also retires to a slot-only token with no generator. Generators now place only permanent die tokens (five families); the 11% tier holds only Volatility. Both retirements handed to Code in docs/inbox/2026.12.31_09.50_GDD.md.
+- Owner suffix ideas collected in docs/modifier_dump.md for Resonance, Volatility, Vuln, Puncture and Charge orb.
+
+## 2026-12-30 (Design Claude + owner — Charge orb, Ignite retired, monster token kinds)
+
+- Owner, evening: new token Charge orb (player die token; every commit deals the die's current number, ignores armor; 33% tier on the ANTI cards); Ignite retired; monster die tokens and monster slot tokens are two kinds, all current ones are die tokens; temporary bonuses will be placed by mods of the shape "if you have this token and do this". Roster "Owner rulings 12-30" (evening block); GDD §5 "Generator rate tiers", 33% line. Icon added at `combat/effects/modifier/charge_orb/charge_orb.svg`. Code items in `docs/inbox/2026.12.30_20.20_GDD.md`.
+
 ## 2026-12-30 (Code Claude + owner — no ×N on tokens)
 
 - Owner: the "×1" on a token badge goes, for good. Deleted from `TokenIcon` (the `duration` export and its text), `TokenIcon.tscn` and the board report. Tokens still expire (`Token.duration`, `_tick_board`), and the hover still says "Lasts 1 more round." GDD §5 token law, ui-spec badge lines and CLAUDE.md updated. Checked headless, not seen in-editor.

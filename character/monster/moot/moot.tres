@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MonsterResource" format=3]
+
+[ext_resource type="Script" uid="uid://k3dthoavmsp4" path="res://character/monster/monster_resource/monster_resource.gd" id="1_mres"]
+[ext_resource type="Script" uid="uid://c8kxp3x8jkr5q" path="res://character/monster/pattern/pattern.gd" id="2_ptn"]
+[ext_resource type="Texture2D" path="res://character/monster/spiral/spiral.svg" id="3_art"]
+
+[sub_resource type="Resource" id="Pattern_1"]
+script = ExtResource("2_ptn")
+base = 6
+mult = 2
+anti = 3
+
+[sub_resource type="Resource" id="Pattern_2"]
+script = ExtResource("2_ptn")
+base = 2
+mult = 6
+anti = 3
+
+[resource]
+script = ExtResource("1_mres")
+monster_name = "Moot"
+texture = ExtResource("3_art")
+max_hp = 45
+life_count = 1
+pattern_list = Array[ExtResource("2_ptn")]([SubResource("Pattern_1"), SubResource("Pattern_2")])
